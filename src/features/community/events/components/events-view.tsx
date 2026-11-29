@@ -117,7 +117,6 @@ export function EventsView() {
       ) : events.length === 0 ? (
         <CommunityEmpty
           card
-          art={Bunting}
           action={
             <ButtonLink variant="secondary" href={HOME_HREF}>
               {t.toHome}

@@ -3,7 +3,7 @@
 import { Globe, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
-import { Campfire, LitWindows } from "@/components/illustrations/community-art";
+import { Campfire } from "@/components/illustrations/community-art";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { Section } from "@/components/ui/section-card";
@@ -93,7 +93,6 @@ function PublicDirectory({
               <GroupList groups={mine} />
             ) : (
               <CommunityEmpty
-                art={Campfire}
                 action={
                   <Button variant="secondary" size="sm" onClick={onCode}>
                     {t.joinWithCode}
@@ -110,7 +109,6 @@ function PublicDirectory({
             <GroupList groups={discoverable} />
           ) : (
             <CommunityEmpty
-              art={LitWindows}
               action={
                 <ButtonLink href={DISCOVER_HREF} variant="secondary" size="sm">
                   {t.toCommunity}

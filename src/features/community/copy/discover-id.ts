@@ -1,6 +1,7 @@
 export const discover = {
   title: "Community",
   write: "Tulis postingan",
+  writeShort: "Tulis",
   loadError:
     "Community gagal dimuat. Feed di Beranda dan tulisan yang kamu simpan tetap bisa dibuka.",
   categoryLabel: "Kategori",
