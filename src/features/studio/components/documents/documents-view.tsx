@@ -65,11 +65,17 @@ const stillListed = (
 ) => matchesDocumentFilters(doc, filters) && (matches === null || matches.has(doc.id));
 
 /** The card around the list: the table runs to its edges, the other lists keep its padding. */
-const listCardClass = (tab: string, status: string) =>
-  cn(
-    "mt-4 overflow-hidden rounded-2xl border border-line bg-surface shadow-card",
-    tab === "semua" && status === "ready" ? "px-0 pb-1" : "px-4 py-1 md:px-5",
+const listCardClass = (tab: string, status: string) => {
+  const table = tab === "semua" && status === "ready";
+  return cn(
+    "mt-4 rounded-2xl border border-line bg-surface shadow-card",
+    // The table card must not clip: a row menu opens below its button and would be cut off in a
+    // short list. The corner cells are rounded instead so their backgrounds follow the card.
+    table
+      ? "px-0 pb-1 [&_tbody_tr:last-child>td:first-child]:rounded-bl-2xl [&_tbody_tr:last-child>td:last-child]:rounded-br-2xl [&_thead_th:first-child]:rounded-tl-2xl [&_thead_th:last-child]:rounded-tr-2xl"
+      : "overflow-hidden px-4 py-1 md:px-5",
   );
+};
 
 /** Nothing to search yet: the box would only sit above the empty state. A typed query stays. */
 export const showsSearch = (enabled: boolean, hasDocuments: boolean, query: string) =>
