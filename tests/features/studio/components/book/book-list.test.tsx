@@ -126,7 +126,7 @@ describe("a note in the Naskah table", () => {
     push.mockReset();
     renderList(listOf([], [doc("n", "Catatan kajian", 1, null)]));
     fireEvent.click(screen.getByRole("button", { name: "Menu dokumen Catatan kajian" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Detail catatan" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Detail dokumen" }));
     expect(push).toHaveBeenCalledWith("/studio/naskah/n");
   });
 });

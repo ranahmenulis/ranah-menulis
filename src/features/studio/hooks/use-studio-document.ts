@@ -6,7 +6,8 @@ import { emptyLog, type DailyLog } from "../daily-progress";
 import { isArchivedDocument } from "../document-archive";
 import { DEFAULT_LAYOUT, type DocumentLayout } from "../document-layout";
 import { type DocumentTarget } from "../document-targets";
-import { versionId, type DocumentVersion } from "../versions";
+import { type DocumentVersion } from "../versions";
+import { useFlushOnLeave } from "./use-flush-on-leave";
 import type { DocumentStore, SaveInput, StudioDocument } from "../storage/document-store";
 import {
   EMPTY_DOC,
@@ -15,6 +16,7 @@ import {
   latestOf,
   saveInputOf,
   type LatestDocument,
+  storeRestoreSnapshot,
 } from "./document-state";
 
 const AUTOSAVE_DELAY_MS = 800;
@@ -128,10 +130,36 @@ export function useStudioDocument(
     timer.current = window.setTimeout(() => void flush(), AUTOSAVE_DELAY_MS);
   }, [flush]);
 
+  /** Forget everything of the draft that was open before, for a page shown again. */
+  const resetToBlankDraft = useCallback(() => {
+    window.clearTimeout(timer.current);
+    version.current = 0;
+    dirty.current = false;
+    blocked.current = false;
+    activityBaseWords.current = undefined;
+    newFolder.current = null;
+    latest.current = { title: "", content: EMPTY_DOC, words: 0, targets: [] };
+    setInitial({ title: "", content: EMPTY_DOC });
+    setTitleState("");
+    setWords(0);
+    setTargetsState([]);
+    setLayoutState(undefined);
+    setStatus("draft");
+    setSavedAt(null);
+    setConflict(null);
+    setEditorKey((k) => k + 1);
+  }, []);
+
   // Open the document (or a fresh draft) and today's progress.
   useEffect(() => {
     let cancelled = false;
-    if (isNew && !id.current) id.current = crypto.randomUUID();
+    if (isNew) {
+      // Next keeps the previous "new document" page alive but hidden and shows it again on the
+      // next visit, state and all. Without this reset a second new note would reuse the first
+      // note's id and its next save would overwrite that note.
+      if (id.current) resetToBlankDraft();
+      id.current = crypto.randomUUID();
+    }
     (async () => {
       try {
         const [doc, today, folder] = await Promise.all([
@@ -166,21 +194,9 @@ export function useStudioDocument(
     return () => {
       cancelled = true;
     };
-  }, [documentId, isNew, store, attempt, folderId]);
+  }, [documentId, isNew, store, attempt, folderId, resetToBlankDraft]);
 
-  // Never lose a pause: write out pending changes when leaving the tab or the editor.
-  useEffect(() => {
-    const onHide = () => {
-      if (document.visibilityState === "hidden") void flush();
-    };
-    document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("pagehide", flush);
-    return () => {
-      document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("pagehide", flush);
-      void flush();
-    };
-  }, [flush]);
+  useFlushOnLeave(flush);
 
   /**
    * Resolves true once everything written so far is stored (waiting out a save in progress), false
@@ -251,18 +267,8 @@ export function useStudioDocument(
     async (target: DocumentVersion) => {
       if (!id.current || blocked.current || !(await saveNow())) return false;
       if (version.current === 0) return false; // a draft that was never stored has no history
-      const { title: t, content, words: w, targets: tg, layout: lay } = latest.current;
-      try {
-        await store.addVersion({
-          id: versionId(id.current, version.current),
-          docId: id.current,
-          savedAt: Date.now(),
-          title: t,
-          content,
-          wordCount: w,
-          reason: "pemulihan",
-        });
-      } catch {
+      const { targets: tg, layout: lay } = latest.current;
+      if (!(await storeRestoreSnapshot(store, id.current, version.current, latest.current))) {
         return false; // Nothing was changed; the text is still safe.
       }
       latest.current = {
