@@ -54,7 +54,7 @@ Pakai **akun Anda sendiri** (daftar baru di langkah A2). Alamat dasar: [ranah-me
 
 | # | Buka | Lakukan | Hasil yang diharapkan |
 |---|---|---|---|
-| B1 | [Studio](https://ranah-menulis.vercel.app/studio) | Perhatikan tab **Naskah** (daftar berbentuk tabel), lalu klik **Naskah baru** dan pilih **Catatan**. | Editor penuh layar terbuka. Judul bisa diketik langsung di bilah atas editor. ☐ |
+| B1 | [Studio](https://ranah-menulis.vercel.app/studio) | Perhatikan tab **Naskah** (daftar berbentuk tabel), lalu klik **Naskah baru** dan pilih **Dokumen**. | Editor penuh layar terbuka. Judul bisa diketik langsung di bilah atas editor. ☐ |
 | B2 | [Editor baru](https://ranah-menulis.vercel.app/studio/baru) | Ketik judul, lalu tempel (paste) [naskah contoh](https://ranah-menulis.vercel.app/contoh-naskah.txt) sekitar 1.100 kata (dibutuhkan agar bisa dikirim ke lomba dan antologi). Pakai tebal, miring, judul, kutipan, daftar. | Format berlaku, jumlah kata bertambah, tersimpan otomatis. ☐ |
 | B3 | [Studio](https://ranah-menulis.vercel.app/studio) (buka dokumen dari B2) | Klik "N kata". | Kata, karakter, paragraf, waktu baca. ☐ |
 | B4 | [Studio](https://ranah-menulis.vercel.app/studio) (buka dokumen dari B2) | Nyalakan mode fokus, lalu keluar. | Tampilan bersih. ☐ |
@@ -67,7 +67,7 @@ Pakai **akun Anda sendiri** (daftar baru di langkah A2). Alamat dasar: [ranah-me
 | B11 | [Beranda](https://ranah-menulis.vercel.app/beranda) | Kembali. | Kata hari ini, ringkasan minggu, dan tombol Lanjutkan menulis terisi. ☐ |
 | B12 | [Studio](https://ranah-menulis.vercel.app/studio) (buka naskah dari B2) | Di editor, ganti font, ukuran, rata teks, dan gaya paragraf lewat bilah format. Buka menu ⋯ → **Tata letak halaman**, ubah margin dan jarak baris. | Perubahan berlaku seketika pada naskah itu saja. ☐ |
 | B13 | [Studio](https://ranah-menulis.vercel.app/studio) (editor) | Pindah dari **Writing** ke **Pages** (Page Preview). | Teks terbagi per halaman A5 dengan label "perkiraan". Kembali ke Writing tanpa ada teks yang hilang. ☐ |
-| B14 | [Studio](https://ranah-menulis.vercel.app/studio) | Ketuk catatan di tabel (langsung membuka editor). Lalu menu ⋯ → **Detail catatan**. | Halaman naskah dengan tab **Ringkasan** (sampul, sinopsis, target, bab terakhir dikerjakan) dan **Isi**. ☐ |
+| B14 | [Studio](https://ranah-menulis.vercel.app/studio) | Ketuk dokumen di tabel (langsung membuka editor). Lalu menu ⋯ → **Detail dokumen**. | Halaman naskah dengan tab **Ringkasan** (sampul, sinopsis, target, bab terakhir dikerjakan) dan **Isi**. ☐ |
 | B15 | [Studio](https://ranah-menulis.vercel.app/studio) | Klik **Naskah baru** → **Buku**, beri judul, jenis, sinopsis, dan unggah sampul (opsional). Tambahkan dua bab, lalu ubah urutannya dengan tombol Naikkan dan Turunkan. | Total kata buku bertambah, urutan bab tersimpan, fokus tidak hilang setelah memindah bab. ☐ |
 | B16 | [Studio](https://ranah-menulis.vercel.app/studio) | Keluar, buka [editor baru](https://ranah-menulis.vercel.app/studio/baru) **sebagai tamu**, tulis beberapa kalimat. Lalu Masuk lagi dan buka Studio. | Muncul banner "Ada naskah di perangkat ini". **Salin ke akun** memindahkannya ke tabel Naskah. "Nanti saja" melipat banner jadi tautan kecil. ☐ |
 | B17 | Perangkat kedua (ponsel) | Masuk dengan akun yang sama, buka Studio. | Naskah dari B2 ada di sini juga. Perubahan di satu perangkat muncul di perangkat lain setelah muat ulang. ☐ |
@@ -81,9 +81,9 @@ Pakai **akun Anda sendiri** (daftar baru di langkah A2). Alamat dasar: [ranah-me
 | C2 | [Contoh tulisan](https://ranah-menulis.vercel.app/postingan/hujan-pertama-bulan-november) | Beri apresiasi, simpan, tulis komentar dan balasan. | Hitungan bertambah, komentar muncul, dan tetap ada setelah muat ulang. ☐ |
 | C3 | [Profil penulis](https://ranah-menulis.vercel.app/penulis/nuraisyah) | Klik Ikuti, buka tab Karya dan Tentang. | Tombol berubah jadi Mengikuti. ☐ |
 | C4 | [Tersimpan](https://ranah-menulis.vercel.app/tersimpan) | Buka. | Tulisan dari C2 ada di sini. ☐ |
-| C5 | [Tulis postingan](https://ranah-menulis.vercel.app/tulis) | Pilih dokumen dari B2, centang bagian yang dibagikan, isi judul dan genre, unggah gambar sampul (beri teks alternatif), pilih **Publik**, terbitkan. | Hanya teks yang dipilih menjadi publik. Tulisan muncul di Community dan profil Anda. ☐ |
+| C5 | [Tulis postingan](https://ranah-menulis.vercel.app/tulis) | Isi judul dan teks (tidak ada pilihan jenis, genre, atau audiens), unggah gambar bila mau (beri teks alternatif), lalu terbitkan. | Semua tulisan terbit sebagai publik dan hanya teksnya yang terlihat. Tulisan muncul di Community dan profil Anda. ☐ |
 | C6 | Akun kedua | Keluar, masuk sebagai **Seed Penulis**, buka tulisan dari C5, beri apresiasi dan komentar. Lalu kembali ke akun Anda. | Tulisan terlihat orang lain. Komentar dan apresiasi Seed Penulis muncul di akun Anda, dan [Notifikasi](https://ranah-menulis.vercel.app/notifikasi) menampilkannya. ☐ |
-| C7 | [Tulis postingan](https://ranah-menulis.vercel.app/tulis) | Terbitkan satu tulisan dengan audiens **Lingkar** (setelah D1). Lalu masuk sebagai Seed Penulis. | Tulisan lingkar tidak tampil di Community maupun lewat alamat langsungnya bagi yang bukan anggota. ☐ |
+| C7 | [Tulis postingan](https://ranah-menulis.vercel.app/tulis) | Buka tab Tulisan, Event, dan Lingkar Menulis. Cari tombol bulat melayang di kanan bawah. | Tombol tampil di ketiga tab (tidak untuk tamu) dan membuka Tulis postingan. ☐ |
 
 ## 1.D Lingkar Menulis dan Event
 
