@@ -2,6 +2,7 @@ import type { JSONContent } from "@tiptap/react";
 import { sanitizeLayout, type DocumentLayout } from "../document-layout";
 import { sanitizeTargets, type DocumentTarget } from "../document-targets";
 import type { DocumentStore, SaveInput, StudioDocument } from "../storage/document-store";
+import { versionId } from "../versions";
 
 export const EMPTY_DOC: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
 
@@ -62,4 +63,30 @@ export async function existingFolderId(
   if (!folderId) return null;
   const folders = await store.listFolders();
   return folders.some((f) => f.id === folderId) ? folderId : null;
+}
+
+/**
+ * Keeps what is written now as a version before an older one is put back, so the restore can
+ * itself be undone. False when the version could not be stored (nothing has been changed then).
+ */
+export async function storeRestoreSnapshot(
+  store: DocumentStore,
+  docId: string,
+  version: number,
+  latest: LatestDocument,
+): Promise<boolean> {
+  try {
+    await store.addVersion({
+      id: versionId(docId, version),
+      docId,
+      savedAt: Date.now(),
+      title: latest.title,
+      content: latest.content,
+      wordCount: latest.words,
+      reason: "pemulihan",
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
