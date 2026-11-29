@@ -68,11 +68,11 @@ export function EmptyState({
     return (
       <div
         className={cn(
-          "grid justify-items-start gap-4 py-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-6",
+          "grid justify-items-start gap-4 px-6 py-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:px-8",
           className,
         )}
       >
-        <EmptyPlate art={art} compact />
+        <EmptyPlate art={art} compact className="rounded-xl" />
         <div className="grid justify-items-start gap-4">
           {sentence}
           {action}
