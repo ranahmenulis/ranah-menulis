@@ -381,6 +381,14 @@
     touch-action: manipulation;
   }
 
+  /* Slim scrollbars everywhere (page, dialogs, menus, tables): a muted thumb from the ink-muted
+     token on a clear track, so both themes follow the palette. The standard properties cover
+     Chrome, Edge, Firefox and current Safari; phones keep their own overlay scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--ink-muted) 45%, transparent) transparent;
+  }
+
   /* Scrolling inside a dialog or sheet never chains to the page behind it. */
   dialog {
     overscroll-behavior: contain;
