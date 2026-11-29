@@ -3,6 +3,7 @@ import type { discover as source } from "./discover-id";
 export const discover: typeof source = {
   title: "Community",
   write: "Write a post",
+  writeShort: "Write",
   loadError: "Community could not be loaded. The feed on Home and your saved posts still open.",
   categoryLabel: "Categories",
   loadMore: "Load more",

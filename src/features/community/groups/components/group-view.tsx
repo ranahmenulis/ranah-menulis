@@ -178,29 +178,45 @@ function GroupDetail({
       )}
       {!admin &&
         (member && reader ? (
+          // From lg the left column carries the board, progress and members, so both columns end
+          // together instead of leaving a hole under the progress card. On phones the two columns
+          // melt into one list (`contents`) and `order` keeps the old reading order: the ring and
+          // the leaderboard switch come before the member list.
           <div className="grid items-start gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div className="grid min-w-0 gap-5 md:gap-6">
-              <CircleBoard group={group} reader={reader} />
-              <GroupProgressSection
-                group={group}
-                reader={reader}
-                store={documents}
-                onResult={onResult}
-              />
-            </div>
-            <div className="grid min-w-0 gap-5 md:gap-6">
-              <CircleStats group={group} reader={reader} onResult={onResult} />
-              <MemberList group={group} />
-              {manager && (
-                <GroupManagement
+            <div className="contents lg:grid lg:min-w-0 lg:gap-6">
+              <div className="order-1 empty:hidden lg:order-none">
+                <CircleBoard group={group} reader={reader} />
+              </div>
+              <div className="order-2 empty:hidden lg:order-none">
+                <GroupProgressSection
                   group={group}
                   reader={reader}
-                  platform={platform}
-                  admin={false}
+                  store={documents}
                   onResult={onResult}
                 />
+              </div>
+              <div className="order-4 empty:hidden lg:order-none">
+                <MemberList group={group} />
+              </div>
+            </div>
+            <div className="contents lg:grid lg:min-w-0 lg:gap-6">
+              <div className="order-3 empty:hidden lg:order-none">
+                <CircleStats group={group} reader={reader} onResult={onResult} />
+              </div>
+              {manager && (
+                <div className="order-5 lg:order-none">
+                  <GroupManagement
+                    group={group}
+                    reader={reader}
+                    platform={platform}
+                    admin={false}
+                    onResult={onResult}
+                  />
+                </div>
               )}
-              <LeaveGroup id={group.id} reader={reader} onResult={onResult} />
+              <div className="order-6 lg:order-none">
+                <LeaveGroup id={group.id} reader={reader} onResult={onResult} />
+              </div>
             </div>
           </div>
         ) : (

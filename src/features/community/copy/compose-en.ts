@@ -62,6 +62,7 @@ export const compose: typeof source = {
   },
   counter: {
     unit: "/ {max} words",
+    remaining: "{left} words left",
     overShort: "· {by} over",
     overFull:
       "{by} words over the limit of {max}. Shorten the text or the chosen parts, or save as a draft; no text is deleted.",

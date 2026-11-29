@@ -9,6 +9,7 @@ import { DISCOVER_HREF, NEW_POST_HREF } from "@/features/app-shell/nav";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
 import { useViewer } from "@/lib/viewer";
+import { useScrollCollapse } from "../hooks/use-scroll-collapse";
 import { EVENTS_HREF } from "../events/event-model";
 import { GROUPS_HREF } from "../groups/group-model";
 
@@ -31,7 +32,8 @@ export function CommunityFrame({ children }: { children: ReactNode }) {
   const guest = useViewer() === "tamu";
   return (
     // One width for all three tabs, so the tabs and the hero never move when switching.
-    <div className="@container mx-auto grid max-w-320 gap-5 md:gap-6">
+    // The bottom padding keeps the last cards clear of the floating write button.
+    <div className="@container mx-auto grid max-w-320 gap-5 pb-20 md:gap-6">
       <div className="flex min-w-0 items-center gap-3">
         <Tabs
           variant="pill"
@@ -46,29 +48,54 @@ export function CommunityFrame({ children }: { children: ReactNode }) {
         />
       </div>
       {children}
-      {!guest && <WriteButton label={t.write} />}
+      {!guest && <WriteButton label={t.write} short={t.writeShort} />}
     </div>
   );
 }
 
 /**
- * Round and floating at the bottom right, like the write button on Beranda and Studio, so the way
- * to a new post is always in view (client Wafiy, 29 November 2026). From md it sits in the corner
- * of the window; on phones it floats above the bottom bar.
+ * Round and floating at the bottom right, so the way to a new post is always in view (client
+ * Wafiy, 29 November 2026). From md it is a pill that says "Tulis" and shrinks to a circle while
+ * the page is read downward, then opens again on the way up; on phones it is always the circle,
+ * floating above the bottom bar.
  */
-function WriteButton({ label }: { label: string }) {
+function WriteButton({ label, short }: { label: string; short: string }) {
+  const collapsed = useScrollCollapse();
   return (
     <Link
       href={NEW_POST_HREF}
       aria-label={label}
       title={label}
+      data-collapsed={collapsed}
       className={cn(
-        "fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 md:right-8 md:bottom-8",
-        "grid size-14 cursor-pointer place-items-center rounded-2xl bg-accent text-on-accent shadow-float",
-        "transition-opacity duration-120 hover:opacity-(--opacity-hover) active:opacity-press",
+        "group fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 md:right-8 md:bottom-8",
+        "flex h-14 cursor-pointer items-center rounded-full bg-accent text-on-accent shadow-float",
+        "transition-[opacity,scale] duration-120 hover:opacity-(--opacity-hover) active:scale-[0.97] active:opacity-press motion-reduce:transition-none",
       )}
     >
-      <PencilSimpleLine size={24} aria-hidden />
+      <span className="grid size-14 shrink-0 place-items-center">
+        <PencilSimpleLine size={24} aria-hidden />
+      </span>
+      {/* 0fr to 1fr opens the label without measuring it; the inner span carries the padding so a
+          closed label really takes no room. */}
+      <span
+        aria-hidden
+        className={cn(
+          "grid grid-cols-[0fr] transition-[grid-template-columns] duration-200 ease-out motion-reduce:transition-none",
+          "md:grid-cols-[1fr] md:group-data-[collapsed=true]:grid-cols-[0fr]",
+        )}
+      >
+        <span className="min-w-0 overflow-hidden">
+          <span
+            className={cn(
+              "block pr-5 text-sm font-semibold whitespace-nowrap transition-opacity duration-200",
+              "md:group-data-[collapsed=true]:opacity-0",
+            )}
+          >
+            {short}
+          </span>
+        </span>
+      </span>
     </Link>
   );
 }

@@ -48,6 +48,15 @@ describe("PublishDone, where to go next", () => {
     );
   });
 
+  it("celebrates with the pinned sheet and rings that are only decoration", () => {
+    renderDone();
+    const status = screen.getByRole("status");
+    expect(status.querySelector("svg")).not.toBeNull();
+    const halo = status.querySelector(".rm-halo");
+    expect(halo?.getAttribute("aria-hidden")).toBe("true");
+    expect(halo?.querySelectorAll("span").length).toBe(3);
+  });
+
   it("keeps 'Lihat postingan' as the one filled action", () => {
     renderDone();
     expect(screen.getByRole("link", { name: "Lihat postingan" }).getAttribute("href")).toBe(

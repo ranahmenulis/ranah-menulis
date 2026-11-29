@@ -1054,6 +1054,36 @@ html.lp-motion .lp-caret {
     display: none;
   }
 }
+
+/* A published post (community/components/compose/publish-done.tsx): rings spread from the pinned
+   sheet once, like the post reaching the board. The parent is the drawing's box, so the rings
+   centre on the sheet. */
+.rm-halo > span {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+  animation: rm-halo 1500ms var(--ease-out) calc(700ms + var(--i) * 170ms) both;
+}
+@keyframes rm-halo {
+  from {
+    opacity: 0.45;
+    scale: 0.4;
+  }
+  to {
+    opacity: 0;
+    scale: 2.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm-halo {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .rm-rise-in,
   .rm-cover-enter {

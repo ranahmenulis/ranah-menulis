@@ -60,6 +60,7 @@ export const compose = {
   },
   counter: {
     unit: "/ {max} kata",
+    remaining: "{left} kata lagi",
     overShort: "· lebih {by}",
     overFull:
       "Lebih {by} kata dari batas {max}. Kurangi teks atau bagian yang dipilih, atau simpan sebagai draf; tidak ada teks yang terhapus.",

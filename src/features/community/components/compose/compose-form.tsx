@@ -23,7 +23,11 @@ import { SettingsPanel } from "./settings-panel";
 import { WordCounter } from "./word-counter";
 
 /** The writing card: the paper of the post, like the sheet in the Studio editor. */
-const writeCard = "rounded-2xl border border-line bg-surface p-5 shadow-card md:px-10 md:py-9";
+const writeCard = cn(
+  "rounded-2xl border border-line bg-surface p-5 shadow-card md:px-10 md:py-9",
+  // The sheet wakes up while you write on it.
+  "transition-[border-color,box-shadow] duration-200 focus-within:border-accent/50 focus-within:shadow-float",
+);
 
 /** The editor card fills the screen height, so it never ends halfway down the page. */
 const directCard = cn(
