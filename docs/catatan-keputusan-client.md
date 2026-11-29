@@ -373,9 +373,18 @@ Laporan uji Wafiy sore itu (16.20 sampai 16.55): (a) **tombol Tambah bab belum b
 3. **Format konten:** sederhana, hanya tulisan dan gambar (judul, teks, gambar opsional).
 4. **Privasi dan penamaan:** tidak ada opsi private di Tulis postingan; opsi private hanya di dokumen baru. Nama tombol/menu "Catatan Baru" diganti **"Dokumen Baru"**.
 5. **Hapus fitur** bagian jenis dan genre. Jawaban atas tulisan lama yang sudah punya jenis dan genre: **dihapus**, bukan dibiarkan tersimpan.
-6. **Hubungkan ke Writing Circle, WAJIB.** Alasan: leaderboard hanya berfungsi bila ada tulisan yang jumlah katanya terhitung. Dua cara yang ia tawarkan: (a) seperti fitur Project di bagian Writing Circle, atau (b) tambahkan pilihan di "Dokumen Baru" untuk menghubungkan dokumen ke Writing Circle. Teks ekspor terpotong di sini.
-7. sampai 9: **tidak tercatat di salinan ini** (ekspor percakapan terpotong setelah butir 6, kunjungan ulang diperlukan; minta user menempelkan butir 7 sampai 9 bila ada tindakannya).
+6. **Hubungkan ke Writing Circle, WAJIB.** Alasan: leaderboard hanya berfungsi bila ada tulisan yang jumlah katanya terhitung. Dua cara yang ia tawarkan: (a) seperti fitur Project di bagian Writing Circle, atau (b) tambahkan pilihan di "Dokumen Baru": **"Hubungkan ke Writing Circle"** atau **"Untuk Pribadi"**. Kalau fitur ini tidak ada, leaderboard tidak akan berfungsi.
+7. **Bug: tidak bisa buat bab baru.** Menekan tombol tambah mengembalikan ke tulisan yang pertama dibuat; sistem tidak membuat dokumen/catatan/bab baru, jadi penulis hanya bisa punya satu bab.
+8. **Bug: edit malah menimpa catatan lama.** Sistem tidak membuat dokumen baru, melainkan merevisi catatan lama. (Butir 7 dan 8 adalah gejala yang sama; diperbaiki di commit `bb7123c`, penyebab: rute Studio sebelumnya disimpan tersembunyi oleh Next dan memakai ulang id dokumen lama.)
+9. **Perangkat:** bug terjadi saat dibuka di Chrome.
 
-Keputusan user (29 November 2026): kerjakan butir 1 sampai 5 yang jelas dulu, ikuti rekomendasi tim. Butir 6 **belum dikerjakan**: perlu rencana, persetujuan, dan klarifikasi (leaderboard sekarang menghitung semua kata Studio setelah opt-in; Wafiy tampaknya ingin hanya dokumen yang dihubungkan yang dihitung, tanyakan).
+Keputusan user (29 November 2026): kerjakan butir 1 sampai 5 yang jelas dulu, ikuti rekomendasi tim. Butir 6 **belum dikerjakan**: perlu rencana dan persetujuan. Opsi (b) memberi arah jelas: tiap dokumen punya pilihan "Hubungkan ke Writing Circle" atau "Untuk Pribadi", dan tampaknya hanya dokumen yang dihubungkan yang dihitung leaderboard (sekarang leaderboard menghitung semua kata Studio setelah opt-in; konfirmasi ke Wafiy sebelum mengubah). Pertanyaan terbuka: satu dokumen untuk satu atau beberapa circle, bab buku ikut dihubungkan atau hanya bukunya, apa yang terjadi bila dokumen dilepas.
 
-Status pengerjaan (commit lokal sesi 29 November 2026): butir 1, 2, 3, 4, 5 selesai di kode dan diuji di Chrome. Rincian di `catatan-development-fe.md` (Log sesi 29 November, Tulis postingan disederhanakan). Bug "Tambah bab" dan "catatan tidak tersimpan" diperbaiki sebagian (dokumen baru kedua menimpa yang pertama; lihat log). Label menu iPhone belum terbukti.
+Status pengerjaan (commit lokal sesi 29 November 2026): butir 1, 2, 3, 4, 5 selesai di kode dan diuji di Chrome. Rincian di `catatan-development-fe.md` (Log sesi 29 November, Tulis postingan disederhanakan). Bug butir 7 dan 8 (tambah bab kembali ke dokumen pertama, edit menimpa catatan lama) diperbaiki di `bb7123c` dan diuji di Chrome sebelum commit. Label menu iPhone belum terbukti.
+
+**Pesan malam 29 November 2026 (19.51 sampai 20.18, soal landing; pengirim: anggota tim di nomor +62 898-1543-434, dan balasan user)**
+
+- Pertanyaan: data form di landing **dikirim ke mana** (user menjawab: itu form daftar tunggu di landing).
+- Tombol **"Mulai Menulis"** (bilah atas) dan **"Mulai Perjalanan Menulis"** (hero) **tidak berfungsi / tidak menggulir otomatis** di perangkat penguji. Belum direproduksi tim; kandidat penyebab: tombol menuju `#daftar` dan `scroll-behavior`/animasi masuk, atau perangkat tertentu. Perlu diselidiki.
+- Saran: tombol **Masuk** di sebelah "Mulai Menulis" (kanan atas) **diperjelas**. Dijawab "Siap, noted".
+- Pertanyaan user ke tim: karena kini sudah ada login, apakah section **daftar tunggu** di landing tetap ada atau diganti? Tim menjawab sedang mau rapat bersama Wafiy dan akan memberi kabar. **Menunggu keputusan; jangan menghapus atau mengganti section itu sebelum ada jawaban.**
