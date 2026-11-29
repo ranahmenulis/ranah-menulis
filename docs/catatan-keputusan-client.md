@@ -361,3 +361,21 @@ Konteks: Wafiy menulis daftar ini saat landing masih hitam putih (sebelum tahap 
 5. Ikon Community diganti ikon orang (bukan kompas). **Selesai.**
 6. Judul dokumen di bilah Editor (samping "Pribadi", desktop) harus bisa diganti. **Selesai.**
 7. **Bantuan/laporan masalah** untuk pengaduan bug. Rencana disetujui (form di menu avatar dan menu Editor, antrean "Laporan masalah" di Kelola Admin, lokal dulu, konteks otomatis bisa dimatikan, tanpa lampiran dan tanpa chat dukungan). **Dalam pengerjaan.**
+
+**Percakapan WhatsApp 29 November 2026 (Wafiy), dicatat lengkap**
+
+Konteks: tim mengirim tautan panduan uji dan akun uji (kata sandi tidak dicatat di sini; akun seed dibuat ulang tiap skrip seed dijalankan). Kabar dari tim: backend sekitar 80%, detail dan pengujian dibagikan malam itu. Wafiy menyatakan **domain sudah dibeli** (tim meminta tempat beli dan akunnya; ini membuka Resend untuk email, lihat `catatan-development-be.md` butir email).
+
+Laporan uji Wafiy sore itu (16.20 sampai 16.55): (a) **tombol Tambah bab belum berfungsi**; (b) **catatan tidak tersimpan**; (c) satu bug lain dengan tangkapan layar (label menu tidak terlihat di iPhone; belum bisa direproduksi tim); (d) **bagian jenis, genre, dan "siapa yang membaca" di Tulis postingan dihapus saja**. Tim kemudian mengirim pertanyaan konfirmasi (apakah pilihan "khusus lingkar" ikut dihapus, bentuk tombol tulis, cakupan halaman, nasib tulisan lama). Wafiy sempat menulis satu pesan lalu menghapusnya (19.13, isinya tidak diketahui), kemudian membalas ulang pukul 19.15 dengan versi yang ia rapikan:
+
+1. **Lokasi tulisan:** semua tulisan hanya ditampilkan di Community (kartu "Tulisan" di halaman Lingkar Menulis dihapus).
+2. **Tampilan:** dibuat seperti di Project, yaitu tombol bulat melayang di kanan bawah. Jawaban atas "semua halaman Community atau hanya tab Tulisan": **semua halaman Community**.
+3. **Format konten:** sederhana, hanya tulisan dan gambar (judul, teks, gambar opsional).
+4. **Privasi dan penamaan:** tidak ada opsi private di Tulis postingan; opsi private hanya di dokumen baru. Nama tombol/menu "Catatan Baru" diganti **"Dokumen Baru"**.
+5. **Hapus fitur** bagian jenis dan genre. Jawaban atas tulisan lama yang sudah punya jenis dan genre: **dihapus**, bukan dibiarkan tersimpan.
+6. **Hubungkan ke Writing Circle, WAJIB.** Alasan: leaderboard hanya berfungsi bila ada tulisan yang jumlah katanya terhitung. Dua cara yang ia tawarkan: (a) seperti fitur Project di bagian Writing Circle, atau (b) tambahkan pilihan di "Dokumen Baru" untuk menghubungkan dokumen ke Writing Circle. Teks ekspor terpotong di sini.
+7. sampai 9: **tidak tercatat di salinan ini** (ekspor percakapan terpotong setelah butir 6, kunjungan ulang diperlukan; minta user menempelkan butir 7 sampai 9 bila ada tindakannya).
+
+Keputusan user (29 November 2026): kerjakan butir 1 sampai 5 yang jelas dulu, ikuti rekomendasi tim. Butir 6 **belum dikerjakan**: perlu rencana, persetujuan, dan klarifikasi (leaderboard sekarang menghitung semua kata Studio setelah opt-in; Wafiy tampaknya ingin hanya dokumen yang dihubungkan yang dihitung, tanyakan).
+
+Status pengerjaan (commit lokal sesi 29 November 2026): butir 1, 2, 3, 4, 5 selesai di kode dan diuji di Chrome. Rincian di `catatan-development-fe.md` (Log sesi 29 November, Tulis postingan disederhanakan). Bug "Tambah bab" dan "catatan tidak tersimpan" diperbaiki sebagian (dokumen baru kedua menimpa yang pertama; lihat log). Label menu iPhone belum terbukti.
