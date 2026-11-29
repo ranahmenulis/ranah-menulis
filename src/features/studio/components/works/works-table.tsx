@@ -218,7 +218,9 @@ export function WorksTable({
         {rows.map((row, index) => (
           <tr
             key={row.key}
-            className="rm-row-in rm-page-host border-b border-line transition-colors duration-150 last:border-b-0 hover:bg-subtle/70"
+            // The entrance animation keeps every row its own stacking context, so a row menu would
+            // sit under the rows below it; the row whose menu is open is lifted above them.
+            className="rm-row-in rm-page-host border-b border-line transition-colors duration-150 last:border-b-0 hover:bg-subtle/70 has-[[aria-expanded=true]]:relative has-[[aria-expanded=true]]:z-20"
             style={{ "--i": Math.min(index, STAGGER_ROWS) } as CSSProperties}
           >
             <TitleCell row={row} />
