@@ -107,6 +107,11 @@ Isi pekerjaannya (urutan belum diputuskan):
 
 ## 6. Log sesi
 
+### 29 November 2026 (palet gelap varian A; belum di-commit)
+- Keluhan user: mode gelap terasa hambar dibanding terang. Penyebab: aksen gelap `#53657a` nyaris abu, `accent-subtle` tak terlihat di atas kartu, kartu tanpa bayangan, netral tanpa semburat slate, ilustrasi tenggelam. Pratinjau berdampingan (sekarang, A ringan, B berani) di scratchpad; **user memilih A (ringan)**.
+- Diubah: token gelap di keempat blok `globals.css` (media, `[data-theme=dark]`, `.theme-dark`, `[data-theme=light] .theme-invert`): canvas `#0e1218`, surface `#161c25`, subtle `#222b37`, line `#283241`, accent `#4a6f96`, accent-ink `#a8c2de`, accent-subtle `#1f2d3f`, card dan float shadow bertepi cahaya; adegan gelap sedikit lebih terang (far, mid, near, kayu, kabut 0,26); `app-band` gelap ikut; `THEME_COLORS.dark` = canvas baru. DESIGN.md 4.1 diperbarui (kontras dihitung ulang; teks di atas aksen 4,8:1).
+- Lulus: tes `tests/lib/theme` dan `tests/components` (10 berkas, 60 tes). **Belum:** potret ulang di peramban, tes penuh, tinjauan client (nilai gelap kini tidak persis gambar palet client).
+
 ### 28 November 2026 (gravir di panggung hero landing; belum di-commit)
 - Permintaan user: kotak panggung Studio di hero tidak polos lagi ("standard AI" dari Fahmi dan Wafiy soal teks, bukan latar). Gravir London Institution dikembalikan dari riwayat (`732c209^`), **dipotong ke bidang ukiran** (tepi kertas putih mengganggu), 1200 px grayscale WebP 273 KB di `public/landing/london-library.webp`. Keputusan user: ponsel tanpa gravir, mode gelap tanpa filter. Terang tetap diwarnai slate.
 - Lulus: Prettier, ESLint folder landing, `tsc`, tes `tests/features/landing` (8 berkas, 47 tes; `heroDrift` kini juga `--par`), potret CDP 1280 dan 390 terang dan gelap (gravir tampil di desktop, `display:none` di ponsel, tanpa overflow). **Belum:** klik dan keyboard sungguhan, tes penuh, tinjauan Wafiy.

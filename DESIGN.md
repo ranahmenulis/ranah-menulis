@@ -67,25 +67,25 @@ Hal yang **tidak** ada di Medium dan harus kita rancang sendiri: dasbor Streak, 
 
 ### 4.1 Warna
 
-Palet slate dari client (23 November 2026). Nilai gelap diambil langsung dari gambar "Brand Color Palette"; nilai terang diturunkan darinya. Semua nilai teks sudah dicek kontrasnya (WCAG 2.1, minimal 4.5:1). Rasio di kolom terakhir adalah terhadap `canvas`. Landing memakai token yang sama dengan aplikasi sejak tahap H (24 November 2026); set monokrom lamanya dicabut.
+Palet slate dari client (23 November 2026). Nilai terang diturunkan dari gambar "Brand Color Palette". Nilai gelap semula diambil langsung dari gambar itu, lalu **dinaikkan kandungan warnanya pada 29 November 2026 (varian A, keputusan user)** karena mode gelap terasa hambar: rona slate tetap, tetapi aksen, permukaan, dan sorot kini sedikit lebih biru, kartu mendapat tepi cahaya tipis dan bayangan, dan ilustrasi adegan sedikit lebih terang. Semua nilai teks sudah dicek kontrasnya (WCAG 2.1, minimal 4.5:1). Rasio di kolom terakhir adalah terhadap `canvas`. Landing memakai token yang sama dengan aplikasi sejak tahap H (24 November 2026); set monokrom lamanya dicabut.
 
 | Token | Terang | Gelap | Peran | Kontras (terang / gelap) |
 | --- | --- | --- | --- | --- |
-| `canvas` | `#F5F7FA` | `#0D0F13` | Latar halaman | — |
-| `surface` | `#FFFFFF` | `#171B22` | Kartu, bilah bawah, dialog, menu, laci, toast | — |
-| `subtle` | `#EBEFF4` | `#242C36` | Hover baris, chip diam, skeleton | — |
-| `ink` | `#171B22` | `#F3F6F9` | Teks utama, judul | 16.1 / 17.7 |
-| `ink-soft` | `#3A4552` | `#C5CDD7` | Isi kedua: keterangan, label di kartu | 9.1 / 12.0 |
-| `ink-muted` | `#53657A` | `#AAB4C1` | Meta: waktu, hitungan, label kecil, ikon tidak aktif | 5.6 / 9.1 |
-| `ink-faint` | `#5F6F82` | `#8792A0` | Placeholder, teks nonaktif | 4.8 / 6.1 |
-| `line` | `#DDE3EA` | `#2A323D` | Garis pemisah, border input dan kartu | dekoratif |
+| `canvas` | `#F5F7FA` | `#0E1218` | Latar halaman | — |
+| `surface` | `#FFFFFF` | `#161C25` | Kartu, bilah bawah, dialog, menu, laci, toast | — |
+| `subtle` | `#EBEFF4` | `#222B37` | Hover baris, chip diam, skeleton | — |
+| `ink` | `#171B22` | `#F3F6F9` | Teks utama, judul | 16.1 / 17.3 |
+| `ink-soft` | `#3A4552` | `#C5CDD7` | Isi kedua: keterangan, label di kartu | 9.1 / 11.7 |
+| `ink-muted` | `#53657A` | `#AAB4C1` | Meta: waktu, hitungan, label kecil, ikon tidak aktif | 5.6 / 8.9 |
+| `ink-faint` | `#5F6F82` | `#8792A0` | Placeholder, teks nonaktif | 4.8 / 5.9 |
+| `line` | `#DDE3EA` | `#283241` | Garis pemisah, border input dan kartu | dekoratif |
 | `line-strong` | `#171B22` | `#F3F6F9` | Border tombol sekunder, garis kutipan | — |
-| `accent` | `#3D5F82` | `#53657A` | Isian tombol utama, chip dan tab pil aktif, titik streak, tombol Tulis | 6.2 / — (isian) |
-| `accent-ink` | `#3D5F82` | `#9DB2C8` | Aksen sebagai teks atau garis: tab aktif, navigasi aktif, batang grafik, ikon kartu, fokus input | 6.2 / 8.8 |
-| `accent-subtle` | `#E3EAF2` | `#1E2733` | Sorot baris, ujung gradien kartu jangkar, seleksi teks | — |
-| `on-accent` | `#FFFFFF` | `#F3F6F9` | Teks di atas `accent` | 6.7 / 5.5 |
-| `on-ink` | `#FFFFFF` | `#0D0F13` | Teks di atas isian `ink` (toast) | — |
-| `danger` | `#B3261E` | `#FF8F87` | Pesan error, border field error, tombol hapus permanen | 6.1 / 8.7 |
+| `accent` | `#3D5F82` | `#4A6F96` | Isian tombol utama, chip dan tab pil aktif, titik streak, tombol Tulis | 6.2 / — (isian) |
+| `accent-ink` | `#3D5F82` | `#A8C2DE` | Aksen sebagai teks atau garis: tab aktif, navigasi aktif, batang grafik, ikon kartu, fokus input | 6.2 / 10.2 |
+| `accent-subtle` | `#E3EAF2` | `#1F2D3F` | Sorot baris, ujung gradien kartu jangkar, seleksi teks | — |
+| `on-accent` | `#FFFFFF` | `#F3F6F9` | Teks di atas `accent` | 6.7 / 4.8 |
+| `on-ink` | `#FFFFFF` | `#0E1218` | Teks di atas isian `ink` (toast) | — |
+| `danger` | `#B3261E` | `#FF8F87` | Pesan error, border field error, tombol hapus permanen | 6.1 / 8.5 |
 | `danger-subtle` | `#FBEEED` | `#2A1716` | Latar banner error | — |
 | `art-moon` | `#F2DC9B` | `#EFE3BD` | **Hanya ilustrasi** (bulan, inti api) | dekoratif |
 | `art-flame` | `#E07A2F` | `#F08A3C` | **Hanya ilustrasi** (api streak) | dekoratif |
