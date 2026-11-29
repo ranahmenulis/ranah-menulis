@@ -8,20 +8,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await pageTitle("writePost"), robots: { index: false } };
 }
 
-async function ComposeRoute({ searchParams }: Pick<PageProps<"/tulis">, "searchParams">) {
-  const { dokumen } = await searchParams;
-  // `?dokumen=<id>` can name a Studio document to start from (the editor no longer links here, client 23 November 2026); anything else starts a blank post.
-  return <ComposeView draftId={null} sourceDocId={typeof dokumen === "string" ? dokumen : null} />;
-}
-
 /**
  * Full-screen like the editor, so it sits outside the (app) frame. The writing surface generates
- * ids at render time, and the address is read per request; both need to sit behind Suspense.
+ * ids at render time, so it needs to sit behind Suspense.
  */
-export default function Page({ searchParams }: PageProps<"/tulis">) {
+export default function Page() {
   return (
     <Suspense fallback={<ComposeLoading />}>
-      <ComposeRoute searchParams={searchParams} />
+      <ComposeView draftId={null} />
     </Suspense>
   );
 }

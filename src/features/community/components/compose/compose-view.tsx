@@ -7,7 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { DISCOVER_HREF } from "@/features/app-shell/nav";
 import { useT } from "@/lib/i18n/provider";
-import { canPublish, canSaveDraft, layoutOf } from "../../compose-state";
+import { canPublish, canSaveDraft } from "../../compose-state";
 import { useCommunity } from "../../hooks/use-community";
 import { useCompose } from "../../hooks/use-compose";
 import { postStore } from "../../storage/store";
@@ -17,29 +17,19 @@ import { ComposeLoading, ComposeMissing } from "./compose-states";
 import { PublishDone } from "./publish-done";
 
 /**
- * Write a post (COM-01, STD-10): two ways in, a mandatory notice that only this text becomes
- * public, no default visibility, and a 500-word limit that never cuts text. Dummy and local: posts
- * and drafts are kept on this device.
+ * Write a post (COM-01): title, text and an optional photo, always public in Community, with a
+ * notice that says so and a 500-word limit that never cuts text.
  */
-export function ComposeView({
-  draftId,
-  sourceDocId = null,
-}: {
-  draftId: string | null;
-  /** Studio document chosen before arriving (`?dokumen=`); ignored when reopening a draft. */
-  sourceDocId?: string | null;
-}) {
+export function ComposeView({ draftId }: { draftId: string | null }) {
   const dict = useT().compose;
   const t = dict.view;
   const bar = dict.bar;
-  const c = useCompose(postStore, draftId, sourceDocId);
+  const c = useCompose(postStore, draftId);
   const { state, dispatch } = c;
   const router = useRouter();
   const toast = useToast();
   const community = useCommunity(postStore);
   const [leaving, setLeaving] = useState(false);
-
-  const { picking, review } = layoutOf(state);
 
   const leave = () => {
     // This page stays mounted in the background; coming back must not reopen the dialog.
@@ -58,7 +48,7 @@ export function ComposeView({
     }
   }
 
-  if (c.load === "loading" || c.sourceParam === "loading") return <ComposeLoading />;
+  if (c.load === "loading") return <ComposeLoading />;
   if (c.load !== "ready") return <ComposeMissing failed={c.load === "error"} />;
 
   const barElement = (
@@ -66,13 +56,11 @@ export function ComposeView({
       name={c.done ? bar.nameDone : state.draftId ? bar.nameDraft : bar.nameNew}
       isDraft={state.draftId !== null && !c.done}
       actions={!c.done}
-      backToText={review && !c.done}
       draftDisabled={!canSaveDraft(state) || c.busy}
-      publishDisabled={!canPublish(state) || picking}
+      publishDisabled={!canPublish(state)}
       publishing={c.busy && !c.failed}
       // A published post has nothing left to lose, so it closes without asking.
       onClose={() => (c.dirty && !c.done ? setLeaving(true) : leave())}
-      onBackToText={() => dispatch({ type: "review", on: false })}
       onDraft={() => void saveDraft()}
       onPublish={() => void c.publish()}
     />
@@ -97,8 +85,6 @@ export function ComposeView({
         dispatch={dispatch}
         drafts={community.drafts.filter((d) => d.id !== state.draftId)}
         failed={c.failed}
-        sourceGone={c.sourceGone}
-        sourceParam={c.sourceParam}
         busy={c.busy}
         onPublish={() => void c.publish()}
         onSaveDraft={() => void saveDraft()}

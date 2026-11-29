@@ -94,7 +94,7 @@ export function FeedItem({ post, now, comments, appreciated, saved, onAppreciate
                 {post.blocks.map((b) => b.text).join("\n\n")}
               </p>
               <p className="text-[13px] leading-[18px] text-ink-muted md:text-xs md:leading-4">
-                {postLabel(post)} {t.from} “
+                {postLabel()} {t.from} “
                 <Link href={href} className={link}>
                   {post.title}
                 </Link>
@@ -110,7 +110,7 @@ export function FeedItem({ post, now, comments, appreciated, saved, onAppreciate
               </h3>
               <p className="line-clamp-2 feed-excerpt whitespace-pre-line">{excerptOf(post)}</p>
               <p className="text-[13px] leading-[18px] text-ink-muted md:text-xs md:leading-4">
-                {postLabel(post)}
+                {postLabel()}
               </p>
             </>
           )}

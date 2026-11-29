@@ -15,7 +15,7 @@ import { mark } from "@/features/community/storage/post-store";
 import { postStore } from "@/features/community/storage/store";
 import { FeedList, feedCardClass } from "@/features/home/feed-card";
 import { FeedItem } from "@/features/home/feed-item";
-import { followerCount, followingCount, genresOf, profileOf, publicWorks } from "../profile-model";
+import { followerCount, followingCount, profileOf, publicWorks } from "../profile-model";
 import { ProfileHero } from "./profile-hero";
 import { ProfileIdentity } from "./profile-identity";
 import { ProfileError, ProfileGone, ProfileSkeleton } from "./profile-states";
@@ -48,7 +48,6 @@ export function ProfileView({ handle }: { handle: string }) {
   const own = author.id === ME_ID;
   // A registered account has the bio it wrote and no followers yet, not the dummy reader's.
   const fresh = own && !showsSampleWorld(account);
-  const genres = genresOf(works);
   const profile = fresh
     ? { bio: account.profile.bio, followers: 0, following: 0 }
     : profileOf(author.id);
@@ -96,9 +95,7 @@ export function ProfileView({ handle }: { handle: string }) {
                 />
               ))
             ))}
-          {tab === "tentang" && (
-            <AboutTab author={author} profile={profile} genres={genres} own={own} />
-          )}
+          {tab === "tentang" && <AboutTab author={author} profile={profile} own={own} />}
           {tab === "proyek" && <ProjectsTab own={own} />}
         </FeedList>
       </div>
@@ -106,7 +103,6 @@ export function ProfileView({ handle }: { handle: string }) {
       <ProfileIdentity
         author={author}
         profile={profile}
-        genres={genres}
         className="max-lg:hidden lg:col-start-2 lg:row-start-2"
       />
       {actions.guestDialog}

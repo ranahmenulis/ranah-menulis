@@ -17,7 +17,6 @@ import type { DocumentStore } from "@/features/studio/storage/document-store";
 import { isPlatformAdmin } from "@/lib/roles";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { useViewer } from "@/lib/viewer";
-import type { PostStore } from "../../storage/post-store";
 import { joinGroup, removeGroupMember, type GroupResult } from "../group-actions";
 import { groupMessage } from "../group-messages";
 import {
@@ -31,7 +30,6 @@ import { writingGroups } from "../group-store";
 import { useGroupReader } from "../group-viewer";
 import { CircleBoard } from "./circle-board";
 import { CircleStats } from "./circle-stats";
-import { GroupPosts } from "./group-posts";
 import { GroupHero } from "./group-seal";
 import { GroupProgressSection } from "./group-progress";
 
@@ -153,7 +151,6 @@ function GroupDetail({
   reader,
   admin,
   platform,
-  posts,
   documents,
   onResult,
 }: {
@@ -161,7 +158,6 @@ function GroupDetail({
   reader: string | null;
   admin: boolean;
   platform: boolean;
-  posts: PostStore | undefined;
   documents: DocumentStore | undefined;
   onResult: OnResult;
 }) {
@@ -185,7 +181,6 @@ function GroupDetail({
           <div className="grid items-start gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="grid min-w-0 gap-5 md:gap-6">
               <CircleBoard group={group} reader={reader} />
-              <GroupPosts groupId={group.id} manager={manager} store={posts} onResult={onResult} />
               <GroupProgressSection
                 group={group}
                 reader={reader}
@@ -218,12 +213,10 @@ function GroupDetail({
 export function GroupView({
   id,
   admin = false,
-  posts,
   documents,
 }: {
   id: string;
   admin?: boolean;
-  posts?: PostStore;
   documents?: DocumentStore;
 }) {
   const t = useT().groups;
@@ -271,7 +264,6 @@ export function GroupView({
           reader={reader}
           admin={admin}
           platform={platform}
-          posts={posts}
           documents={documents}
           onResult={report}
         />

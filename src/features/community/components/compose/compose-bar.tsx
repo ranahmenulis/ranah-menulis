@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowLeft, X } from "@phosphor-icons/react/dist/ssr";
+import { X } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
-import { IconButton, iconButtonClass } from "@/components/ui/icon-button";
+import { iconButtonClass } from "@/components/ui/icon-button";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
 
@@ -11,13 +11,10 @@ type Props = {
   isDraft: boolean;
   /** False on the success screen: nothing is left to do but leave. */
   actions: boolean;
-  /** Phones, second screen: the close button becomes a back arrow to the text. */
-  backToText: boolean;
   draftDisabled: boolean;
   publishDisabled: boolean;
   publishing: boolean;
   onClose: () => void;
-  onBackToText: () => void;
   onDraft: () => void;
   onPublish: () => void;
 };
@@ -33,26 +30,20 @@ export function ComposeBar(p: Props) {
   const closeLabel = p.actions ? t.closeNoPublish : t.close;
   return (
     <header className="sticky top-0 z-40 flex h-[calc(3.25rem+var(--safe-top))] items-center gap-2 border-b border-line bg-surface pt-(--safe-top) pr-3 pl-2 md:h-[calc(3.5rem+var(--safe-top))] md:gap-3 md:px-4">
-      {p.backToText ? (
-        <IconButton label={t.backToPick} onClick={p.onBackToText}>
-          <ArrowLeft size={20} aria-hidden />
-        </IconButton>
-      ) : (
-        // From md the icon carries the word "Tutup", so the way out never depends on guessing an X.
-        <button
-          type="button"
-          aria-label={closeLabel}
-          title={closeLabel}
-          onClick={p.onClose}
-          className={cn(
-            iconButtonClass,
-            "md:inline-flex! md:w-auto! md:items-center md:gap-1.5 md:px-3 md:text-sm md:font-medium",
-          )}
-        >
-          <X size={20} aria-hidden />
-          <span className="max-md:hidden">{t.close}</span>
-        </button>
-      )}
+      {/* From md the icon carries the word "Tutup", so the way out never depends on guessing an X. */}
+      <button
+        type="button"
+        aria-label={closeLabel}
+        title={closeLabel}
+        onClick={p.onClose}
+        className={cn(
+          iconButtonClass,
+          "md:inline-flex! md:w-auto! md:items-center md:gap-1.5 md:px-3 md:text-sm md:font-medium",
+        )}
+      >
+        <X size={20} aria-hidden />
+        <span className="max-md:hidden">{t.close}</span>
+      </button>
       <span className="min-w-0 truncate text-[15px] leading-[22px] font-medium">{p.name}</span>
       {p.isDraft && (
         <span className="shrink-0 rounded-full bg-accent-subtle px-2.5 py-0.5 text-xs font-medium text-accent-ink">

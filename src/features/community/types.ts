@@ -28,7 +28,8 @@ export type PostCore = {
   authorId: string;
   title: string;
   kind: PostKind;
-  genre: Genre;
+  /** Null for a post written without one (Community's simple form, 29 November 2026). */
+  genre: Genre | null;
   blocks: PostBlock[];
   /** Title of the work this was taken from; null when written directly in Community. */
   sourceTitle: string | null;

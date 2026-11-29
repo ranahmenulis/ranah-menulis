@@ -2,7 +2,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, Notice } from "@/components/ui/states";
 import { useT } from "@/lib/i18n/provider";
 import { NEW_POST_HREF } from "@/features/app-shell/nav";
-import type { Author, Genre } from "@/features/community/types";
+import type { Author } from "@/features/community/types";
 import type { ProfileFixture } from "../fixtures";
 import { whereOf } from "../profile-model";
 
@@ -10,19 +10,16 @@ import { whereOf } from "../profile-model";
 export function AboutTab({
   author,
   profile,
-  genres,
   own,
 }: {
   author: Author;
   profile: ProfileFixture;
-  genres: Genre[];
   own: boolean;
 }) {
   const t = useT().profile.about;
   const facts: [string, string][] = [
     [t.username, `@${author.handle}`],
     [t.origin, whereOf(author)],
-    ...(genres.length > 0 ? [[t.genre, genres.join(" · ")] as [string, string]] : []),
   ];
   return (
     <div className="grid gap-6 py-6">
