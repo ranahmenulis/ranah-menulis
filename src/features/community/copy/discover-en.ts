@@ -16,7 +16,7 @@ export const discover: typeof source = {
     groups: "Writing Circles",
   },
   hero: {
-    body: "Excerpts and prologues other writers are working on. Read, appreciate, and follow the writers.",
+    body: "Posts other writers are sharing. Read, appreciate, and follow the writers.",
     recent: "new posts in the last 7 days",
     following: "Writers followed",
     saved: "Saved",

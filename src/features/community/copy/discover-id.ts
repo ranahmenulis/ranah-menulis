@@ -10,7 +10,7 @@ export const discover = {
   loading: "Memuat Community",
   tabs: { label: "Bagian Community", posts: "Tulisan", events: "Event", groups: "Lingkar Menulis" },
   hero: {
-    body: "Cuplikan dan prolog yang sedang ditulis penulis lain. Baca, beri Apresiasi, dan ikuti penulisnya.",
+    body: "Tulisan yang sedang dibagikan penulis lain. Baca, beri Apresiasi, dan ikuti penulisnya.",
     recent: "tulisan baru dalam 7 hari",
     following: "Penulis diikuti",
     saved: "Tersimpan",

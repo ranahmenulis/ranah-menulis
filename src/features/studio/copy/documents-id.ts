@@ -70,7 +70,7 @@ export const studioDocuments = {
   menu: {
     folderLabel: "Menu folder {name}",
     documentLabel: "Menu dokumen {name}",
-    details: "Detail catatan",
+    details: "Detail dokumen",
     rename: "Ganti nama",
     classification: "Jenis dan tag",
     move: "Pindah ke folder",
@@ -113,7 +113,7 @@ export const studioDocuments = {
     cancel: "Batal",
     newWriting: {
       title: "Mau menulis apa?",
-      note: "Catatan",
+      note: "Dokumen",
       noteHint:
         "Tulisan lepas yang langsung dibuka di halaman tulis. Cocok untuk ide atau catatan kajian.",
       book: "Buku",

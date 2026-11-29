@@ -38,7 +38,7 @@ export function RelatedPosts({
           className="relative grid gap-1.5 border-b border-line py-5 last:border-b-0 last:pb-0"
         >
           <AuthorLine authorId={post.authorId} />
-          <p className="text-[13px] leading-[18px] text-ink-muted">{postLabel(post)}</p>
+          <p className="text-[13px] leading-[18px] text-ink-muted">{postLabel()}</p>
           <h3 className="feed-title text-[20px] leading-[26px]">
             <Link
               href={`/postingan/${post.id}`}

@@ -17,9 +17,6 @@ export const post = {
   article: {
     inGroup: "di {group}",
     published: "Diterbitkan",
-    scopeFrom: "dari:",
-    onlyPart: "hanya bagian ini yang",
-    shared: "dibagikan ke lingkar",
     public: "publik",
   },
   authorCard: { label: "Tentang penulis", writtenBy: "Ditulis oleh" },

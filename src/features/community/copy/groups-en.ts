@@ -23,7 +23,7 @@ export const groups: typeof source = {
     noAdmin: "No Circle Admin yet",
     backAdmin: "Admin",
     hero: {
-      body: "Small rooms to read each other's excerpts and share progress with writers you trust.",
+      body: "Small rooms to read each other's posts and share progress with writers you trust.",
       mine: "circles you are in",
       public: "public circles",
       invitations: "Invitations",
@@ -113,16 +113,6 @@ export const groups: typeof source = {
       "Enter the code from the Circle Admin. After you join, members can see the progress you choose to share.",
     join: "Join",
     codeLabel: "Invitation code",
-  },
-  posts: {
-    title: "Posts",
-    write: "Write a post",
-    loadError: "The circle posts could not be loaded.",
-    hideAria: "Hide {title}",
-    hide: "Hide",
-    empty: "No posts have been shared yet.",
-    hideTitle: "Hide post",
-    hideHint: "The post can no longer be read in this circle.",
   },
   progress: {
     title: "Progress",

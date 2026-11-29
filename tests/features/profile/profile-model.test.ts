@@ -7,7 +7,6 @@ import { OWN_PROFILE_HREF, profileHref } from "@/features/profile/profile-href";
 import {
   followerCount,
   followingCount,
-  genresOf,
   profileOf,
   publicWorks,
   whereOf,
@@ -45,14 +44,6 @@ describe("publicWorks", () => {
 
   it("is empty for an author with nothing public", () => {
     expect(publicWorks(posts, "tidak-ada")).toEqual([]);
-  });
-});
-
-describe("genresOf", () => {
-  it("returns each genre once, in the fixed order", () => {
-    const g = genresOf(publicWorks(posts, "hafiz-rahman"));
-    expect(new Set(g).size).toBe(g.length);
-    expect(genresOf([])).toEqual([]);
   });
 });
 

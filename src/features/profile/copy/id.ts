@@ -16,7 +16,6 @@ export const profile = {
   about: {
     username: "Nama pengguna",
     origin: "Asal",
-    genre: "Genre",
     noBio: "Belum ada keterangan tentang penulis ini.",
     ownNotice:
       "Yang tampil di profil publik hanya tulisanmu yang berstatus Publik. Streak dan proyek baru tampil bila kamu mengizinkannya.",

@@ -23,7 +23,7 @@ export const groups = {
     noAdmin: "Belum ada Admin Lingkar",
     backAdmin: "Admin",
     hero: {
-      body: "Ruang kecil untuk saling membaca cuplikan dan berbagi progres dengan penulis yang kamu percaya.",
+      body: "Ruang kecil untuk saling membaca tulisan dan berbagi progres dengan penulis yang kamu percaya.",
       mine: "lingkar yang kamu ikuti",
       public: "lingkar publik",
       invitations: "Undangan",
@@ -114,16 +114,6 @@ export const groups = {
       "Masukkan kode dari Admin Lingkar. Setelah bergabung, anggota dapat melihat progres yang kamu pilih untuk dibagikan.",
     join: "Gabung",
     codeLabel: "Kode undangan",
-  },
-  posts: {
-    title: "Tulisan",
-    write: "Tulis postingan",
-    loadError: "Tulisan lingkar gagal dimuat.",
-    hideAria: "Sembunyikan {title}",
-    hide: "Sembunyikan",
-    empty: "Belum ada tulisan yang dibagikan.",
-    hideTitle: "Sembunyikan tulisan",
-    hideHint: "Tulisan tidak lagi bisa dibaca di lingkar ini.",
   },
   progress: {
     title: "Progres",

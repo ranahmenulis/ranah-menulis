@@ -2,7 +2,6 @@ export const compose = {
   bar: {
     close: "Tutup",
     closeNoPublish: "Tutup tanpa menerbitkan",
-    backToPick: "Kembali memilih bagian",
     nameDone: "Postingan terbit",
     nameDraft: "Draf postingan",
     nameNew: "Postingan baru",
@@ -26,50 +25,21 @@ export const compose = {
     discard: "Buang",
   },
   form: {
-    tabsLabel: "Cara menulis postingan",
-    tabDirect: "Tulis langsung",
-    tabDoc: "Dari dokumen Studio",
     settingsLabel: "Pengaturan postingan",
     publishFailed:
       "Postingan belum terbit karena koneksi terputus saat mengirim. Teks dan pengaturanmu tetap di sini.",
     publishAgain: "Terbitkan lagi",
-    groupGone: "Lingkar yang dipilih sudah tidak tersedia. Pilih audiens lain untuk menerbitkan.",
-    archived: "Dokumen ini ada di Arsip. Pulihkan dulu untuk memakainya.",
-    paramGone:
-      "Dokumen yang ingin kamu bagikan tidak ditemukan atau sudah ada di Sampah. Pilih dokumen lain di bawah.",
-    paramEmpty:
-      "Dokumen itu belum ada isinya. Tulis dulu di Studio, atau pilih dokumen lain di bawah.",
-    paramError: "Dokumen itu gagal dibuka. Pilih dari daftar di bawah.",
-    sourceTrashed:
-      "Dokumen sumbernya, “{title}”, sudah dipindahkan ke Sampah. Draf postingan ini tidak berubah: teksnya sudah disalin saat kamu memilihnya.",
     draftLinks: "Draf postingan:",
     untitled: "Tanpa judul",
-    preview: "Pratinjau",
     saveDraftShort: "Simpan draf",
-    pickUnavailable: "Dokumen ini tidak bisa dipilih. Pilih dokumen lain.",
-    pickFailed: "Dokumen gagal dibaca. Coba lagi.",
     missingHint: "Untuk menerbitkan, lengkapi {list}.",
     missing: {
       title: "judul",
       text: "teks",
-      genre: "genre",
-      visibility: "pilihan siapa yang bisa membaca",
       imageAlt: "teks alternatif gambar",
     },
   },
   settings: {
-    title: "Judul postingan",
-    kind: "Jenis",
-    genre: "Genre",
-    chooseGenre: "Pilih genre",
-    whoCanRead: "Siapa yang bisa membaca",
-    public: "Publik",
-    publicHint:
-      "Semua orang, termasuk yang belum punya akun. Muncul di feed pengikut dan Community.",
-    groupHint: "Hanya anggota lingkar ini.",
-    lostGroup: "Lingkar sebelumnya tidak tersedia. Pilih siapa yang bisa membaca.",
-    pickOne: "Pilih salah satu sebelum menerbitkan. Postingan tidak pernah publik tanpa pilihanmu.",
-    noticeGroup: "Hanya anggota lingkar pilihanmu yang bisa membaca cuplikan ini.",
     noticeImage: "Yang menjadi publik hanya teks dan gambar ini.",
     noticeText: "Yang menjadi publik hanya teks ini.",
     noticeTail:
@@ -88,25 +58,6 @@ export const compose = {
     formats: "JPG, PNG, atau WebP. Diperkecil dan diubah ke WebP di perangkatmu.",
     publicNote: "Gambar ini ikut menjadi publik bersama teks. Hanya satu gambar per postingan.",
   },
-  source: {
-    chooseTitle: "Pilih dokumen Studio",
-    chooseBody:
-      "Kamu akan memilih bagian yang menjadi salinan publik. Dokumennya sendiri tidak ikut terbit.",
-    loading: "Memuat dokumen",
-    loadError: "Daftar dokumen Studio gagal dimuat. Kamu tetap bisa menulis langsung.",
-    empty: "Belum ada tulisan di Studio yang bisa dipilih.",
-    writeDirect: "Tulis langsung",
-    groupLabel: "Dokumen Studio",
-    meta: "{words} kata · diubah {changed}",
-    pickBlocks: "Pilih bagian dari dokumen ini",
-    changeDoc: "Ganti dokumen",
-    tapBlocks: "Ketuk bagian yang ingin kamu bagikan. Bagian yang tidak dipilih tetap pribadi.",
-    noBlocks: "Dokumen ini belum ada isinya yang bisa dipilih.",
-    partsLabel: "Bagian dokumen",
-    selected: "Dipilih",
-    notSelected: "Tidak dipilih",
-    blockAria: "{state}, {words} kata",
-  },
   counter: {
     unit: "/ {max} kata",
     overShort: "· lebih {by}",
@@ -114,7 +65,7 @@ export const compose = {
       "Lebih {by} kata dari batas {max}. Kurangi teks atau bagian yang dipilih, atau simpan sebagai draf; tidak ada teks yang terhapus.",
   },
   direct: {
-    placeholder: "Tulis prolog atau cuplikan, paling banyak 500 kata.",
+    placeholder: "Tulis di sini, paling banyak 500 kata.",
     bodyLabel: "Isi postingan",
     titlePlaceholder: "Judul",
     titleLabel: "Judul postingan",

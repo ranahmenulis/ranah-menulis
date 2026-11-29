@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ME_ID } from "@/features/kelola/identity";
 import { auditLog } from "@/features/kelola/audit/audit-log";
@@ -10,7 +10,6 @@ import { GroupsView } from "@/features/community/groups/components/groups-view";
 import { removeGroupMember } from "@/features/community/groups/group-actions";
 import { COASTAL_GROUP_ID } from "@/features/community/groups/group-model";
 import { writingGroups } from "@/features/community/groups/group-store";
-import { createMemoryPostStore } from "@/features/community/storage/memory-store";
 import { installDialogShim } from "@/test/dialog-shim";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
@@ -99,47 +98,13 @@ describe("group screens", () => {
   });
 
   it("removes the private group, its post, and its member names from the open route when access changes", async () => {
-    render(<GroupView id={COASTAL_GROUP_ID} posts={createMemoryPostStore()} />);
-    const post = await screen.findByRole("link", { name: /Garam dan Pelabuhan/i });
-    expect(post.getAttribute("href")).toBe("/postingan/garam-dan-pelabuhan");
-    expect(screen.getByText(/Hafiz Rahman · @hafizrahman/)).toBeTruthy();
+    render(<GroupView id={COASTAL_GROUP_ID} />);
+    expect(await screen.findByText(/Hafiz Rahman · @hafizrahman/)).toBeTruthy();
     act(() => {
       removeGroupMember(COASTAL_GROUP_ID, ME_ID);
     });
     expect(screen.getByText("Lingkar ini tidak tersedia.")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Grup Penulis Pesisir" })).toBeNull();
     expect(screen.queryByText(/Hafiz Rahman/)).toBeNull();
-    expect(screen.queryByRole("link", { name: /Garam dan Pelabuhan/i })).toBeNull();
-  });
-
-  it("focuses the outcome if another tab has already hidden the selected post", async () => {
-    sessionStorage.setItem("rm-roles", "administrator");
-    const postId = "garam-dan-pelabuhan";
-    const posts = {
-      ...createMemoryPostStore(),
-      async getPost() {
-        writingGroups.write(
-          writingGroups
-            .read()
-            .map((group) =>
-              group.id === COASTAL_GROUP_ID ? { ...group, hiddenPosts: [postId] } : group,
-            ),
-        );
-        return null;
-      },
-    };
-    render(<GroupView id={COASTAL_GROUP_ID} posts={posts} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Sembunyikan Garam dan Pelabuhan" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Sembunyikan tulisan" }));
-    fireEvent.change(dialog.getByRole("textbox", { name: "Alasan" }), {
-      target: { value: "Di luar topik" },
-    });
-    fireEvent.click(dialog.getByRole("button", { name: "Sembunyikan" }));
-
-    await waitFor(() => {
-      const status = screen.getByRole("status");
-      expect(status.textContent).toBe("Tulisan ini sudah tidak tersedia di lingkar.");
-      expect(document.activeElement).toBe(status);
-    });
   });
 });

@@ -4,7 +4,6 @@ import {
   canSaveDraft,
   composeReducer,
   initialCompose,
-  layoutOf,
   missingFor,
   missingHint,
   publicBlocks,
@@ -22,27 +21,15 @@ const words = (n: number) => para(Array.from({ length: n }, () => "kata").join("
 
 const complete = run([
   { type: "title", value: "Lampu Tempel" },
-  { type: "genre", value: "Cerpen" },
-  { type: "visibility", value: "publik" },
   { type: "direct", blocks: [para("Listrik baru masuk ke kampung kami.")] },
 ]);
 
 describe("publishing rules", () => {
-  it("has no default visibility: a fresh form cannot be published", () => {
-    expect(initialCompose.visibility).toBeNull();
-    expect(missingFor(initialCompose)).toEqual(["title", "text", "genre", "visibility"]);
+  it("needs only a title and some text: no genre, no kind, no audience", () => {
+    expect(missingFor(initialCompose)).toEqual(["title", "text"]);
     expect(canPublish(initialCompose)).toBe(false);
-  });
-
-  it("can be published once title, text, genre, and visibility are all there", () => {
     expect(canPublish(complete)).toBe(true);
-  });
-
-  it("stays blocked without a visibility choice even when everything else is filled", () => {
-    const state = { ...complete, visibility: null };
-    expect(missingFor(state)).toEqual(["visibility"]);
-    expect(canPublish(state)).toBe(false);
-    expect(missingHint(state)).toBe("Untuk menerbitkan, lengkapi pilihan siapa yang bisa membaca.");
+    expect(missingHint(initialCompose)).toBe("Untuk menerbitkan, lengkapi judul dan teks.");
   });
 
   it("blocks publishing above 500 words but allows a draft, and cuts nothing", () => {
@@ -56,74 +43,31 @@ describe("publishing rules", () => {
   it("lets a draft be saved with only a title or only some text", () => {
     expect(canSaveDraft(initialCompose)).toBe(false);
     expect(canSaveDraft(run([{ type: "title", value: "Judul" }]))).toBe(true);
+    expect(canSaveDraft(run([{ type: "direct", blocks: [para("isi")] }]))).toBe(true);
   });
 });
 
-describe("picking from a Studio document", () => {
-  const pick = {
-    docId: "d1",
-    docTitle: "Yang Ditunggu Nenek",
-    blocks: [para("satu"), para("dua"), para("tiga")],
-    chosen: [],
-  };
-  const picked = run([
-    { type: "tab", tab: "doc" },
-    { type: "pick", pick },
-  ]);
-
-  it("shares nothing until blocks are ticked, then only the ticked ones in document order", () => {
-    expect(publicBlocks(picked)).toEqual([]);
-    const ticked = run(
-      [
-        { type: "toggle", index: 2 },
-        { type: "toggle", index: 0 },
-      ],
-      picked,
-    );
-    expect(publicBlocks(ticked).map((b) => b.text)).toEqual(["satu", "tiga"]);
-    const unticked = run([{ type: "toggle", index: 2 }], ticked);
-    expect(publicBlocks(unticked).map((b) => b.text)).toEqual(["satu"]);
-  });
-
-  it("starts the post title from the document title without overwriting a typed one", () => {
-    expect(picked.title).toBe("Yang Ditunggu Nenek");
-    const typed = run([
-      { type: "title", value: "Judul sendiri" },
-      { type: "tab", tab: "doc" },
-      { type: "pick", pick },
-    ]);
-    expect(typed.title).toBe("Judul sendiri");
-  });
-
-  it("copies the text and remembers the source when stored", () => {
-    const ticked = run([{ type: "toggle", index: 1 }], picked);
-    const stored = toStored(
-      { ...ticked, genre: "Cerpen", visibility: "grup", groupId: "penulis-pesisir" },
-      "x",
-      "published",
-      1000,
-      { name: "Grup Penulis Pesisir", membershipId: "member-1" },
-    );
+describe("what is stored", () => {
+  it("is always public, with no genre and no source, and keeps the text as written", () => {
+    const stored = toStored(complete, "x", "published", 1000);
     expect(stored).toMatchObject({
-      blocks: [para("dua")],
-      sourceTitle: "Yang Ditunggu Nenek",
-      sourceDocId: "d1",
-      groupName: "Grup Penulis Pesisir",
-      groupId: "penulis-pesisir",
-      groupMembershipId: "member-1",
+      id: "x",
+      status: "published",
+      title: "Lampu Tempel",
+      blocks: [para("Listrik baru masuk ke kampung kami.")],
+      genre: null,
+      visibility: "publik",
+      sourceTitle: null,
+      sourceDocId: null,
       publishedAt: 1000,
     });
-  });
-
-  it("describes which screen phones show", () => {
-    expect(layoutOf(picked).blocksOnly).toBe(true);
-    expect(layoutOf(run([{ type: "review", on: true }], picked)).review).toBe(true);
-    expect(layoutOf(run([{ type: "unpick" }], picked)).picking).toBe(true);
+    expect(stored).not.toHaveProperty("groupId");
+    expect(toStored(complete, "x", "draft", 1000).publishedAt).toBeUndefined();
   });
 });
 
 describe("loading a draft", () => {
-  it("reopens as direct text, keeping the source for the trashed-source notice", () => {
+  it("reopens as plain text and drops what the old form had (kind, genre, audience, source)", () => {
     const state = run([
       {
         type: "load",
@@ -132,21 +76,26 @@ describe("loading a draft", () => {
           status: "draft",
           title: "T",
           kind: "cuplikan",
-          genre: null,
+          genre: "Cerpen",
           blocks: [para("isi")],
           sourceTitle: "Sumber",
           sourceDocId: "doc-1",
-          visibility: null,
+          visibility: "grup",
+          groupId: "penulis-pesisir",
           updatedAt: 1,
         },
       },
     ]);
-    expect(state).toMatchObject({
-      tab: "direct",
+    expect(state).toEqual({
+      title: "T",
+      directBlocks: [para("isi")],
+      image: null,
       draftId: "d",
-      genre: "",
-      visibility: null,
-      draftSource: { docId: "doc-1", title: "Sumber" },
+    });
+    expect(toStored(state, "d", "published", 5)).toMatchObject({
+      genre: null,
+      visibility: "publik",
+      sourceTitle: null,
     });
   });
 });

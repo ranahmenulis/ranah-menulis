@@ -23,7 +23,7 @@ export function PublishDone({ post }: { post: StoredPost }) {
   const t = useT().compose.done;
   const { number } = useFormat();
   const href = `/postingan/${post.id}`;
-  const label = post.genre ? postLabel({ kind: post.kind, genre: post.genre }) : "";
+  const label = postLabel();
 
   async function copy() {
     try {

@@ -1,7 +1,6 @@
 import { cleanup, configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/toast";
-import type { StudioDocument } from "@/features/studio/storage/document-store";
 import { installDialogShim } from "@/test/dialog-shim";
 import { createMemoryPostStore } from "@/features/community/storage/memory-store";
 import type { PostStore } from "@/features/community/storage/post-store";
@@ -14,27 +13,6 @@ vi.mock("@/features/community/storage/store", () => ({
   },
 }));
 
-const doc: StudioDocument = {
-  id: "d1",
-  title: "Yang Ditunggu Nenek",
-  version: 1,
-  updatedAt: Date.now(),
-  wordCount: 12,
-  content: {
-    type: "doc",
-    content: [
-      { type: "paragraph", content: [{ type: "text", text: "Hujan pertama datang sore." }] },
-      { type: "paragraph", content: [{ type: "text", text: "Nenek menunggu." }] },
-    ],
-  },
-};
-vi.mock("@/features/studio/storage/store", () => ({
-  studioStore: {
-    list: async () => [doc],
-    listFolders: async () => [],
-    get: async (id: string) => (id === doc.id ? doc : null),
-  },
-}));
 const nav = vi.hoisted(() => ({ back: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => nav }));
 
@@ -51,38 +29,29 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function pickDocument() {
-  render(
-    <ToastProvider>
-      <ComposeView draftId={null} />
-    </ToastProvider>,
-  );
-  fireEvent.click(await screen.findByRole("tab", { name: "Dari dokumen Studio" }));
-  fireEvent.click(await screen.findByRole("radio", { name: /Yang Ditunggu Nenek/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Pilih bagian dari dokumen ini" }));
-  await screen.findByRole("group", { name: "Bagian dokumen" });
-}
-
 const publish = () => screen.getByRole("button", { name: "Terbitkan" }) as HTMLButtonElement;
 
-function renderCompose() {
+function renderCompose(draftId: string | null = null) {
   return render(
     <ToastProvider>
-      <ComposeView draftId={null} />
+      <ComposeView draftId={draftId} />
     </ToastProvider>,
   );
 }
 
 describe("ComposeView, ways out", () => {
-  async function tickOne() {
-    await pickDocument();
-    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+  /** Writing a title is enough to have something that would be lost on closing. */
+  async function typeTitle() {
+    renderCompose();
+    fireEvent.change(await screen.findByLabelText("Judul postingan"), {
+      target: { value: "Judul uji" },
+    });
   }
 
   it("shows a labelled 'Tutup' button that closes straight away when nothing was changed", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(3);
     renderCompose();
-    await screen.findByRole("tab", { name: "Tulis langsung" });
+    await screen.findByLabelText("Judul postingan");
     const close = screen.getByRole("button", { name: "Tutup tanpa menerbitkan" });
     expect(close.textContent).toBe("Tutup");
 
@@ -92,7 +61,7 @@ describe("ComposeView, ways out", () => {
   });
 
   it("asks before closing a post with unsaved text", async () => {
-    await tickOne();
+    await typeTitle();
     fireEvent.click(screen.getByRole("button", { name: "Tutup tanpa menerbitkan" }));
     expect(screen.getByRole("dialog", { name: "Tutup tanpa menerbitkan?" })).toBeTruthy();
     expect(nav.back).not.toHaveBeenCalled();
@@ -100,7 +69,7 @@ describe("ComposeView, ways out", () => {
 
   it("saves the draft and then leaves to where the author came from", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(3);
-    await tickOne();
+    await typeTitle();
     fireEvent.click(screen.getByRole("button", { name: "Simpan sebagai draf" }));
 
     await waitFor(() => expect(nav.back).toHaveBeenCalledTimes(1));
@@ -111,7 +80,7 @@ describe("ComposeView, ways out", () => {
 
   it("falls back to Jelajahi when there is no page to go back to", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(1);
-    await tickOne();
+    await typeTitle();
     fireEvent.click(screen.getByRole("button", { name: "Simpan sebagai draf" }));
 
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/jelajahi"));
@@ -119,7 +88,7 @@ describe("ComposeView, ways out", () => {
   });
 
   it("stays on the page with an error when the draft could not be saved", async () => {
-    await tickOne();
+    await typeTitle();
     vi.spyOn(holder.store, "putPost").mockRejectedValue(new Error("full"));
     fireEvent.click(screen.getByRole("button", { name: "Simpan sebagai draf" }));
 
@@ -130,13 +99,23 @@ describe("ComposeView, ways out", () => {
 
   it("closes a published post without asking, under the plain label 'Tutup'", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(3);
-    await tickOne();
-    fireEvent.change(screen.getByLabelText("Genre"), { target: { value: "Cerpen" } });
-    fireEvent.click(screen.getByRole("radio", { name: /Publik/ }));
+    await holder.store.putPost({
+      id: "draf-1",
+      status: "draft",
+      title: "Hujan Pertama",
+      kind: "prolog",
+      genre: null,
+      blocks: [{ type: "paragraph", text: "Hujan pertama datang sore." }],
+      sourceTitle: null,
+      sourceDocId: null,
+      visibility: null,
+      updatedAt: Date.now(),
+    });
+    renderCompose("draf-1");
+    await waitFor(() => expect(publish().disabled).toBe(false));
     fireEvent.click(publish());
     await screen.findByText("Postinganmu sudah terbit.");
 
-    expect(screen.queryByRole("button", { name: "Kembali memilih bagian" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Tutup tanpa menerbitkan" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Tutup" }));
 
@@ -146,7 +125,7 @@ describe("ComposeView, ways out", () => {
 
   it("closes the leave dialog before leaving, so coming back does not reopen it", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(3);
-    await tickOne();
+    await typeTitle();
     fireEvent.click(screen.getByRole("button", { name: "Tutup tanpa menerbitkan" }));
     fireEvent.click(screen.getByRole("button", { name: "Buang" }));
 

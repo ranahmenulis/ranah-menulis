@@ -64,7 +64,7 @@ function Photo({ image, form }: { image: PostImage; form: TileForm }) {
 
 function Text({ post, form, href }: { post: Post; form: TileForm; href: string }) {
   const t = useT().discover;
-  const label = usePostLabel()(post);
+  const label = usePostLabel()();
   const linkClass = "text-ink no-underline after:absolute after:inset-0 hover:underline";
   if (form === "note" || form === "inset") {
     return (

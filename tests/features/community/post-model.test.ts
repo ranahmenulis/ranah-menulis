@@ -44,19 +44,19 @@ describe("tileForm and labels", () => {
     expect(withPhoto / posts.length).toBeLessThan(0.5);
   });
 
-  it("labels a post honestly as prolog or cuplikan with its genre", () => {
-    expect(postLabel(byId("hujan-pertama-bulan-november"))).toBe("Prolog · Cerpen");
-    expect(postLabel(byId("toples-kerupuk"))).toBe("Cuplikan · Puisi");
+  it("labels every post as a plain post, with no kind or genre", () => {
+    expect(postLabel()).toBe("Tulisan");
   });
 });
 
 describe("relatedPosts", () => {
-  it("returns at most five, never the post itself, same genre first", () => {
+  it("returns at most five, never the post itself, most appreciated first", () => {
     const post = byId("hujan-pertama-bulan-november");
     const related = relatedPosts(post, posts);
     expect(related.length).toBeLessThanOrEqual(5);
     expect(related.map((p) => p.id)).not.toContain(post.id);
-    expect(related[0].genre).toBe(post.genre);
+    const counts = related.map((p) => p.appreciations);
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
   });
 });
 

@@ -6,7 +6,7 @@ import { fixtureComments } from "./fixtures/comments";
 import { postsA } from "./fixtures/posts-a";
 import { postsB } from "./fixtures/posts-b";
 import type { StoredPost } from "./storage/post-store";
-import type { Author, Comment, Post, PostBlock, PostCore } from "./types";
+import type { Author, Comment, Post, PostBlock } from "./types";
 
 /** COM-01: a post is a prolog or an excerpt of at most 500 words. */
 export const MAX_POST_WORDS = 500;
@@ -18,25 +18,15 @@ export const blocksText = (blocks: PostBlock[]) => blocks.map((b) => b.text).joi
 
 export const wordsOf = (blocks: PostBlock[]) => countWords(blocksText(blocks));
 
-/** "Prolog · Cerpen": the honest label shown wherever a post is listed (COM-01). */
-export type PostLabels = {
-  prolog: string;
-  cuplikan: string;
-  genres: Record<PostCore["genre"], string>;
-};
+/**
+ * What a post is called wherever it is listed. Kind and genre are no longer shown (client Wafiy,
+ * 29 November 2026): every post is a plain "Tulisan", old ones included. The stored values stay.
+ */
+export type PostLabels = { post: string };
 
-const ID_LABELS: PostLabels = {
-  prolog: "Prolog",
-  cuplikan: "Cuplikan",
-  genres: { Cerpen: "Cerpen", Puisi: "Puisi", Esai: "Esai", Memoar: "Memoar", Novel: "Novel" },
-};
+const ID_LABELS: PostLabels = { post: "Tulisan" };
 
-export function postLabel(
-  post: Pick<PostCore, "kind" | "genre">,
-  labels: PostLabels = ID_LABELS,
-): string {
-  return `${labels[post.kind]} · ${labels.genres[post.genre]}`;
-}
+export const postLabel = (labels: PostLabels = ID_LABELS): string => labels.post;
 
 export type TileForm = "note" | "titled" | "cover" | "image" | "inset";
 
@@ -112,8 +102,7 @@ export function relatedPosts(post: Post, publicPosts: Post[], limit = 5): Post[]
   return publicPosts
     .filter((p) => p.id !== post.id)
     .sort((a, b) => {
-      const sameGenre = Number(b.genre === post.genre) - Number(a.genre === post.genre);
-      return sameGenre || b.appreciations - a.appreciations || a.id.localeCompare(b.id);
+      return b.appreciations - a.appreciations || a.id.localeCompare(b.id);
     })
     .slice(0, limit);
 }

@@ -72,7 +72,7 @@ export const studioDocuments: typeof source = {
   menu: {
     folderLabel: "Folder menu {name}",
     documentLabel: "Document menu {name}",
-    details: "Note details",
+    details: "Document details",
     rename: "Rename",
     classification: "Type and tags",
     move: "Move to folder",
@@ -115,7 +115,7 @@ export const studioDocuments: typeof source = {
     cancel: "Cancel",
     newWriting: {
       title: "What do you want to write?",
-      note: "Note",
+      note: "Document",
       noteHint:
         "A single piece that opens straight in the editor. Good for ideas or lecture notes.",
       book: "Book",

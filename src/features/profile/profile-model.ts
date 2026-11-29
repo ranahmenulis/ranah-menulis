@@ -1,13 +1,7 @@
 import { isFollowing } from "@/features/community/feed";
 import { ME_ID, authors } from "@/features/community/fixtures/authors";
 import type { Marks } from "@/features/community/storage/post-store";
-import {
-  GENRES,
-  type Author,
-  type Country,
-  type Genre,
-  type Post,
-} from "@/features/community/types";
+import { type Author, type Country, type Post } from "@/features/community/types";
 import { profiles, type ProfileFixture } from "./fixtures";
 
 export const COUNTRY_LABEL: Record<Country, string> = { ID: "Indonesia", MY: "Malaysia" };
@@ -19,12 +13,6 @@ export const profileOf = (authorId: string): ProfileFixture => profiles[authorId
 /** "Kuala Lumpur, Malaysia" or just "Indonesia". */
 export const whereOf = (author: Author) =>
   [author.place, COUNTRY_LABEL[author.country]].filter(Boolean).join(", ");
-
-/** The genres an author has published in, in the app's fixed order. */
-export function genresOf(posts: readonly Post[]): Genre[] {
-  const used = new Set(posts.map((p) => p.genre));
-  return GENRES.filter((g) => used.has(g));
-}
 
 /**
  * What a public profile lists: the author's Publik posts, newest first. Group posts are never part

@@ -62,7 +62,7 @@ export const mark = {
 
 /** A published stored post as the screens use it. Drafts have no public form, so they give null. */
 export function toPost(stored: StoredPost): Post | null {
-  if (stored.status !== "published" || !stored.genre || !stored.visibility) return null;
+  if (stored.status !== "published" || !stored.visibility) return null;
   return {
     id: stored.id,
     authorId: stored.authorId ?? ME_ID,

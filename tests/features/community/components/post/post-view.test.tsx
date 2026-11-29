@@ -53,12 +53,13 @@ const heading = () =>
   screen.findByRole("heading", { level: 1, name: "Hujan Pertama Bulan November" });
 
 describe("PostView", () => {
-  it("shows the label, the scope line, and the end marker of a prolog", async () => {
+  it("shows a plain label and no kind, scope line or end marker", async () => {
     renderPost(POST);
     await heading();
-    expect(screen.getAllByText("Prolog · Cerpen").length).toBeGreaterThan(0);
-    expect(screen.getByText(/hanya bagian ini yang publik/)).toBeTruthy();
-    expect(screen.getByText("Akhir prolog.")).toBeTruthy();
+    expect(screen.getAllByText("Tulisan").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^Prolog/, { selector: "span, a" })).toBeNull();
+    expect(screen.queryByText(/hanya bagian ini yang publik/)).toBeNull();
+    expect(screen.queryByText("Akhir prolog.")).toBeNull();
   });
 
   it("counts comments from the list that can be opened", async () => {

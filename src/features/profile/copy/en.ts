@@ -18,7 +18,6 @@ export const profile: typeof source = {
   about: {
     username: "Username",
     origin: "From",
-    genre: "Genre",
     noBio: "There is no description of this writer yet.",
     ownNotice:
       "Only your posts set to Public appear on your public profile. Streak and projects appear only if you allow it.",
