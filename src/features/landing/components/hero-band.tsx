@@ -59,7 +59,7 @@ export function HeroBand({ studio }: { studio: Dictionary["landing"]["studio"] }
         >
           <StudioStage />
         </figure>
-        <p className="mx-auto mt-6 max-w-[46ch] text-center text-base leading-6 text-pretty text-ink-muted md:mt-8 md:text-lg md:leading-7">
+        <p className="mx-auto mt-6 max-w-[46ch] text-center text-base leading-6 text-pretty text-ink-muted md:mt-8 md:w-fit md:max-w-[52ch] md:rounded-2xl md:bg-surface/90 md:px-5 md:py-2.5 md:text-lg md:leading-7 md:font-medium md:text-ink md:shadow-card md:backdrop-blur-sm">
           {studio.caption}
         </p>
         <StudioFeatures copy={studio} />
