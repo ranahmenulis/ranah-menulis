@@ -52,7 +52,7 @@ export function ListEmpty({
   }
   return (
     <EmptyState
-      className="pt-14"
+      className="py-10"
       art={folderName ? undefined : "womanWriting"}
       layout="side"
       action={
