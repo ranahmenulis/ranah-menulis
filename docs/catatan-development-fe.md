@@ -54,6 +54,8 @@ Landing; Beranda; Studio (Dokumen, Editor, Streak, Statistik, riwayat versi, tar
 
 ## 3. Backlog dekat (belum dikerjakan)
 
+000. **Enhancement tampilan hasil masukan Wafiy 29 November (permintaan user, belum dikerjakan; tugas pertama sesi berikutnya):** yang baru dibuat sengaja polos dan terasa generik. Tombol tulis melayang (`WriteButton`), form Tulis postingan (lembar tulis, penghitung 500 kata yang bergerak, keadaan kosong berilustrasi unik dan berwarna, pratinjau pembaca, layar sukses berperayaan), tiga tab Community, dan ruang kosong di halaman Lingkar setelah kartu Tulisan dihapus. Aturan: token warna saja, id dan en, tanpa fitur baru, rencana dan persetujuan dulu, uji klik dan keyboard di Chrome (1280 dan 390, terang dan gelap), perbarui DESIGN.md 6.3 dan 6.8. Rincian di `docs/desain/Prompt Lanjut Slicing.md`.
+
 00. **Masukan client setelah uji (22 November 2026)**: rincian dan jawaban client di `docs/catatan-keputusan-client.md` bagian "Masukan client setelah uji". Kesimpulan dan solusi (keputusan user, 22 November 2026). Urutan kerja yang disarankan: 1 sampai 4, lalu 5, lalu 7 sampai 10, lalu 6, lalu 12 dan 13 bersama backend. Butir yang menyentuh lebih dari 5 berkas wajib rencana dan persetujuan dulu.
     1. **Tahanan kuota 24 jam menjadi 2 jam**: `HOLD_MS` kini 2 jam; teks di formulir daftar, panduan uji (md, manual, html), dan tes disesuaikan. **Selesai 22 November 2026**, belum di-commit.
     2. **Hapus tab Profil dari bilah bawah ponsel** (empat tab + tombol Tulis): Avatar ternyata hanya tautan ke Pengaturan, jadi kini menu (`app-shell/account-menu.tsx`: Profil saya, Tersimpan, Pengaturan akun) di semua lebar layar; bilah bawah empat kolom. **Selesai 22 November 2026**, belum di-commit. Belum dilihat di ponsel nyata.
