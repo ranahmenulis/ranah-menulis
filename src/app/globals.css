@@ -38,59 +38,59 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --canvas: #0d0f13;
-    --surface: #171b22;
-    --subtle: #242c36;
+    --canvas: #0e1218;
+    --surface: #161c25;
+    --subtle: #222b37;
     --ink: #f3f6f9;
     --ink-read: #dce2e9;
     --ink-muted: #aab4c1;
     --ink-soft: #c5cdd7;
     --ink-faint: #8792a0;
-    --line: #2a323d;
+    --line: #283241;
     --line-strong: #f3f6f9;
-    --on-ink: #0d0f13;
-    --accent: #53657a;
-    --accent-ink: #9db2c8;
-    --accent-subtle: #1e2733;
+    --on-ink: #0e1218;
+    --accent: #4a6f96;
+    --accent-ink: #a8c2de;
+    --accent-subtle: #1f2d3f;
     --on-accent: #f3f6f9;
     --art-moon: #efe3bd;
     --art-flame: #f08a3c;
     --danger: #ff8f87;
     --danger-subtle: #2a1716;
-    --float-shadow: none;
-    --card-shadow: none;
+    --float-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 32px rgb(0 0 0 / 0.5);
+    --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 1px 3px rgb(0 0 0 / 0.45);
     --logo-light: none;
     --logo-dark: inline-block;
-    --cover-edge: #2a323d;
+    --cover-edge: #283241;
     color-scheme: dark;
   }
 }
 
 [data-theme="dark"] {
-  --canvas: #0d0f13;
-  --surface: #171b22;
-  --subtle: #242c36;
+  --canvas: #0e1218;
+  --surface: #161c25;
+  --subtle: #222b37;
   --ink: #f3f6f9;
   --ink-read: #dce2e9;
   --ink-muted: #aab4c1;
   --ink-soft: #c5cdd7;
   --ink-faint: #8792a0;
-  --line: #2a323d;
+  --line: #283241;
   --line-strong: #f3f6f9;
-  --on-ink: #0d0f13;
-  --accent: #53657a;
-  --accent-ink: #9db2c8;
-  --accent-subtle: #1e2733;
+  --on-ink: #0e1218;
+  --accent: #4a6f96;
+  --accent-ink: #a8c2de;
+  --accent-subtle: #1f2d3f;
   --on-accent: #f3f6f9;
   --art-moon: #efe3bd;
   --art-flame: #f08a3c;
   --danger: #ff8f87;
   --danger-subtle: #2a1716;
-  --float-shadow: none;
-  --card-shadow: none;
+  --float-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 32px rgb(0 0 0 / 0.5);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 1px 3px rgb(0 0 0 / 0.45);
   --logo-light: none;
   --logo-dark: inline-block;
-  --cover-edge: #2a323d;
+  --cover-edge: #283241;
   color-scheme: dark;
 }
 
@@ -126,30 +126,30 @@
    legible. .theme-dark always uses the dark set in both themes (app bands, landing closing card). */
 .theme-invert,
 .theme-dark {
-  --canvas: #0d0f13;
-  --surface: #171b22;
-  --subtle: #242c36;
+  --canvas: #0e1218;
+  --surface: #161c25;
+  --subtle: #222b37;
   --ink: #f3f6f9;
   --ink-read: #dce2e9;
   --ink-muted: #aab4c1;
   --ink-soft: #c5cdd7;
   --ink-faint: #8792a0;
-  --line: #2a323d;
+  --line: #283241;
   --line-strong: #f3f6f9;
-  --on-ink: #0d0f13;
-  --accent: #53657a;
-  --accent-ink: #9db2c8;
-  --accent-subtle: #1e2733;
+  --on-ink: #0e1218;
+  --accent: #4a6f96;
+  --accent-ink: #a8c2de;
+  --accent-subtle: #1f2d3f;
   --on-accent: #f3f6f9;
   --art-moon: #efe3bd;
   --art-flame: #f08a3c;
   --danger: #ff8f87;
   --danger-subtle: #2a1716;
-  --float-shadow: none;
-  --card-shadow: none;
+  --float-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 32px rgb(0 0 0 / 0.5);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 1px 3px rgb(0 0 0 / 0.45);
   --logo-light: none;
   --logo-dark: inline-block;
-  --cover-edge: #2a323d;
+  --cover-edge: #283241;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -209,30 +209,30 @@
   color-scheme: light;
 }
 [data-theme="light"] .theme-invert {
-  --canvas: #0d0f13;
-  --surface: #171b22;
-  --subtle: #242c36;
+  --canvas: #0e1218;
+  --surface: #161c25;
+  --subtle: #222b37;
   --ink: #f3f6f9;
   --ink-read: #dce2e9;
   --ink-muted: #aab4c1;
   --ink-soft: #c5cdd7;
   --ink-faint: #8792a0;
-  --line: #2a323d;
+  --line: #283241;
   --line-strong: #f3f6f9;
-  --on-ink: #0d0f13;
-  --accent: #53657a;
-  --accent-ink: #9db2c8;
-  --accent-subtle: #1e2733;
+  --on-ink: #0e1218;
+  --accent: #4a6f96;
+  --accent-ink: #a8c2de;
+  --accent-subtle: #1f2d3f;
   --on-accent: #f3f6f9;
   --art-moon: #efe3bd;
   --art-flame: #f08a3c;
   --danger: #ff8f87;
   --danger-subtle: #2a1716;
-  --float-shadow: none;
-  --card-shadow: none;
+  --float-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 10px 32px rgb(0 0 0 / 0.5);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 1px 3px rgb(0 0 0 / 0.45);
   --logo-light: none;
   --logo-dark: inline-block;
-  --cover-edge: #2a323d;
+  --cover-edge: #283241;
   color-scheme: dark;
 }
 
@@ -246,14 +246,14 @@
 .theme-invert {
   --scene-sky-1: light-dark(#eef3f9, #141a23);
   --scene-sky-2: light-dark(#d3e0ed, #2b3848);
-  --scene-far: light-dark(#c2d2e2, #364456);
-  --scene-far-hi: light-dark(#dce6f0, #4a5b70);
-  --scene-mid: light-dark(#9db4ca, #263241);
-  --scene-mid-hi: light-dark(#bccddd, #3a495c);
-  --scene-near: light-dark(#7f99b3, #1b232e);
+  --scene-far: light-dark(#c2d2e2, #3f4f64);
+  --scene-far-hi: light-dark(#dce6f0, #566a82);
+  --scene-mid: light-dark(#9db4ca, #2c3a4b);
+  --scene-mid-hi: light-dark(#bccddd, #43546a);
+  --scene-near: light-dark(#7f99b3, #202a37);
   --scene-pine: light-dark(#6d88a5, #121820);
   --scene-mist: light-dark(#ffffff, #9fb2c6);
-  --scene-mist-o: light-dark(0.75, 0.16);
+  --scene-mist-o: light-dark(0.75, 0.26);
   --scene-stars: light-dark(0, 0.8);
   --art-paper: light-dark(#fbf6ea, #ece4d2);
   --art-book-1: light-dark(#3f6d9f, #4a74a3);
@@ -262,8 +262,8 @@
   --scene-shadow: light-dark(#3d5674, #04070b);
   --scene-shadow-o: light-dark(0.2, 0.5);
   /* Slate "wood" for desks, shelves and podiums: the client palette, warmed only by light. */
-  --art-wood-hi: light-dark(#b4c6d8, #4c5d71);
-  --art-wood: light-dark(#869fb8, #354457);
+  --art-wood-hi: light-dark(#b4c6d8, #566a80);
+  --art-wood: light-dark(#869fb8, #3c4c61);
   --art-wood-lo: light-dark(#5f7a96, #222c39);
   /* Beranda skies by the writer's hour; the theme decides how bright each one is. */
   --sky-pagi-1: light-dark(#d5e3f1, #1b2533);
@@ -286,15 +286,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .app-band {
-    --canvas: #1b212a;
-    --subtle: #28313c;
-    --line: #333d49;
+    --canvas: #1c2430;
+    --subtle: #2a3443;
+    --line: #34404f;
   }
 }
 [data-theme="dark"] .app-band {
-  --canvas: #1b212a;
-  --subtle: #28313c;
-  --line: #333d49;
+  --canvas: #1c2430;
+  --subtle: #2a3443;
+  --line: #34404f;
 }
 
 @theme inline {
