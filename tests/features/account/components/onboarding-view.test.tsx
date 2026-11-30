@@ -69,21 +69,21 @@ describe("OnboardingView", () => {
     expect(screen.getByText("Bio maksimal 160 karakter.")).toBeTruthy();
   });
 
-  it("saves the profile and moves on to the destination", async () => {
+  it("saves the profile without a country picker and moves on to the destination", async () => {
     nav.search = "lanjut=%2Fprojects";
     wrap(<OnboardingView />);
+    expect(screen.queryByRole("radio", { name: "Indonesia" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Malaysia" })).toBeNull();
     type("Nama", "  Laras Ayu ");
     type("Username", "@Laras_Ayu");
     fireEvent.click(screen.getByRole("button", { name: "Puisi" }));
     fireEvent.click(screen.getByRole("button", { name: "Cerpen" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Malaysia" }));
     await submit();
     expect(nav.push).toHaveBeenCalledWith("/projects");
     const { profile } = saved();
     expect(profile.name).toBe("Laras Ayu");
     expect(profile.username).toBe("laras_ayu");
     expect(profile.genres).toEqual(["Cerpen", "Puisi"]);
-    expect(profile.country).toBe("MY");
   });
 
   it("goes to the home screen when no destination was given", async () => {

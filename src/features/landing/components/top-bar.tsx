@@ -2,7 +2,7 @@
 
 import { List } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button";
 import { LanguageMenu } from "@/components/ui/language-menu";
 import { Menu } from "@/components/ui/menu";
 import { Wordmark } from "@/components/ui/logo";
@@ -86,13 +86,14 @@ export function TopBar() {
               {label}
             </a>
           ))}
-          {/* Plain link: the call to action stays the waitlist, but a returning writer can sign in. */}
-          <Link
+          <ButtonLink
             href={SIGN_IN_HREF}
-            className="lp-link hidden text-sm font-medium text-ink-muted hover:text-ink md:inline"
+            variant="secondary"
+            size="sm"
+            className="lp-btn hidden md:inline-flex"
           >
             {copy.signIn}
-          </Link>
+          </ButtonLink>
           {/* 44px tall on touch widths (client: comfortable touch areas). */}
           <AnchorButtonLink
             href="#daftar"

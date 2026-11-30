@@ -96,7 +96,9 @@ describe("AppShell", () => {
 
   it("shows the round write button on Beranda and the list, but not on Streak", () => {
     renderAt("/beranda");
-    expect(screen.queryByRole("button", { name: "Tulis catatan atau buku baru" })).not.toBeNull();
+    const fab = screen.getByRole("button", { name: "Tulis catatan atau buku baru" });
+    expect(fab.className).toContain("rounded-full");
+    expect(screen.queryByRole("link", { name: /Cari/i })).toBeNull();
     cleanup();
     renderAt("/studio/streak");
     expect(screen.queryByRole("button", { name: "Tulis catatan atau buku baru" })).toBeNull();

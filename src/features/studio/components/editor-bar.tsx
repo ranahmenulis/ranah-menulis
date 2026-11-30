@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowsOut, Lightbulb, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowsOut, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { IconButton } from "@/components/ui/icon-button";
 import { Menu, type MenuEntry } from "@/components/ui/menu";
 import { VisibilityTag } from "@/components/ui/visibility-tag";
@@ -28,7 +28,6 @@ type EditorBarProps = {
   offline: boolean;
   progress: DailyLog;
   target: number | null;
-  helpOpen: boolean;
   /** Nothing written yet: the save state reads "draft". */
   empty: boolean;
   /** False while loading or when the document did not open: no counts or save state to show. */
@@ -45,7 +44,6 @@ type EditorBarProps = {
   /** When given, the title in the bar is editable from md up (client, 23 November 2026). */
   onTitleChange?: (title: string) => void;
   onSearch?: () => void;
-  onToggleHelp: () => void;
   onFocusMode: () => void;
 };
 
@@ -64,7 +62,6 @@ export function EditorBar({
   offline,
   progress,
   target,
-  helpOpen,
   empty,
   ready,
   fallbackTitle,
@@ -76,7 +73,6 @@ export function EditorBar({
   onBack,
   onTitleChange,
   onSearch,
-  onToggleHelp,
   onFocusMode,
 }: EditorBarProps) {
   const t = useT().studioEditor;
@@ -147,14 +143,6 @@ export function EditorBar({
         </>
       )}
 
-      <IconButton
-        label={t.bar.help}
-        aria-pressed={helpOpen}
-        onClick={onToggleHelp}
-        className="max-md:hidden md:order-5"
-      >
-        <Lightbulb size={20} aria-hidden />
-      </IconButton>
       <IconButton label={t.bar.focus} onClick={onFocusMode} className="max-md:hidden md:order-8">
         <ArrowsOut size={20} aria-hidden />
       </IconButton>

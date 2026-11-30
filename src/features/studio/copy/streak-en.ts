@@ -7,7 +7,7 @@ export const studioStreak: typeof source = {
   dayChanges: " · the day changes at 00:00",
   setTarget: "Set target",
   targetSavedFirst: "Daily target saved.",
-  targetSaved: "Target saved. It applies from tomorrow.",
+  targetSaved: "Daily target saved. It applies straight away today.",
   untitled: "Untitled",
   line: {
     reached: "Today's target is reached. Your streak is now {current} days.",
@@ -115,6 +115,6 @@ export const studioStreak: typeof source = {
     error: "Enter a whole number between 1 and 100,000.",
     hintFirst: "The target applies from today. Today's writing is counted.",
     hintSame: "The current target is {current} words per day.",
-    hintChange: "Today stays at {current} words. The {value}-word target applies from tomorrow.",
+    hintChange: "The {value}-word target applies straight away from today.",
   },
 };

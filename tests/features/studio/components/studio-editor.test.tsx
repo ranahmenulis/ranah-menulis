@@ -139,6 +139,13 @@ describe("StudioEditor, no sharing from Studio", () => {
     renderEditor();
     expect(screen.queryByRole("button", { name: "Bagikan" })).toBeNull();
   });
+
+  it("hides the writing help button and menu entry for now (FB-3011-12)", () => {
+    renderEditor();
+    expect(screen.queryByRole("button", { name: "Bantuan menulis" })).toBeNull();
+    openMenu();
+    expect(screen.queryByRole("menuitem", { name: "Bantuan menulis" })).toBeNull();
+  });
 });
 
 describe("StudioEditor, menu", () => {

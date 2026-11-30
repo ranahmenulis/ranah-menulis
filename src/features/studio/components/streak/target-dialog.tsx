@@ -18,8 +18,7 @@ type TargetDialogProps = {
 };
 
 /**
- * Set the daily word target. A change applies from tomorrow (PRD STK-01), and the dialog says so
- * before saving. The very first target applies today.
+ * Set the daily word target. A change applies straight away from today (FB-3011-10).
  */
 export function TargetDialog({ open, current, onClose, onSave }: TargetDialogProps) {
   const t = useT().studioStreak.dialog;

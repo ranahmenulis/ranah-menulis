@@ -6,7 +6,6 @@ import {
   ClockCounterClockwise,
   DownloadSimple,
   FileText,
-  Lightbulb,
   PaperPlaneTilt,
   Target,
   Timer,
@@ -27,7 +26,6 @@ type Actions = {
   canTarget: boolean;
   /** Versions belong to a stored document, so an empty draft has none. */
   canHistory: boolean;
-  onHelp: () => void;
   onFocus: () => void;
   onSend: () => void;
   onExport: () => void;
@@ -39,14 +37,13 @@ type Actions = {
   onTrash: () => void;
 };
 
-/** The ⋯ menu of the editor bar (DESIGN.md 6.3). Help and focus mode only appear on phones. */
+/** The ⋯ menu of the editor bar (DESIGN.md 6.3). Focus mode and sprint move here on phones. */
 export function useEditorMenu({
   canTrash,
   canSend,
   canExport,
   canTarget,
   canHistory,
-  onHelp,
   onFocus,
   onSend,
   onExport,
@@ -62,13 +59,6 @@ export function useEditorMenu({
   const m = copy.studioEditor.menu;
   return useMemo<MenuEntry[]>(
     () => [
-      {
-        id: "help",
-        label: m.help,
-        icon: <Lightbulb />,
-        mobileOnly: true,
-        onSelect: onHelp,
-      },
       {
         id: "focus",
         label: m.focus,
@@ -144,7 +134,6 @@ export function useEditorMenu({
       canExport,
       canTarget,
       canHistory,
-      onHelp,
       onFocus,
       onSend,
       onExport,

@@ -46,7 +46,7 @@ function OnboardingForm({ initial }: { initial: AccountProfile }) {
       }}
     >
       <ProfilePreviewAside profile={form.values} />
-      <ProfileFields form={form} />
+      <ProfileFields form={form} showCountry={false} />
       <Button type="submit" disabled={busy}>
         {t.onboarding.submit}
       </Button>

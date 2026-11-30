@@ -107,9 +107,17 @@ export function isPostPage(pathname: string): boolean {
   return pathname.startsWith("/postingan/");
 }
 
-/** Title in the phone top bar; Beranda shows the logo alone. */
+/** Title in the phone top bar; Beranda shows the full wordmark alone. */
 export function mobileTitle(pathname: string): string | null {
   if (pathname.startsWith(STUDIO_HREF)) return "Studio";
+  if (
+    pathname.startsWith(DISCOVER_HREF) ||
+    pathname === "/event" ||
+    pathname.startsWith("/event/") ||
+    pathname === "/grup" ||
+    pathname.startsWith("/grup/")
+  )
+    return "Community";
   return pathname.startsWith(PROJECTS_HREF) ? "Projects" : null;
 }
 

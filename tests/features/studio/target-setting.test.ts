@@ -19,18 +19,21 @@ describe("withTarget", () => {
     expect(withTarget([], 500, "2026-11-14")).toEqual([{ from: "2026-11-14", value: 500 }]);
   });
 
-  it("applies a later change from tomorrow, keeping today's target", () => {
+  it("applies a later change straight away from today, keeping earlier days intact", () => {
     const next = withTarget([{ from: "2026-11-01", value: 500 }], 750, "2026-11-14");
     expect(next).toEqual([
       { from: "2026-11-01", value: 500 },
-      { from: "2026-11-15", value: 750 },
+      { from: "2026-11-14", value: 750 },
     ]);
   });
 
-  it("replaces a change that is still pending instead of stacking", () => {
+  it("replaces a change already recorded for today instead of stacking", () => {
     const once = withTarget([{ from: "2026-11-01", value: 500 }], 750, "2026-11-14");
     const twice = withTarget(once, 1000, "2026-11-14");
-    expect(twice.map((c) => c.value)).toEqual([500, 1000]);
+    expect(twice).toEqual([
+      { from: "2026-11-01", value: 500 },
+      { from: "2026-11-14", value: 1000 },
+    ]);
   });
 });
 

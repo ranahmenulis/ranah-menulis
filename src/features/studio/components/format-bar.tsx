@@ -18,12 +18,15 @@ export function FormatBar({
   layout = DEFAULT_LAYOUT,
   onLayoutChange,
   trailing,
+  compact = false,
 }: {
   editor: Editor;
   layout?: DocumentLayout;
   onLayoutChange?: (next: DocumentLayout) => void;
   /** Shown after the toolbar in the same row (the view mode switch). */
   trailing?: ReactNode;
+  /** Focus mode keeps only font, size, bold, and italic. */
+  compact?: boolean;
 }) {
   const active = useEditorState({
     editor,
@@ -73,6 +76,7 @@ export function FormatBar({
       onLayoutChange={onLayoutChange}
       onCommand={run}
       trailing={trailing}
+      compact={compact}
     />
   );
 }

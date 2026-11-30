@@ -15,12 +15,10 @@ function setup(current: number | null) {
 }
 
 describe("TargetDialog", () => {
-  it("says a changed target applies from tomorrow, and keeps today's", () => {
+  it("says a changed target applies straight away from today", () => {
     const { field } = setup(500);
     fireEvent.change(field, { target: { value: "750" } });
-    expect(
-      screen.getByText("Hari ini tetap 500 kata. Target 750 kata berlaku mulai besok."),
-    ).toBeTruthy();
+    expect(screen.getByText("Target 750 kata langsung berlaku mulai hari ini.")).toBeTruthy();
   });
 
   it("says the very first target counts from today", () => {

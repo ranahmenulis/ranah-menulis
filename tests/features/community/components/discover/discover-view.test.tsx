@@ -46,12 +46,14 @@ describe("DiscoverView", () => {
     expect(screen.queryByRole("button", { name: "Trending Today" })).toBeNull();
   });
 
-  it("opens Tulisan, Event and Lingkar Menulis as three tabs of Community", async () => {
+  it("opens Ruang Kata and Lingkar Menulis as Community tabs without Event", async () => {
     renderView();
     await screen.findAllByRole("article");
     const tabs = within(screen.getByRole("navigation", { name: "Bagian Community" }));
-    expect(tabs.getByRole("link", { name: "Tulisan" }).getAttribute("aria-current")).toBe("page");
-    expect(tabs.getByRole("link", { name: "Event" }).getAttribute("href")).toBe("/event");
+    expect(tabs.getByRole("link", { name: "Ruang Kata" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(tabs.queryByRole("link", { name: "Event" })).toBeNull();
     expect(tabs.getByRole("link", { name: "Lingkar Menulis" }).getAttribute("href")).toBe("/grup");
   });
 

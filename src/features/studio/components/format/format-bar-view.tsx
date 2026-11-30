@@ -54,12 +54,14 @@ export function FormatBarView({
   onLayoutChange,
   onCommand,
   trailing,
+  compact = false,
 }: {
   active: FormatState;
   layout?: DocumentLayout;
   onLayoutChange?: (next: DocumentLayout) => void;
   onCommand: (command: FormatCommand) => void;
   trailing?: ReactNode;
+  compact?: boolean;
 }) {
   const t = useT().studioLayout;
 
@@ -76,9 +78,10 @@ export function FormatBarView({
     { type: "bullets", label: t.toolbar.bullets, icon: ListBullets },
     { type: "numbers", label: t.toolbar.numbers, icon: ListNumbers },
   ] as const;
+  const visibleMarks = compact ? marks.slice(0, 2) : marks;
 
   return (
-    <ToolRow>
+    <ToolRow focus={compact}>
       <div
         role="toolbar"
         aria-label={t.toolbar.label}
@@ -103,30 +106,34 @@ export function FormatBarView({
             onLayoutChange?.({ ...layout, sizePt: Number(size) as DocumentLayout["sizePt"] })
           }
         />
-        <ToolbarSelect
-          label={t.toolbar.heading}
-          value={active.style}
-          widthClass="w-32"
-          options={[
-            { value: "p", label: t.toolbar.paragraph },
-            { value: "h2", label: t.toolbar.heading2 },
-            { value: "h3", label: t.toolbar.heading3 },
-          ]}
-          onChange={(style) => onCommand({ type: "style", value: style as Style })}
-        />
+        {!compact && (
+          <>
+            <ToolbarSelect
+              label={t.toolbar.heading}
+              value={active.style}
+              widthClass="w-32"
+              options={[
+                { value: "p", label: t.toolbar.paragraph },
+                { value: "h2", label: t.toolbar.heading2 },
+                { value: "h3", label: t.toolbar.heading3 },
+              ]}
+              onChange={(style) => onCommand({ type: "style", value: style as Style })}
+            />
+            <Divider />
+            {aligns.map(({ value, label, icon: Icon }) => (
+              <FormatButton
+                key={value}
+                label={label}
+                pressed={active.align === value}
+                onClick={() => onCommand({ type: "align", value })}
+              >
+                <Icon size={18} aria-hidden />
+              </FormatButton>
+            ))}
+          </>
+        )}
         <Divider />
-        {aligns.map(({ value, label, icon: Icon }) => (
-          <FormatButton
-            key={value}
-            label={label}
-            pressed={active.align === value}
-            onClick={() => onCommand({ type: "align", value })}
-          >
-            <Icon size={18} aria-hidden />
-          </FormatButton>
-        ))}
-        <Divider />
-        {marks.map(({ type, label, icon: Icon }) => (
+        {visibleMarks.map(({ type, label, icon: Icon }) => (
           <FormatButton
             key={type}
             label={label}
