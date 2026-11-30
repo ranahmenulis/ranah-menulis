@@ -390,3 +390,34 @@ Status pengerjaan (commit lokal sesi 29 November 2026): butir 1, 2, 3, 4, 5 sele
 - Pertanyaan user ke tim: karena kini sudah ada login, apakah section **daftar tunggu** di landing tetap ada atau diganti? Tim menjawab sedang mau rapat bersama Wafiy dan akan memberi kabar. **Menunggu keputusan; jangan menghapus atau mengganti section itu sebelum ada jawaban.**
 
 Status (29 November 2026, malam; hanya dicatat atas arahan user, kode **belum diubah**): tiga butir di atas (tombol tidak menggulir, tombol Masuk kurang jelas, nasib section daftar tunggu) belum dikerjakan. Hasil baca kode: tiga tombol menuju `#daftar` (hero `#hero-cta` dan "Mulai Menulis" di bilah atas lewat `ButtonLink` = `next/link`, serta tautan di `publishing.tsx`) dan targetnya `<Section id="daftar">` di `waitlist.tsx`; tautan "Masuk" di bilah atas hanya teks abu-abu kecil (`lp-link`, tersembunyi di bawah md, jadi di ponsel hanya ada di hamburger). Penyebab tombol tidak menggulir **belum diketahui** (belum direproduksi; periksa hash `next/link` dengan `cacheComponents`, `data-scroll-behavior="smooth"`, dan perangkat atau peramban penguji, mis. iOS Safari).
+
+**Masukan Wafiy 30 November 2026 (`02.47`–`02.49`, grup WhatsApp `RanahMenulisAPP`), dicatat lengkap**
+
+Seluruh 21 butir (19 masukan ber-screenshot + 2 contoh referensi UI) sudah dicek penuh dan dimasukkan bersama masukan 29 November ke spreadsheet monitoring `docs/monitoring-feedback.csv` serta Google Sheets (`1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`). Kode **belum diubah**; butir yang masih butuh keputusan/konfirmasi ditandai di bawah:
+
+1. **Landing & alur login (`FB-3011-19`, `FB-3011-20`):**
+   - Tulisan **"Writers Development Platform"** tetap diadakan, tetapi jangan terlihat seperti buatan AI.
+   - Tombol **Jelajahi RanahMenulis** belum berfungsi; diarahkan langsung ke aplikasi RanahMenulis.
+   - **Bug alur login:** setelah login `ibnulwafiy`, logout, lalu login ulang dengan akun baru, diarahkan ke landing (seharusnya langsung ke aplikasi).
+   - Daftar fitur (*fitur list* 4 poin centang) di card gelap `#daftar` dihapus atau disesuaikan karena aplikasi sudah hampir tersedia.
+2. **Navigasi & bilah atas (`FB-3011-02`, `FB-3011-09`):**
+   - Di halaman Community tambahkan teks **"Community"** di sebelah logo `R` agar konsisten dengan "Studio"; di **Beranda/Home** tampilkan logo RM lengkap (ikon + teks `ranahmenulis`).
+   - Ikon/tombol **Search** cukup di Studio saja; hapus di semua bilah atas lain karena diklik tidak berfungsi.
+3. **Beranda & akun (`FB-3011-15`, `FB-3011-18`):**
+   - Di feed Beranda, tombol titik tiga (`⋯`) di sebelah kanan tombol Simpan tidak berfungsi; tambahkan tombol **Share**.
+   - Di halaman Lengkapi Profil (`/mulai`), pilihan **Negara** (`Indonesia` / `Malaysia`) dihapus saja.
+4. **Studio (`FB-3011-01`, `FB-3011-08`, `FB-3011-10` s.d. `FB-3011-14`):**
+   - **Mode Fokus:** fitur ukuran teks, font, dan bold/italic dimunculkan.
+   - **FAB pensil:** di Studio/Beranda dibuat bulat penuh agar seragam dengan Community.
+   - **Target harian Streak:** aturan *"Target N kata berlaku mulai besok"* diubah menjadi **langsung berlaku saat diganti**.
+   - **Bug sampul buku (`Buku baru`):** unggah gambar gagal dengan pesan `"Gambar ini tidak bisa dibaca. Coba gambar lain."` (perlu investigasi format/kompresi).
+   - **Bantuan menulis** (Kit inspirasi & Prompt) di menu editor dihapus dulu.
+   - **Ekspor:** jenis file diubah menjadi **"PDF atau Docx"** *(konfirmasi jadwal: DOCX sebelumnya di Fase 2)*.
+   - **Impor (`Mau menulis apa?`):** tambah pilihan tengah **"Impor"** untuk upload file dari Microsoft Word / Google Docs *(konfirmasi jadwal: impor `.docx` sebelumnya di Fase 2)*.
+5. **Community, Tulis, Event & Lingkar Menulis (`FB-3011-03` s.d. `FB-3011-07`, `FB-3011-16`, `FB-3011-17`, `FB-3011-21`):**
+   - **Tab & FAB:** tombol pensil melayang cukup di tab **Tulisan** saja (hapus dari Event dan Lingkar Menulis); ubah nama **"Tulisan"** menjadi **"Ruang Kata"**.
+   - **Penyederhanaan Tulis & Postingan:** `/tulis` dan tampilan postingan disederhanakan seperti **Substack** dan **Threads** (2 contoh UI dilampirkan Wafiy), dan bagian **preview** paling bawah di `/tulis` dihapus.
+   - **Event:** sementara disembunyikan (*hide*) atau diberi label *coming soon*.
+   - **Bug Admin Lingkar:** lingkar baru (`PPI UEA Menulis`) dibuat oleh `@ibnulwafiy`, namun di Anggota & Kelola Lingkar masih tercatat `Rinjani Putri`.
+   - **Undang anggota Lingkar:** dropdown daftar nama penulis (`Pilih penulis`) dihapus saja *(perlu konfirmasi mekanisme undang pengganti, mis. via username/kode)*.
+   - **Catatan nanti (bukan sekarang):** leaderboard **antar Writing Circle** (`FB-3011-04`).
