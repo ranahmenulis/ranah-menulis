@@ -9,7 +9,8 @@ import { createClient } from "@/lib/supabase/server";
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
-  const next = internalPath(searchParams.get("next"), "/beranda");
+  const rawNext = internalPath(searchParams.get("next"), "/beranda");
+  const next = rawNext.split(/[?#]/)[0] === "/" ? "/beranda" : rawNext;
   const fail = internalPath(searchParams.get("fail"), "/masuk");
   const code = searchParams.get("code");
   if (!code) return NextResponse.redirect(`${origin}${fail}`);

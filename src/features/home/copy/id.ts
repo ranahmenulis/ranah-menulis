@@ -23,6 +23,12 @@ export const home = {
     appreciate: "Apresiasi",
     comment: "Komentar",
     save: "Simpan",
+    unsave: "Hapus dari tersimpan",
+    share: "Bagikan",
+    openPost: "Buka postingan",
+    copyLink: "Salin tautan",
+    linkCopied: "Tautan disalin.",
+    linkFailed: "Tautan belum bisa disalin.",
     more: "Menu lainnya",
   },
   today: {

@@ -22,15 +22,15 @@ describe("hero", () => {
     expect(title.innerHTML).not.toContain("lp-hero-serif");
   });
 
-  it("has no pill or countries, one filled button and one grey pill", () => {
+  it("shows Writers Development Platform plainly, one filled button and an app link", () => {
     renderHero();
-    expect(screen.queryByText(/Writer Development Platform/)).toBeNull();
+    expect(screen.getByText("Writers Development Platform")).toBeTruthy();
     expect(screen.queryByText(/Indonesia · Malaysia/)).toBeNull();
     expect(
       screen.getByRole("link", { name: "Mulai Perjalanan Menulis" }).getAttribute("href"),
     ).toBe("#daftar");
     expect(screen.getByRole("link", { name: "Jelajahi RanahMenulis" }).getAttribute("href")).toBe(
-      "#ekosistem",
+      "/beranda",
     );
   });
 

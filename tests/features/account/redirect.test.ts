@@ -16,6 +16,9 @@ describe("safeNext", () => {
   });
 
   it.each([
+    "/",
+    "/?lanjut=1",
+    "/#daftar",
     "https://jahat.example/",
     "//jahat.example/",
     "/\\jahat.example",

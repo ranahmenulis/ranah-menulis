@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/states";
+import { useAccount } from "@/features/account/account-store";
 import { people, personLabel } from "@/features/kelola/admin/people";
 import { useSuspensions } from "@/features/kelola/admin/role-store";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
@@ -126,6 +127,7 @@ export function GroupManagement({
 }) {
   const t = useT().groups.manage;
   const locale = useLocale();
+  const account = useAccount();
   const reasonEmpty = useT().groups.messages.reasonEmpty;
   const [ask, setAsk] = useState<ManagementAction | null>(null);
   const close = () => setAsk(null);
@@ -159,7 +161,9 @@ export function GroupManagement({
       {group.invites.length > 0 && (
         <p className="text-sm wrap-anywhere text-ink-muted">
           {format(t.waiting, {
-            names: group.invites.map((invite) => personLabel(invite.authorId, locale)).join(", "),
+            names: group.invites
+              .map((invite) => personLabel(invite.authorId, locale, account))
+              .join(", "),
           })}
         </p>
       )}
@@ -173,7 +177,7 @@ export function GroupManagement({
               className="flex flex-wrap items-center justify-between gap-2 py-2"
             >
               <p className="min-w-0 text-sm wrap-anywhere">
-                {personLabel(member.authorId, locale)}
+                {personLabel(member.authorId, locale, account)}
                 {member.admin && ` · ${t.adminTag}`}
               </p>
               <div className="flex flex-wrap gap-1">
@@ -183,7 +187,7 @@ export function GroupManagement({
                       variant="text"
                       size="sm"
                       aria-label={format(t.revokeAria, {
-                        name: personLabel(member.authorId, locale),
+                        name: personLabel(member.authorId, locale, account),
                       })}
                       onClick={() => setAsk({ type: "revoke", member })}
                     >
@@ -194,7 +198,7 @@ export function GroupManagement({
                       variant="secondary"
                       size="sm"
                       aria-label={format(t.grantAria, {
-                        name: personLabel(member.authorId, locale),
+                        name: personLabel(member.authorId, locale, account),
                       })}
                       onClick={() => onResult(setGroupAdmin(group.id, member.authorId, true), true)}
                     >
@@ -206,7 +210,7 @@ export function GroupManagement({
                     variant="danger-text"
                     size="sm"
                     aria-label={format(t.removeAria, {
-                      name: personLabel(member.authorId, locale),
+                      name: personLabel(member.authorId, locale, account),
                     })}
                     onClick={() => setAsk({ type: "remove", member })}
                   >
@@ -253,7 +257,7 @@ export function GroupManagement({
           confirmLabel={t.remove}
           emptyMessage={reasonEmpty}
           busy={false}
-          hint={format(t.removeHint, { name: personLabel(ask.member.authorId, locale) })}
+          hint={format(t.removeHint, { name: personLabel(ask.member.authorId, locale, account) })}
           onClose={close}
           onConfirm={(reason) =>
             complete(removeGroupMember(group.id, ask.member.authorId, reason), true)
@@ -266,7 +270,7 @@ export function GroupManagement({
           confirmLabel={t.revoke}
           emptyMessage={reasonEmpty}
           busy={false}
-          hint={format(t.revokeHint, { name: personLabel(ask.member.authorId, locale) })}
+          hint={format(t.revokeHint, { name: personLabel(ask.member.authorId, locale, account) })}
           onClose={close}
           onConfirm={(reason) =>
             complete(setGroupAdmin(group.id, ask.member.authorId, false, reason), true)

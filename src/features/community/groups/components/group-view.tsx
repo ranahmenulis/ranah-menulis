@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, FeedItemSkeleton, Notice } from "@/components/ui/states";
 import { SignInButton } from "@/features/account/components/auth-buttons";
+import { useAccount } from "@/features/account/account-store";
 import { useHydrated } from "@/features/account/hooks/use-hydrated";
-import { personById } from "@/features/kelola/admin/people";
+import { authorOf } from "../../post-model";
 import { GroupManagement } from "@/features/kelola/admin/groups/group-management";
 import { useActionStatus } from "@/features/kelola/admin/use-action-status";
 import { BackShell } from "@/features/kelola/components/back-shell";
@@ -120,19 +121,18 @@ function LeaveGroup({ id, reader, onResult }: { id: string; reader: string; onRe
 
 function MemberList({ group }: { group: WritingGroup }) {
   const t = useT().groups.view;
+  const account = useAccount();
   return (
     <Section id="group-members" title={t.membersTitle} icon={UsersThree} className="gap-3">
       <ul aria-label={t.membersLabel} className="divide-y divide-line">
         {group.members.map((member) => {
-          const author = personById(member.authorId);
+          const author = authorOf(member.authorId, account);
           return (
             <li
               key={member.authorId}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm wrap-anywhere"
             >
-              <span className="min-w-0">
-                {author ? `${author.name} · @${author.handle}` : t.writer}
-              </span>
+              <span className="min-w-0">{`${author.name} · @${author.handle}`}</span>
               {member.admin && (
                 <span className="inline-flex h-6 items-center rounded-full bg-accent-subtle px-2.5 text-xs font-medium text-accent-ink">
                   {t.adminTag}

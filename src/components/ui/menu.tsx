@@ -1,6 +1,7 @@
 "use client";
 
 import { DotsThree } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
@@ -18,7 +19,9 @@ export type MenuEntry =
       icon?: ReactNode;
       /** Small muted text on the right, e.g. "Bisa dipulihkan". */
       hint?: string;
-      onSelect: () => void;
+      /** Optional link destination; renders as a Next.js Link when enabled. */
+      href?: string;
+      onSelect?: () => void;
       /** Not available yet; stays visible so the menu keeps its final shape. */
       disabled?: boolean;
       /** Only for actions that cannot be undone. Everything else stays ink (DESIGN.md 4.1). */
@@ -60,7 +63,9 @@ export function Menu({ items, label, icon, className }: MenuProps) {
   useDismiss(open, (reason) => close(reason === "escape"), [wrapRef, sheetRef]);
 
   function visibleItems() {
-    const nodes = panelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:enabled');
+    const nodes = panelRef.current?.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])',
+    );
     return Array.from(nodes ?? []).filter((n) => n.offsetParent !== null);
   }
 
@@ -121,14 +126,50 @@ export function Menu({ items, label, icon, className }: MenuProps) {
             : "invisible translate-y-full opacity-0 max-md:pointer-events-none md:translate-y-0 md:scale-[0.97]",
         )}
       >
-        {items.map((entry) =>
-          entry.type === "separator" ? (
-            <div
-              key={entry.id}
-              role="separator"
-              className={cn("my-1.5 h-px bg-line", entry.mobileOnly && "md:hidden")}
-            />
-          ) : (
+        {items.map((entry) => {
+          if (entry.type === "separator") {
+            return (
+              <div
+                key={entry.id}
+                role="separator"
+                className={cn("my-1.5 h-px bg-line", entry.mobileOnly && "md:hidden")}
+              />
+            );
+          }
+          const itemClass = cn(
+            "flex min-h-12 w-full cursor-pointer items-center gap-2.5 px-1 py-2 text-left text-[15px]",
+            "hover:bg-subtle focus-visible:bg-subtle md:h-9 md:min-h-0 md:px-3.5 md:py-0 md:text-sm",
+            "disabled:cursor-default disabled:opacity-(--opacity-disabled) disabled:hover:bg-transparent",
+            entry.danger ? "text-danger" : "text-ink",
+            entry.mobileOnly && "md:hidden",
+          );
+          const content = (
+            <>
+              {entry.icon && <span className="shrink-0 [&>svg]:size-5">{entry.icon}</span>}
+              <span className="min-w-0 flex-1 max-md:leading-snug max-md:whitespace-normal md:truncate">
+                {entry.label}
+              </span>
+              {entry.hint && <span className="shrink-0 text-xs text-ink-muted">{entry.hint}</span>}
+            </>
+          );
+          if (entry.href && !entry.disabled) {
+            return (
+              <Link
+                key={entry.id}
+                href={entry.href}
+                role="menuitem"
+                tabIndex={-1}
+                onClick={() => {
+                  close(false);
+                  entry.onSelect?.();
+                }}
+                className={cn(itemClass, "no-underline")}
+              >
+                {content}
+              </Link>
+            );
+          }
+          return (
             <button
               key={entry.id}
               type="button"
@@ -137,22 +178,14 @@ export function Menu({ items, label, icon, className }: MenuProps) {
               disabled={entry.disabled}
               onClick={() => {
                 close(true);
-                entry.onSelect();
+                entry.onSelect?.();
               }}
-              className={cn(
-                "flex h-12 w-full cursor-pointer items-center gap-2.5 px-1 text-left text-[15px]",
-                "hover:bg-subtle focus-visible:bg-subtle md:h-9 md:px-3.5 md:text-sm",
-                "disabled:cursor-default disabled:opacity-(--opacity-disabled) disabled:hover:bg-transparent",
-                entry.danger ? "text-danger" : "text-ink",
-                entry.mobileOnly && "md:hidden",
-              )}
+              className={itemClass}
             >
-              {entry.icon && <span className="shrink-0 [&>svg]:size-5">{entry.icon}</span>}
-              <span className="min-w-0 flex-1 truncate">{entry.label}</span>
-              {entry.hint && <span className="shrink-0 text-xs text-ink-muted">{entry.hint}</span>}
+              {content}
             </button>
-          ),
-        )}
+          );
+        })}
         <Button variant="secondary" className="mt-3 w-full md:hidden" onClick={() => close(true)}>
           {closeLabel}
         </Button>

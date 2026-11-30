@@ -1,11 +1,12 @@
 import { accountSession } from "@/features/studio/storage/store";
 import type { RemoteListSync } from "@/lib/local-list-store";
 import { ME_ID } from "../../fixtures/authors";
+import { registerAuthors } from "../../post-model";
 import type { EditorPick } from "../../curation/picks-store";
 import type { WritingGroup } from "../../groups/group-model";
 import type { ModerationEntry, Report } from "../../moderation/report-store";
 import { syncGroupMembers, syncGroupRow } from "./group-sync-helpers";
-import { isUuid } from "./row-mapping";
+import { authorFromProfile, isUuid, type ProfileSummaryRow } from "./row-mapping";
 
 export const picksRemoteSync: RemoteListSync<EditorPick> = {
   async load() {
@@ -143,6 +144,28 @@ export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
       session.client.from("group_hidden_posts").select("*"),
     ]);
     if (groupsRes.error || !groupsRes.data) return [];
+    const profileIds = [
+      ...new Set(
+        [
+          ...(membersRes.data ?? []).map((m) => m.user_id as string),
+          ...(invitesRes.data ?? []).flatMap((inv) => [
+            inv.user_id as string,
+            inv.invited_by as string,
+          ]),
+          ...(reqRes.data ?? []).map((rq) => rq.user_id as string),
+          ...(wordsRes.data ?? []).map((w) => w.user_id as string),
+        ].filter((id) => isUuid(id) && id !== uid),
+      ),
+    ];
+    if (profileIds.length > 0) {
+      const { data: profileRows } = await session.client
+        .from("profiles")
+        .select("id,display_name,username,country")
+        .in("id", profileIds);
+      if (profileRows) {
+        registerAuthors((profileRows as ProfileSummaryRow[]).map(authorFromProfile));
+      }
+    }
     const membersByGroup = groupMap(
       membersRes.data,
       (m) => m.group_id as string,

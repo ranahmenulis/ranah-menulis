@@ -13,6 +13,7 @@ import {
   Notice,
   RetryButton,
 } from "@/components/ui/states";
+import { useAccount } from "@/features/account/account-store";
 import { personById } from "@/features/kelola/admin/people";
 import { format, useT } from "@/lib/i18n/provider";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -41,6 +42,7 @@ function ProgressDialog({
   const dict = useT();
   const t = dict.groups.progress;
   const { number, locale } = useFormat();
+  const account = useAccount();
   const docs = useDocumentList(store);
   const usable = docs.docs.filter((doc) => isActiveDocument(doc) && doc.wordCount > 0);
   const [selected, setSelected] = useState("");
@@ -123,7 +125,7 @@ function ProgressDialog({
         {docs.status === "ready" && doc && (
           <p className="border-t border-line pt-3 text-sm wrap-anywhere">
             {format(t.meta, {
-              username: personById(reader)?.handle ?? "",
+              username: personById(reader, account)?.handle ?? "",
               title: doc.title || t.untitled,
               words: number(doc.wordCount),
             })}

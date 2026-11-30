@@ -19,20 +19,25 @@ export async function storeImage(
   if (!check.ok) {
     return { ok: false, message: problemText(check.problem, "image"), problem: check.problem };
   }
+  let compressed: Awaited<ReturnType<typeof compressImage>>;
   try {
-    const { blob } = await compressImage(file);
-    const record: StoredFile = {
-      id: crypto.randomUUID(),
-      name: file.name.trim().slice(0, 120) || "image",
-      type: blob.type,
-      size: blob.size,
-      blob,
-      createdAt: now,
-    };
+    compressed = await compressImage(file);
+  } catch {
+    return { ok: false, message: problemText("unreadable", "image"), problem: "unreadable" };
+  }
+  const record: StoredFile = {
+    id: crypto.randomUUID(),
+    name: file.name.trim().slice(0, 120) || "image",
+    type: compressed.blob.type,
+    size: compressed.blob.size,
+    blob: compressed.blob,
+    createdAt: now,
+  };
+  try {
     await store.put(record);
     return { ok: true, id: record.id };
   } catch {
-    return { ok: false, message: problemText("unreadable", "image"), problem: "unreadable" };
+    return { ok: false, message: problemText("store", "image"), problem: "store" };
   }
 }
 

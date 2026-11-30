@@ -21,7 +21,9 @@ export function safeNext(raw: string | null | undefined, fallback = AFTER_AUTH_H
     return fallback;
   }
   const path = raw.split(/[?#]/)[0].replace(/\/+$/, "");
+  // Exclude the pre-launch landing `/` and account forms so signing in always enters the app.
   const accountRoutes = [
+    "",
     SIGN_IN_HREF,
     SIGN_UP_HREF,
     FORGOT_HREF,
