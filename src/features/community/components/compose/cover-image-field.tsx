@@ -22,7 +22,7 @@ export function CoverImageField({ image, dispatch }: Props) {
   const upload = usePostImage((next) => dispatch({ type: "image", image: next }));
   const altMissing = image !== null && image.alt.trim() === "";
   return (
-    <div className="grid gap-3">
+    <div className={image || upload.error ? "grid basis-full gap-3" : "grid gap-3"}>
       {image ? (
         <div className="grid gap-3 rounded-xl border border-line bg-canvas/50 p-3.5">
           {/* A data URL or Storage URL; already resized on this device. */}
@@ -69,12 +69,16 @@ export function CoverImageField({ image, dispatch }: Props) {
           <p className="text-xs text-ink-muted">{t.publicNote}</p>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <FilePickButton kind="image" label={t.add} onPick={upload.pick} disabled={upload.busy}>
-            <ImageSquare size={18} aria-hidden />
-            {upload.busy ? t.processing : t.add}
-          </FilePickButton>
-        </div>
+        <FilePickButton
+          kind="image"
+          variant="text"
+          label={t.add}
+          onPick={upload.pick}
+          disabled={upload.busy}
+        >
+          <ImageSquare size={22} aria-hidden />
+          <span className="sr-only">{upload.busy ? t.processing : t.add}</span>
+        </FilePickButton>
       )}
       {upload.error && (
         <p role="alert" className="text-sm text-danger">

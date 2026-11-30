@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import type { Dispatch } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { ErrorBanner } from "@/components/ui/states";
 import { useAccount } from "@/features/account/account-store";
 import { ownAuthor } from "@/features/account/own-identity";
 import { NEW_POST_HREF } from "@/features/app-shell/nav";
-import { useLocale, useT } from "@/lib/i18n/provider";
+import { format, useLocale, useT } from "@/lib/i18n/provider";
 import {
   canSaveDraft,
   missingHint,
@@ -15,7 +16,7 @@ import {
   type ComposeAction,
   type ComposeState,
 } from "../../compose-state";
-import { wordsOf } from "../../post-model";
+import { MAX_POST_WORDS, wordsOf } from "../../post-model";
 import type { StoredPost } from "../../storage/post-store";
 import { AuthorAvatar } from "../author-avatar";
 import { CoverImageField } from "./cover-image-field";
@@ -107,7 +108,7 @@ export function ComposeForm(props: Props) {
           {!state.draftId && <DraftLinks drafts={props.drafts} />}
           <PublishFailed failed={props.failed} onPublish={props.onPublish} />
 
-          <div className="mt-4 grid gap-5 rounded-2xl border border-line bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-200 focus-within:border-accent/50 md:p-7">
+          <div className="mt-4 grid gap-5">
             <div className="flex items-center gap-2.5">
               <AuthorAvatar author={author} size={32} />
               <div className="min-w-0 leading-tight">
@@ -124,16 +125,32 @@ export function ComposeForm(props: Props) {
               onBlocksChange={(next) => dispatch({ type: "direct", blocks: next })}
             />
 
-            <div className="grid gap-3 border-t border-line pt-4">
+            {/* One quiet row of tools, as in Substack and Threads: image, format tip, count. */}
+            <div className="flex flex-wrap items-start gap-1 text-ink-muted">
               <CoverImageField image={state.image} dispatch={dispatch} />
-              <WordCounter words={words} className="max-md:hidden" />
+              <span
+                title={dict.direct.hint}
+                aria-label={dict.direct.hint}
+                role="img"
+                className="grid size-9 shrink-0 place-items-center"
+              >
+                <Info size={22} aria-hidden />
+              </span>
+              <WordCounter words={words} compact className="ml-auto h-9 max-md:hidden" />
             </div>
           </div>
 
-          <div className="mt-4 grid gap-1.5 px-1 text-xs text-ink-muted">
-            <p>
-              {state.image ? s.noticeImage : s.noticeText} {s.noticeTail}
-            </p>
+          <div className="mt-6 grid gap-1 text-xs text-ink-muted">
+            {words > MAX_POST_WORDS && (
+              <p className="text-sm text-danger">
+                {format(dict.counter.overFull, {
+                  by: String(words - MAX_POST_WORDS),
+                  max: String(MAX_POST_WORDS),
+                })}
+              </p>
+            )}
+            <p className="sr-only">{dict.direct.hint}</p>
+            <p>{state.image ? s.noticeImage : s.noticeText}</p>
             {hint && <p>{hint}</p>}
           </div>
         </div>

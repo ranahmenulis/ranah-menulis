@@ -38,13 +38,14 @@ export function ComposeBar(p: Props) {
         onClick={p.onClose}
         className={cn(
           iconButtonClass,
-          "md:inline-flex! md:w-auto! md:items-center md:gap-1.5 md:px-3 md:text-sm md:font-medium",
+          "md:inline-flex! md:h-9! md:w-auto! md:items-center md:rounded-full md:border md:border-line-strong md:px-4 md:text-sm md:font-medium",
         )}
       >
-        <X size={20} aria-hidden />
-        <span className="max-md:hidden">{t.close}</span>
+        <X size={20} aria-hidden className="md:hidden" />
+        <span className="max-md:hidden">{p.actions ? t.cancel : t.close}</span>
       </button>
-      <span className="min-w-0 truncate text-[15px] leading-[22px] font-medium">{p.name}</span>
+      {/* Not drawn: like Substack and Threads, the bar carries actions only. Kept for screen readers. */}
+      <span className="sr-only">{p.name}</span>
       {p.isDraft && (
         <span className="shrink-0 rounded-full bg-accent-subtle px-2.5 py-0.5 text-xs font-medium text-accent-ink">
           {t.draftBadge}
@@ -58,9 +59,10 @@ export function ComposeBar(p: Props) {
             size="sm"
             disabled={p.draftDisabled}
             onClick={p.onDraft}
+            aria-label={t.saveDraft}
             className="max-md:hidden"
           >
-            {t.saveDraft}
+            {t.draftShort}
           </Button>
           <Button
             size="sm"

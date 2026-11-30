@@ -53,7 +53,7 @@ describe("ComposeView, ways out", () => {
     renderCompose();
     await screen.findByLabelText("Judul postingan");
     const close = screen.getByRole("button", { name: "Tutup tanpa menerbitkan" });
-    expect(close.textContent).toBe("Tutup");
+    expect(close.textContent).toBe("Batal");
 
     fireEvent.click(close);
     expect(nav.back).toHaveBeenCalledTimes(1);

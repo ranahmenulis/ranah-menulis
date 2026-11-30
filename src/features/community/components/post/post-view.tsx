@@ -1,11 +1,9 @@
 "use client";
 
-import { UserCircle } from "@phosphor-icons/react/dist/ssr";
 import { useMemo, useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { useViewer } from "@/lib/viewer";
-import { format, useLocale, useT } from "@/lib/i18n/provider";
-import { formatAbsolute } from "../../format-time";
+import { format, useT } from "@/lib/i18n/provider";
 import { ME_ID } from "../../fixtures/authors";
 import { useCommunity } from "../../hooks/use-community";
 import { usePostActions } from "../../hooks/use-post-actions";
@@ -25,7 +23,6 @@ import { ReportDialog } from "./report-dialog";
  * related reading. Readable without an account; anything that needs one asks to sign in.
  */
 export function PostView({ postId }: { postId: string }) {
-  const locale = useLocale();
   const t = useT().post;
   const data = useCommunity(postStore);
   const guest = useViewer() === "tamu";
@@ -111,21 +108,13 @@ export function PostView({ postId }: { postId: string }) {
           following={data.following(post.authorId)}
           onFollow={(a) => actions.follow(a.id, a.name)}
         />
-        <p className="mt-5 text-xs text-ink-muted">
-          {format(t.meta, {
-            appreciations: post.appreciations.toLocaleString(locale === "en" ? "en-US" : "id-ID"),
-            comments: String(commentCount),
-            time: formatAbsolute(post.publishedAt, data.now, locale),
-          })}
-        </p>
-        <div className="mt-3">
+        <div className="mt-6">
           <PostActionBar {...bar} />
         </div>
         <CommentsSection post={post} data={data} guest={guest} actions={actions} />
         <RelatedPosts
           posts={moreFromAuthor}
           title={format(t.related.moreFrom, { name: author.name })}
-          icon={UserCircle}
         />
         <RelatedPosts posts={related.filter((p) => !moreFromAuthor.some((m) => m.id === p.id))} />
       </div>

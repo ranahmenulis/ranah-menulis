@@ -3,6 +3,8 @@ import type { compose as source } from "./compose-id";
 export const compose: typeof source = {
   bar: {
     close: "Close",
+    cancel: "Cancel",
+    draftShort: "Draft",
     closeNoPublish: "Close without publishing",
     nameDone: "Post published",
     nameDraft: "Post draft",

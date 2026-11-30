@@ -1,6 +1,8 @@
 export const compose = {
   bar: {
     close: "Tutup",
+    cancel: "Batal",
+    draftShort: "Draf",
     closeNoPublish: "Tutup tanpa menerbitkan",
     nameDone: "Postingan terbit",
     nameDraft: "Draf postingan",
