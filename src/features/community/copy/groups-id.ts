@@ -39,6 +39,7 @@ export const groups = {
   hero: {
     publicGroup: "Lingkar publik",
     privateGroup: "Lingkar privat",
+    official: "Official",
     members: "anggota",
     kinds: { permanent: "Lingkar tetap", challenge: "Tantangan 45 Hari" },
   },
@@ -193,6 +194,13 @@ export const groups = {
     revokeTitle: "Cabut Admin Lingkar",
     revokeHint: "{name} tetap menjadi anggota lingkar.",
     adminTag: "Admin Lingkar",
+    officialGrant: "Tandai Official",
+    officialRevoke: "Lepas badge Official",
+    delete: "Hapus lingkar",
+    deleteTitle: "Hapus lingkar ini?",
+    deleteBody:
+      "Lingkar “{name}”, daftar anggota, permintaan bergabung, dan papan leaderboard akan dihapus permanen dan tidak bisa dipulihkan. Postingan Community yang sudah terbit tidak terhapus.",
+    deleteConfirm: "Hapus lingkar",
   },
   messages: GROUP_MESSAGES as { [K in keyof typeof GROUP_MESSAGES]: string },
 };

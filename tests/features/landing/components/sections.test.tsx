@@ -100,10 +100,10 @@ describe("publishing", () => {
     expect(screen.getByRole("img", { name: landing.publishing.covers })).toBeTruthy();
   });
 
-  it("leads to the waitlist while the app is closed", () => {
+  it("leads straight to Projects publishing opportunities", () => {
     render(<Publishing copy={landing.publishing} />);
     const cta = screen.getByRole("link", { name: /Lihat Peluang Menerbitkan Karya/ });
-    expect(cta.getAttribute("href")).toBe("#daftar");
+    expect(cta.getAttribute("href")).toBe("/projects");
   });
 });
 

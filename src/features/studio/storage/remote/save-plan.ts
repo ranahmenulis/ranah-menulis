@@ -48,6 +48,7 @@ export function planRemoteSave(args: {
   const saved: StudioDocument = {
     id: input.id,
     title: input.title,
+    ...(input.heading !== undefined ? { heading: input.heading } : {}),
     content: input.content,
     wordCount: input.wordCount,
     version: (previous?.version ?? 0) + 1,

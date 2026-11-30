@@ -18,6 +18,7 @@ export type DocumentRow = {
   id: string;
   folder_id: string | null;
   title: string;
+  heading?: string | null;
   content?: JSONContent;
   word_count: number;
   version: number;
@@ -52,6 +53,7 @@ export type VersionRow = {
   doc_id: string;
   saved_at: string;
   title: string;
+  heading?: string | null;
   content: JSONContent;
   word_count: number;
   reason: VersionReason;
@@ -59,7 +61,7 @@ export type VersionRow = {
 
 /** Columns of a document without its body, for lists and search. */
 export const SUMMARY_COLUMNS =
-  "id,folder_id,title,word_count,version,created_at,updated_at,deleted_at,archived_at,kind,tags,synopsis,cover,targets";
+  "id,folder_id,title,heading,word_count,version,created_at,updated_at,deleted_at,archived_at,kind,tags,synopsis,cover,targets";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (value: string) => UUID.test(value);
@@ -85,6 +87,7 @@ export function summaryFromRow(row: DocumentRow): DocumentSummary {
   return {
     id: row.id,
     title: row.title,
+    ...(row.heading !== null && row.heading !== undefined ? { heading: row.heading } : {}),
     wordCount: row.word_count,
     version: row.version,
     updatedAt: ms(row.updated_at),
@@ -124,6 +127,7 @@ export function versionFromRow(row: VersionRow): DocumentVersion {
     docId: row.doc_id,
     savedAt: ms(row.saved_at),
     title: row.title,
+    ...(row.heading !== null && row.heading !== undefined ? { heading: row.heading } : {}),
     content: row.content,
     wordCount: row.word_count,
     reason: row.reason,

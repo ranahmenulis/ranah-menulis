@@ -136,7 +136,7 @@ describe("Dokumen tab in English", () => {
       />,
     );
     expect(screen.getByText("Nothing written here yet.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Start writing" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start writing" })).toBeTruthy();
   });
 
   it("translates Sampah and Arsip lists", () => {

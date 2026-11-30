@@ -64,6 +64,8 @@ export type WritingGroup = GroupInput & {
   requests?: JoinRequest[];
   words?: CircleWords[];
   finalBoard?: FinalRow[];
+  /** Official RanahMenulis circle badge; can only be toggled by RM Platform Admins (FB-3011-25). */
+  official?: boolean;
 };
 
 // [usulan] Form limits for the slice. No membership or group-count quota (Q-57).

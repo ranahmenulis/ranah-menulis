@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { newDocumentHref } from "@/features/app-shell/nav";
+import { Field, Input } from "@/components/ui/field";
 import { useT } from "@/lib/i18n/provider";
+import { EMPTY_DOC } from "../../hooks/document-state";
 import { studioStore } from "../../storage/store";
 import { workHref } from "../../works";
 import { BookDialog } from "../book/book-dialog";
 import { ImportDocumentDialog } from "./import-document-dialog";
+
+const DOC_FORM_ID = "new-document-name-form";
 
 function Choice({
   icon,
@@ -41,20 +44,117 @@ function Choice({
 }
 
 /**
- * "What do you want to write?": a note opens straight in the editor; a book asks for its title and
- * cover first, then opens on its chapters. Used by the mobile write button and "Naskah baru".
+ * "What do you want to write?": a document asks for its document name first (separate from the
+ * writing title inside the editor canvas, FB-3011-24 & FB-3011-22); Import uploads a file; a book
+ * asks for its title and cover first, then opens on its chapters.
  */
 export function NewWritingDialog({
   collectionId = null,
+  initialStep = "choose",
   onClose,
 }: {
   /** The plain folder the new work is filed in, or null at the top level. */
   collectionId?: string | null;
+  initialStep?: "choose" | "document" | "import" | "book";
   onClose: () => void;
 }) {
   const t = useT().studioDocuments.dialogs;
   const router = useRouter();
-  const [step, setStep] = useState<"choose" | "import" | "book">("choose");
+  const [step, setStep] = useState<"choose" | "document" | "import" | "book">(initialStep);
+  const [docName, setDocName] = useState("");
+  const [docError, setDocError] = useState<string | null>(null);
+  const [creatingDoc, setCreatingDoc] = useState(false);
+
+  async function createDocument() {
+    if (creatingDoc) return;
+    const trimmed = docName.trim();
+    if (!trimmed) {
+      setDocError(t.newDocument.errors.nameRequired);
+      return;
+    }
+    setCreatingDoc(true);
+    setDocError(null);
+    try {
+      const id = crypto.randomUUID();
+      const saved = await studioStore.save(
+        {
+          id,
+          title: trimmed,
+          heading: "",
+          content: EMPTY_DOC,
+          wordCount: 0,
+          ...(collectionId ? { folderId: collectionId } : {}),
+        },
+        0,
+      );
+      if (!saved.ok) throw new Error("conflict");
+      // Close first: a modal left open on the cached page would make the next page inert.
+      onClose();
+      router.push(`/studio/${saved.doc.id}`);
+    } catch {
+      setCreatingDoc(false);
+      setDocError(t.newDocument.errors.saveFailed);
+    }
+  }
+
+  if (step === "document") {
+    return (
+      <Dialog
+        open
+        onClose={creatingDoc ? () => {} : onClose}
+        dismissible={!creatingDoc}
+        title={t.newDocument.title}
+        description={t.newDocument.description}
+        actions={
+          <>
+            {initialStep === "choose" && (
+              <Button
+                variant="text"
+                disabled={creatingDoc}
+                onClick={() => {
+                  setDocError(null);
+                  setStep("choose");
+                }}
+              >
+                {t.newDocument.back}
+              </Button>
+            )}
+            <Button variant="secondary" disabled={creatingDoc} onClick={onClose}>
+              {t.cancel}
+            </Button>
+            <Button type="submit" form={DOC_FORM_ID} loading={creatingDoc}>
+              {creatingDoc ? t.newDocument.creating : t.newDocument.submit}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id={DOC_FORM_ID}
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void createDocument();
+          }}
+        >
+          <Field id="new-document-name" label={t.newDocument.label} error={docError ?? undefined}>
+            <Input
+              id="new-document-name"
+              value={docName}
+              maxLength={500}
+              placeholder={t.newDocument.placeholder}
+              autoFocus
+              disabled={creatingDoc}
+              aria-invalid={Boolean(docError)}
+              onChange={(e) => {
+                setDocName(e.target.value);
+                if (docError) setDocError(null);
+              }}
+            />
+          </Field>
+        </form>
+      </Dialog>
+    );
+  }
 
   if (step === "import") {
     return (
@@ -67,6 +167,7 @@ export function NewWritingDialog({
             {
               id: "import-draft",
               title,
+              heading: "",
               content,
               wordCount: words,
               version: 1,
@@ -121,10 +222,7 @@ export function NewWritingDialog({
           icon={<NotePencil size={22} aria-hidden />}
           label={t.newWriting.note}
           hint={t.newWriting.noteHint}
-          onSelect={() => {
-            onClose();
-            router.push(newDocumentHref(collectionId));
-          }}
+          onSelect={() => setStep("document")}
         />
         <Choice
           icon={<UploadSimple size={22} aria-hidden />}

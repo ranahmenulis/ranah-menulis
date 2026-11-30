@@ -114,13 +114,26 @@ export const studioDocuments = {
     newWriting: {
       title: "Mau menulis apa?",
       note: "Dokumen",
-      noteHint:
-        "Tulisan lepas yang langsung dibuka di halaman tulis. Cocok untuk ide atau catatan kajian.",
+      noteHint: "Tulisan lepas yang dibuka di halaman tulis. Cocok untuk ide atau catatan kajian.",
       import: "Impor",
       importHint:
         "Unggah file dari Microsoft Word (.docx) atau ekspor Google Docs (.docx, .html, .txt).",
       book: "Buku",
       bookHint: "Naskah berbab, dengan judul dan sampul.",
+    },
+    newDocument: {
+      title: "Beri nama dokumen",
+      description:
+        "Nama ini digunakan untuk daftar Naskah dan bilah atas Editor, terpisah dari judul tulisan di dalam dokumen.",
+      label: "Nama dokumen",
+      placeholder: "Misalnya Catatan Bab 1 atau Ide Cerpen",
+      back: "Kembali",
+      submit: "Mulai menulis",
+      creating: "Membuat…",
+      errors: {
+        nameRequired: "Isi nama dokumen terlebih dahulu.",
+        saveFailed: "Dokumen belum bisa dibuat. Coba lagi.",
+      },
     },
     importDocument: {
       title: "Impor dokumen",
@@ -153,7 +166,7 @@ export const studioDocuments = {
     },
     newFolder: { title: "Folder baru", label: "Nama folder", submit: "Buat folder" },
     renameFolder: { title: "Ganti nama folder", label: "Nama folder", submit: "Simpan" },
-    renameDocument: { title: "Ganti nama dokumen", label: "Judul", submit: "Simpan" },
+    renameDocument: { title: "Ganti nama dokumen", label: "Nama dokumen", submit: "Simpan" },
     move: {
       title: "Pindah ke folder",
       noFolders: "Belum ada folder. Buat folder dulu dari daftar dokumen.",

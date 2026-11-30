@@ -28,15 +28,20 @@ export function bookSource(folder: StudioFolder, docs: StudioDocument[]): BookSo
     .filter(({ words }) => words > 0);
   if (parts.length === 0) return null;
 
-  const content: JSONContent[] = parts.flatMap(({ doc }) => [
-    {
-      type: "heading",
-      attrs: { level: 1 },
-      content: doc.title.trim() ? [{ type: "text", text: doc.title.trim() }] : undefined,
-    },
-    ...(doc.content.content ?? []),
-  ]);
-  const chapters = parts.map(({ doc, words }) => ({ title: doc.title.trim(), words }));
+  const chapterHeading = (doc: StudioDocument) => doc.heading?.trim() || doc.title.trim();
+
+  const content: JSONContent[] = parts.flatMap(({ doc }) => {
+    const label = chapterHeading(doc);
+    return [
+      {
+        type: "heading",
+        attrs: { level: 1 },
+        content: label ? [{ type: "text", text: label }] : undefined,
+      },
+      ...(doc.content.content ?? []),
+    ];
+  });
+  const chapters = parts.map(({ doc, words }) => ({ title: chapterHeading(doc), words }));
   return {
     chapters,
     doc: {

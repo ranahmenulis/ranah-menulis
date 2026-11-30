@@ -1,8 +1,8 @@
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { SIGN_UP_HREF } from "@/features/account/redirect";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { AnchorButtonLink } from "./anchor-button-link";
 import { EnterTitle } from "./enter-title";
 import { HeroBand } from "./hero-band";
 import { Wrap } from "./layout";
@@ -32,15 +32,15 @@ export function Hero({ copy, studio }: { copy: Dictionary["landing"]["hero"]; st
           style={{ "--i": 1 } as CSSProperties}
           className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row md:mt-9"
         >
-          <AnchorButtonLink
+          <ButtonLink
             id="hero-cta"
-            href="#daftar"
+            href={SIGN_UP_HREF}
             size="hero"
             className="lp-btn w-full sm:w-auto"
           >
             {copy.cta}
             <ArrowRight size={18} aria-hidden />
-          </AnchorButtonLink>
+          </ButtonLink>
           <ButtonLink
             href="/beranda"
             variant="text"

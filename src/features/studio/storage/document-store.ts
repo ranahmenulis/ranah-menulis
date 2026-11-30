@@ -13,7 +13,10 @@ import {
 
 export type StudioDocument = DocumentClassification & {
   id: string;
+  /** Document name shown in the Studio list, editor top bar, and export file name. */
   title: string;
+  /** Writing title inside the editor canvas, independent from the document name (FB-3011-22). */
+  heading?: string;
   content: JSONContent;
   wordCount: number;
   /** Increases by one on every accepted save. Used to detect two writers (BR-STD-04). */
@@ -93,6 +96,7 @@ export function summarizeDocument(doc: StudioDocument): DocumentSummary {
   const {
     id,
     title,
+    heading,
     wordCount,
     version,
     updatedAt,
@@ -109,6 +113,7 @@ export function summarizeDocument(doc: StudioDocument): DocumentSummary {
   return {
     id,
     title,
+    ...(heading !== undefined ? { heading } : {}),
     wordCount,
     version,
     updatedAt,
@@ -126,7 +131,7 @@ export function summarizeDocument(doc: StudioDocument): DocumentSummary {
 
 /** Fields that change without touching the text: renaming, filing, trashing. */
 export type DocumentMeta = Partial<
-  Pick<StudioDocument, "title" | "folderId" | "deletedAt" | "synopsis" | "targets"> & {
+  Pick<StudioDocument, "title" | "heading" | "folderId" | "deletedAt" | "synopsis" | "targets"> & {
     /** `null` removes the cover. */
     cover: FolderCover | null;
   }
@@ -135,6 +140,8 @@ export type DocumentMeta = Partial<
 export type SaveInput = {
   id: string;
   title: string;
+  /** Writing title inside the editor canvas, kept separate from `title` (document name). */
+  heading?: string;
   content: JSONContent;
   wordCount: number;
   /** Targets travel with the text, like the title, so setting one never causes a version clash. */

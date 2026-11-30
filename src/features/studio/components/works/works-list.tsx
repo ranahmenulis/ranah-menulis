@@ -205,6 +205,7 @@ export function WorksList({
         filtering={filtering}
         onClearSearch={onClearSearch}
         onClearFilters={onClearFilters}
+        onNewDocument={() => onPending({ kind: "newWork", collectionId: folderId })}
       />
     );
   }

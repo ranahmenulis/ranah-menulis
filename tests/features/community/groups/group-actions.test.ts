@@ -4,6 +4,7 @@ import { auditLog } from "@/features/kelola/audit/audit-log";
 import { suspensions } from "@/features/kelola/admin/role-store";
 import { canRead } from "@/features/community/feed";
 import {
+  deleteGroup,
   inviteToGroup,
   joinByCode,
   joinGroup,
@@ -11,6 +12,7 @@ import {
   rotateGroupCode,
   saveGroup,
   setGroupAdmin,
+  setGroupOfficial,
 } from "@/features/community/groups/group-actions";
 import { hideGroupPost, shareProgress } from "@/features/community/groups/group-content-actions";
 import { COASTAL_GROUP_ID, memberOf } from "@/features/community/groups/group-model";
@@ -130,6 +132,33 @@ describe("group membership and administration", () => {
       targetId: "hafiz-rahman",
       reason: "Pindah grup",
     });
+  });
+
+  it("allows only RM platform admins to toggle the Official badge, not Circle Admins", () => {
+    const id = ownGroup();
+    expect(setGroupOfficial(id, true)).toMatchObject({ ok: false, code: "blocked" });
+    expect(group(id).official).toBeUndefined();
+
+    admin();
+    expect(setGroupOfficial(id, true)).toMatchObject({ ok: true, code: "officialGranted" });
+    expect(group(id).official).toBe(true);
+    expect(auditLog.read().at(-1)).toMatchObject({ action: "group.official.grant" });
+
+    expect(setGroupOfficial(id, false)).toMatchObject({ ok: true, code: "officialRevoked" });
+    expect(group(id).official).toBe(false);
+    expect(auditLog.read().at(-1)).toMatchObject({ action: "group.official.revoke" });
+  });
+
+  it("deletes a circle when requested by its Circle Admin or RM platform admin, and blocks others", () => {
+    expect(deleteGroup("ruang-cerpen")).toMatchObject({ ok: false, code: "blocked" });
+    const id = ownGroup();
+    expect(deleteGroup(id)).toMatchObject({ ok: true, code: "deleted" });
+    expect(writingGroups.read().some((item) => item.id === id)).toBe(false);
+    expect(auditLog.read().at(-1)).toMatchObject({ action: "group.delete", ref: `group:${id}` });
+
+    admin();
+    expect(deleteGroup("ruang-cerpen")).toMatchObject({ ok: true, code: "deleted" });
+    expect(writingGroups.read().some((item) => item.id === "ruang-cerpen")).toBe(false);
   });
 });
 

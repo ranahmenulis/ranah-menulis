@@ -5,10 +5,42 @@ import type { DocumentStore, SaveInput, StudioDocument } from "../storage/docume
 import { versionId } from "../versions";
 
 export const EMPTY_DOC: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
+export const AUTOSAVE_DELAY_MS = 800;
+export const RETRY_DELAY_MS = 5000;
+
+export type LoadState = "loading" | "ready" | "missing" | "archived" | "error";
+export type SaveStatus = "draft" | "saved" | "saving" | "failed";
+export type ConflictChoice = "local" | "remote" | "both";
+export type Conflict = { local: SaveInput; remote: StudioDocument };
+
+export const blankLatest = (): LatestDocument => ({
+  title: "",
+  heading: "",
+  content: EMPTY_DOC,
+  words: 0,
+  targets: [],
+});
+
+export const blankInitial = () => ({ title: "", heading: "", content: EMPTY_DOC });
+
+export function restoredLatest(
+  target: { title: string; heading?: string; content: JSONContent; wordCount: number },
+  current: Pick<LatestDocument, "targets" | "layout">,
+): LatestDocument {
+  return {
+    title: target.title,
+    heading: target.heading ?? target.title,
+    content: target.content,
+    words: target.wordCount,
+    targets: current.targets,
+    layout: current.layout,
+  };
+}
 
 /** What the editor holds right now and would write on the next save. */
 export type LatestDocument = {
   title: string;
+  heading: string;
   content: JSONContent;
   words: number;
   targets: DocumentTarget[];
@@ -16,8 +48,13 @@ export type LatestDocument = {
   layout?: DocumentLayout;
 };
 
-export function isBlankDraft(version: number, title: string, words: number): boolean {
-  return version === 0 && title.trim() === "" && words === 0;
+export function isBlankDraft(
+  version: number,
+  title: string,
+  heading: string,
+  words: number,
+): boolean {
+  return version === 0 && title.trim() === "" && heading.trim() === "" && words === 0;
 }
 
 /** A stored layout is repaired field by field; a document that never had one keeps none. */
@@ -29,6 +66,8 @@ export function storedLayout(layout: unknown): DocumentLayout | undefined {
 export function latestOf(doc: StudioDocument): LatestDocument {
   return {
     title: doc.title,
+    // Legacy documents created before heading separation keep their title as the initial canvas heading.
+    heading: doc.heading ?? doc.title,
     content: doc.content,
     words: doc.wordCount,
     targets: sanitizeTargets(doc.targets),
@@ -43,10 +82,11 @@ export function saveInputOf(
   firstSave: boolean,
   folderId: string | null,
 ): SaveInput {
-  const { title, content, words, targets, layout } = latest;
+  const { title, heading, content, words, targets, layout } = latest;
   return {
     id,
     title,
+    heading,
     content,
     wordCount: words,
     targets,
@@ -81,6 +121,7 @@ export async function storeRestoreSnapshot(
       docId,
       savedAt: Date.now(),
       title: latest.title,
+      heading: latest.heading,
       content: latest.content,
       wordCount: latest.words,
       reason: "pemulihan",

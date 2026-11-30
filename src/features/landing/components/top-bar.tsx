@@ -10,17 +10,16 @@ import { usePreferenceEntries } from "@/components/ui/preferences-menu";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
-import { SIGN_IN_HREF } from "@/features/account/redirect";
-import { AnchorButtonLink, scrollToHashTarget } from "./anchor-button-link";
+import { SIGN_IN_HREF, SIGN_UP_HREF } from "@/features/account/redirect";
+import { scrollToHashTarget } from "./anchor-button-link";
 import { Wrap } from "./layout";
 
-type Mode = "top" | "scrolled-hero" | "scrolled" | "wait";
+type Mode = "top" | "scrolled-hero" | "scrolled";
 
 /**
  * Bilah atas landing. Menjaga tepat satu isian tinta per layar [usulan]:
  *  - tombol hero terlihat: tombol bilah sekunder, tanpa garis bawah
  *  - tombol hero sudah lewat: tombol bilah primer, garis rambut muncul
- *  - bagian daftar tunggu terlihat: tombolnya sendiri terisi, tombol bilah kembali sekunder
  * Berganti kelas seketika, tanpa gerak. Di puncak halaman bilah ini bening, jadi langit hero
  * terlihat di belakangnya.
  */
@@ -39,17 +38,9 @@ export function TopBar() {
   useEffect(() => {
     function update() {
       const cta = document.getElementById("hero-cta");
-      const wait = document.getElementById("daftar");
       const heroOut = cta ? cta.getBoundingClientRect().bottom < 64 : false;
-      let waitIn = false;
-      if (wait) {
-        const r = wait.getBoundingClientRect();
-        waitIn = r.top < window.innerHeight && r.bottom > 64;
-      }
       const scrolled = window.scrollY > 8;
-      setMode(
-        heroOut && waitIn ? "wait" : heroOut ? "scrolled" : scrolled ? "scrolled-hero" : "top",
-      );
+      setMode(heroOut ? "scrolled" : scrolled ? "scrolled-hero" : "top");
     }
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -95,14 +86,14 @@ export function TopBar() {
             {copy.signIn}
           </ButtonLink>
           {/* 44px tall on touch widths (client: comfortable touch areas). */}
-          <AnchorButtonLink
-            href="#daftar"
+          <ButtonLink
+            href={SIGN_UP_HREF}
             size="sm"
             className="lp-btn max-md:h-11"
             variant={mode === "scrolled" ? "primary" : "secondary"}
           >
             {copy.cta}
-          </AnchorButtonLink>
+          </ButtonLink>
           <div className="flex items-center max-md:hidden">
             <LanguageMenu />
             <ThemeToggle />

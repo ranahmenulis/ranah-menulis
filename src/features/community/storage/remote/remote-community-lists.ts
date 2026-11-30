@@ -233,6 +233,7 @@ export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
       ...(g.starts_on ? { startsOn: g.starts_on as string } : {}),
       ...(g.ends_on ? { endsOn: g.ends_on as string } : {}),
       ...(g.final_board ? { finalBoard: g.final_board as WritingGroup["finalBoard"] } : {}),
+      ...(g.official ? { official: true } : {}),
       members: membersByGroup.get(g.id as string) ?? [],
       invites: invitesByGroup.get(g.id as string) ?? [],
       requests: reqByGroup.get(g.id as string) ?? [],
@@ -247,6 +248,7 @@ export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
     const uid = session.userId;
     const resolveUser = (id: string) => (id === ME_ID ? uid : id);
     const prevById = new Map(prev.map((g) => [g.id, g]));
+    const nextIds = new Set(next.map((g) => g.id));
     for (const g of next) {
       if (!isUuid(g.id)) continue;
       const old = prevById.get(g.id);
@@ -254,6 +256,11 @@ export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
       await syncGroupMembers(session, g, old, resolveUser);
       await syncGroupRequests(session, g, old, resolveUser);
       await syncOwnBoardWords(session, g, old, uid, resolveUser);
+    }
+    for (const old of prev) {
+      if (!nextIds.has(old.id) && isUuid(old.id)) {
+        await session.client.from("writing_groups").delete().eq("id", old.id);
+      }
     }
   },
 };

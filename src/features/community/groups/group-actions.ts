@@ -295,3 +295,29 @@ export function setGroupAdmin(id: string, targetId: string, admin: boolean, reas
     return done(admin ? "adminGranted" : "adminRevoked");
   });
 }
+
+/** Only RM Platform Admins (Administrator / Super Admin) may toggle the Official badge (FB-3011-25). */
+export function setGroupOfficial(id: string, official: boolean): GroupResult {
+  return changeGroup(id, (group, groups, { authorId, platform }) => {
+    if (!platform) return blocked();
+    if (Boolean(group.official) === official) {
+      return done(official ? "officialGranted" : "officialRevoked");
+    }
+    saveGroupChange(groups, { ...group, official }, authorId, {
+      action: official ? "group.official.grant" : "group.official.revoke",
+    });
+    return done(official ? "officialGranted" : "officialRevoked");
+  });
+}
+
+/** Permanently deletes a writing circle; permitted for Circle Admins (incl. creator) and RM Platform Admins (FB-3011-26). */
+export function deleteGroup(id: string): GroupResult {
+  return changeGroup(id, (group, groups, { authorId, platform }) => {
+    if (!canManageGroup(group, authorId, platform)) return blocked();
+    appendAudit([
+      { actorId: authorId, label: group.name, ref: `group:${group.id}`, action: "group.delete" },
+    ]);
+    writingGroups.write(groups.filter((item) => item.id !== id));
+    return done("deleted");
+  });
+}

@@ -28,7 +28,7 @@ describe("hero", () => {
     expect(screen.queryByText(/Indonesia · Malaysia/)).toBeNull();
     expect(
       screen.getByRole("link", { name: "Mulai Perjalanan Menulis" }).getAttribute("href"),
-    ).toBe("#daftar");
+    ).toBe("/daftar");
     expect(screen.getByRole("link", { name: "Jelajahi RanahMenulis" }).getAttribute("href")).toBe(
       "/beranda",
     );

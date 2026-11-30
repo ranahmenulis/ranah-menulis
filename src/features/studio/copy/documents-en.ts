@@ -116,13 +116,26 @@ export const studioDocuments: typeof source = {
     newWriting: {
       title: "What do you want to write?",
       note: "Document",
-      noteHint:
-        "A single piece that opens straight in the editor. Good for ideas or lecture notes.",
+      noteHint: "A single piece opened in the editor. Good for ideas or lecture notes.",
       import: "Import",
       importHint:
         "Upload a file from Microsoft Word (.docx) or a Google Docs export (.docx, .html, .txt).",
       book: "Book",
       bookHint: "A manuscript in chapters, with a title and a cover.",
+    },
+    newDocument: {
+      title: "Name this document",
+      description:
+        "This name appears in your Works list and the editor top bar, separate from the writing title inside the page.",
+      label: "Document name",
+      placeholder: "For example Chapter 1 Notes or Story Idea",
+      back: "Back",
+      submit: "Start writing",
+      creating: "Creating…",
+      errors: {
+        nameRequired: "Enter a document name first.",
+        saveFailed: "The document could not be created. Try again.",
+      },
     },
     importDocument: {
       title: "Import document",
@@ -154,7 +167,7 @@ export const studioDocuments: typeof source = {
     },
     newFolder: { title: "New folder", label: "Folder name", submit: "Create folder" },
     renameFolder: { title: "Rename folder", label: "Folder name", submit: "Save" },
-    renameDocument: { title: "Rename document", label: "Title", submit: "Save" },
+    renameDocument: { title: "Rename document", label: "Document name", submit: "Save" },
     move: {
       title: "Move to folder",
       noFolders: "There are no folders yet. Create a folder first from the document list.",

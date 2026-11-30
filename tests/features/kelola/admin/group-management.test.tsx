@@ -73,4 +73,56 @@ describe("GroupManagement", () => {
     );
     expect(group().members.find((m) => m.authorId === "hafiz-rahman")?.admin).toBe(true);
   });
+
+  it("hides the Official toggle for Circle Admins and shows it only for RM platform admins", () => {
+    setup();
+    expect(screen.queryByRole("button", { name: "Tandai Official" })).toBeNull();
+    cleanup();
+
+    sessionStorage.setItem("rm-roles", "administrator");
+    const onResult = vi.fn();
+    render(
+      <ToastProvider>
+        <GroupManagement group={group()} reader={ME_ID} platform admin onResult={onResult} />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tandai Official" }));
+    expect(onResult).toHaveBeenCalledWith(
+      expect.objectContaining({ ok: true, code: "officialGranted" }),
+      true,
+    );
+    expect(group().official).toBe(true);
+  });
+
+  it("confirms before deleting a circle and invokes onDeleted", () => {
+    writingGroups.write(
+      writingGroups
+        .read()
+        .map((g) =>
+          g.id === COASTAL_GROUP_ID
+            ? { ...g, members: g.members.map((m) => ({ ...m, admin: m.authorId === ME_ID })) }
+            : g,
+        ),
+    );
+    const onResult = vi.fn();
+    const onDeleted = vi.fn();
+    render(
+      <ToastProvider>
+        <GroupManagement
+          group={group()}
+          reader={ME_ID}
+          platform={false}
+          admin={false}
+          onResult={onResult}
+          onDeleted={onDeleted}
+        />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Hapus lingkar" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Hapus lingkar ini?" });
+    expect(dialog).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Hapus lingkar" }).at(-1)!);
+    expect(onDeleted).toHaveBeenCalledWith(expect.objectContaining({ ok: true, code: "deleted" }));
+    expect(writingGroups.read().some((g) => g.id === COASTAL_GROUP_ID)).toBe(false);
+  });
 });

@@ -271,7 +271,7 @@ describe("Dokumen list, first empty state", () => {
     const plate = container.querySelector("[data-empty-art]");
     expect(plate?.getAttribute("data-empty-art")).toBe("womanWriting");
     const column = screen.getByText("Belum ada tulisan di sini.").parentElement!;
-    expect(column.contains(screen.getByRole("link", { name: "Mulai menulis" }))).toBe(true);
+    expect(column.contains(screen.getByRole("button", { name: "Mulai menulis" }))).toBe(true);
     expect(column.contains(plate)).toBe(false);
   });
 

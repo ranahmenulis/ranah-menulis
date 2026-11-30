@@ -2,8 +2,17 @@
 
 import { DotsThree } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
-import { useCallback, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
+import { useHydrated } from "@/features/account/hooks/use-hydrated";
 import { cn } from "@/lib/cn";
 import { useDismiss } from "@/lib/use-dismiss";
 import { useNarrowScreen } from "@/lib/use-narrow-screen";
@@ -45,14 +54,18 @@ type MenuProps = {
  */
 export function Menu({ items, label, icon, className }: MenuProps) {
   const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; right: number; upward: boolean } | null>(
+    null,
+  );
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const { close: closeLabel } = useT().common;
-  // On a phone the scrim and sheet live in <body>: inside a sticky bar (z-30) they would share its
-  // layer and the bottom navigation would paint over the lower half of the sheet (seen on iPhone).
+  const hydrated = useHydrated();
+  // On a phone the scrim and sheet live in <body>; on desktop the popover also portals to <body>
+  // with fixed coordinates so ancestor `overflow-hidden` cards (e.g. FeedItem) never clip it.
   const narrow = useNarrowScreen();
 
   const close = useCallback((returnFocus: boolean) => {
@@ -61,6 +74,30 @@ export function Menu({ items, label, icon, className }: MenuProps) {
   }, []);
 
   useDismiss(open, (reason) => close(reason === "escape"), [wrapRef, sheetRef]);
+
+  useLayoutEffect(() => {
+    if (!open || narrow || !hydrated) return;
+    function updatePosition() {
+      const trigger = triggerRef.current;
+      const panel = panelRef.current;
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const panelHeight = panel?.offsetHeight ?? 0;
+      const spaceBelow = window.innerHeight - rect.bottom - 12;
+      const spaceAbove = rect.top - 12;
+      const upward = panelHeight > 0 && spaceBelow < panelHeight && spaceAbove > spaceBelow;
+      const top = upward ? Math.max(8, rect.top - panelHeight - 4) : rect.bottom + 4;
+      const right = Math.max(8, window.innerWidth - rect.right);
+      setCoords({ top, right, upward });
+    }
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, { capture: true, passive: true });
+    window.addEventListener("resize", updatePosition, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", updatePosition);
+    };
+  }, [open, narrow, hydrated]);
 
   function visibleItems() {
     const nodes = panelRef.current?.querySelectorAll<HTMLElement>(
@@ -96,6 +133,9 @@ export function Menu({ items, label, icon, className }: MenuProps) {
     target.focus();
   }
 
+  const desktopStyle: CSSProperties | undefined =
+    !narrow && hydrated && coords ? { top: coords.top, right: coords.right } : undefined;
+
   const layer = (
     <>
       <div
@@ -113,17 +153,21 @@ export function Menu({ items, label, icon, className }: MenuProps) {
         role="menu"
         aria-label={label}
         onKeyDown={onKeyDown}
+        style={desktopStyle}
         className={cn(
           "z-50 rounded-t-2xl border border-line bg-surface py-1.5 shadow-float md:rounded-xl",
           "transition-[opacity,translate,scale,visibility] duration-100 ease-out",
           // Small screens: bottom sheet.
           "fixed inset-x-0 bottom-0 border-x-0 border-b-0 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]",
-          // md+: popover under the trigger, aligned to its right edge.
-          "md:absolute md:inset-x-auto md:top-[calc(100%+4px)] md:right-0 md:bottom-auto md:w-max md:max-w-80 md:min-w-60",
-          "md:origin-top-right md:border md:p-0 md:py-1.5",
+          // md+: fixed popover portaled to <body>, aligned to the trigger's right edge.
+          hydrated
+            ? "md:fixed md:inset-x-auto md:bottom-auto md:w-max md:max-w-80 md:min-w-60"
+            : "md:absolute md:inset-x-auto md:top-[calc(100%+4px)] md:right-0 md:bottom-auto md:w-max md:max-w-80 md:min-w-60",
+          coords?.upward ? "md:origin-bottom-right" : "md:origin-top-right",
+          "md:border md:p-0 md:py-1.5",
           open
             ? "visible translate-y-0 opacity-100 duration-200 md:scale-100"
-            : "invisible translate-y-full opacity-0 max-md:pointer-events-none md:translate-y-0 md:scale-[0.97]",
+            : "invisible translate-y-full opacity-0 max-md:pointer-events-none md:pointer-events-none md:translate-y-0 md:scale-[0.97]",
         )}
       >
         {items.map((entry) => {
@@ -205,7 +249,7 @@ export function Menu({ items, label, icon, className }: MenuProps) {
       >
         {icon ?? <DotsThree size={20} weight="bold" aria-hidden />}
       </IconButton>
-      {narrow ? createPortal(<div ref={sheetRef}>{layer}</div>, document.body) : layer}
+      {hydrated ? createPortal(<div ref={sheetRef}>{layer}</div>, document.body) : layer}
     </div>
   );
 }

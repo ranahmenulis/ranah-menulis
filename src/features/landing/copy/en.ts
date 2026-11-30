@@ -163,8 +163,9 @@ export const landing: typeof source = {
         "Writing and reading are planned to have no subscription fee at first. Programs in Projects have their own fees, shown before you sign up.",
     },
     {
-      question: "When does RanahMenulis open?",
-      answer: "The date isn't announced yet. People on the waitlist hear first.",
+      question: "How do I get started with RanahMenulis?",
+      answer:
+        "RanahMenulis is open to all writers. Create a free account to write in Studio, or jump straight into Community and Projects.",
     },
   ],
   footer: {

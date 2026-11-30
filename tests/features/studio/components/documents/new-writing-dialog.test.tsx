@@ -3,13 +3,19 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { NewWritingDialog } from "@/features/studio/components/documents/new-writing-dialog";
 import { installDialogShim } from "@/test/dialog-shim";
 
-const h = vi.hoisted(() => ({ push: vi.fn(), createFolder: vi.fn(), duplicate: vi.fn() }));
+const h = vi.hoisted(() => ({
+  push: vi.fn(),
+  createFolder: vi.fn(),
+  duplicate: vi.fn(),
+  save: vi.fn(),
+}));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: h.push, back: vi.fn() }) }));
 vi.mock("@/features/studio/storage/store", () => ({
   studioStore: {
     createFolder: (...args: unknown[]) => h.createFolder(...args),
     duplicate: (...args: unknown[]) => h.duplicate(...args),
+    save: (...args: unknown[]) => h.save(...args),
   },
 }));
 vi.mock("@/features/studio/storage/cover-store", () => ({ coverFileStore: {} }));
@@ -23,6 +29,11 @@ beforeEach(() => {
   h.push.mockReset();
   h.createFolder.mockReset().mockResolvedValue({ id: "buku-1", name: "Pulang", createdAt: 0 });
   h.duplicate.mockReset().mockResolvedValue({ id: "impor-1", title: "Cerpen Baru", version: 1 });
+  h.save.mockReset().mockImplementation(async (input: { id: string; title: string }) => ({
+    ok: true,
+    doc: { ...input, version: 1, updatedAt: 1 },
+    progress: { day: "2026-11-30", docs: {} },
+  }));
 });
 
 const open = (collectionId: string | null = null, onClose = vi.fn()) => {
@@ -41,11 +52,33 @@ describe("NewWritingDialog", () => {
     expect(buttons.map((t) => t.split(/(?=[A-Z])/)[0])).toEqual(["Dokumen", "Impor", "Buku"]);
   });
 
-  it("opens a document straight in the editor, in the open folder", () => {
+  it("asks for a document name first, saves it with empty writing heading, and opens the editor", async () => {
     const onClose = open("rak");
     fireEvent.click(screen.getByRole("button", { name: /Dokumen/ }));
-    expect(onClose).toHaveBeenCalled();
-    expect(h.push).toHaveBeenCalledWith("/studio/baru?folder=rak");
+    expect(screen.getByRole("heading", { name: "Beri nama dokumen" })).toBeTruthy();
+
+    // Submitting blank name shows validation error.
+    fireEvent.click(screen.getByRole("button", { name: "Mulai menulis" }));
+    expect(screen.getByText("Isi nama dokumen terlebih dahulu.")).toBeTruthy();
+    expect(h.save).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Nama dokumen"), {
+      target: { value: " Catatan Bab 1 " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Mulai menulis" }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(h.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Catatan Bab 1",
+        heading: "",
+        wordCount: 0,
+        folderId: "rak",
+      }),
+      0,
+    );
+    const savedId = (h.save.mock.calls[0][0] as { id: string }).id;
+    expect(h.push).toHaveBeenCalledWith(`/studio/${savedId}`);
   });
 
   it("imports a file, saves it into the open folder, and opens the editor", async () => {

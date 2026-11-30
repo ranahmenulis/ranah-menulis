@@ -97,4 +97,21 @@ describe("Menu", () => {
     expect(label.className).toContain("max-md:whitespace-normal");
     expect(label.className).toContain("md:truncate");
   });
+
+  it("portals the desktop menu to document.body so ancestor overflow-hidden cannot clip it", () => {
+    const { container } = render(
+      <div className="overflow-hidden">
+        <Menu
+          label="Aksi postingan"
+          items={[{ id: "open", label: "Buka postingan", href: "/postingan/1" }]}
+        />
+      </div>,
+    );
+    const trigger = screen.getByRole("button", { name: "Aksi postingan" });
+    fireEvent.click(trigger);
+    const menu = screen.getByRole("menu", { name: "Aksi postingan" });
+    expect(container.contains(menu)).toBe(false);
+    expect(document.body.contains(menu)).toBe(true);
+    expect(menu.className).toContain("md:fixed");
+  });
 });

@@ -73,8 +73,9 @@ const backTarget = (backHref?: string) => backHref ?? STUDIO_HREF;
 const storedId = (id: string) => (id === "baru" ? null : id);
 
 /**
- * Studio editor screen. Documents live on this device for now (step 3a/3b); the same
- * `useStudioDocument` contract will be backed by Supabase in 3c.
+ * Studio editor screen. Documents live on this device or Supabase (depending on auth).
+ * `doc.title` is the document name (top bar & Studio list) and `doc.heading` is the writing title
+ * inside the canvas (FB-3011-22).
  */
 export function StudioEditor({
   documentId,
@@ -133,7 +134,7 @@ export function StudioEditor({
     return () => window.removeEventListener("keydown", onKey);
   }, [focusMode]);
 
-  const isEmpty = doc.title.trim() === "" && doc.words === 0;
+  const isEmpty = doc.title.trim() === "" && doc.heading.trim() === "" && doc.words === 0;
   const ready = doc.load === "ready";
   const { saveNow, getId } = doc;
   /** Opened and not empty: something is stored that can be trashed or given targets. */
@@ -192,16 +193,16 @@ export function StudioEditor({
   const body = ready ? (
     <EditorCanvas
       key={doc.editorKey}
-      initialTitle={doc.initial.title}
-      title={doc.title}
+      initialTitle={doc.initial.heading}
+      title={doc.heading}
       initialContent={doc.initial.content}
-      onTitleChange={doc.setTitle}
+      onTitleChange={doc.setHeading}
       onContentChange={doc.onContentChange}
       onStatsChange={onStatsChange}
       onSelectionStatsChange={onSelectionStatsChange}
       onEditorChange={setEditor}
       layout={doc.layout}
-      autoFocusTitle={documentId === "baru"}
+      autoFocusTitle={documentId === "baru" || (doc.words === 0 && doc.heading.trim() === "")}
     />
   ) : (
     <EditorUnavailable load={doc.load} onRetry={doc.reload} backHref={backTarget(backHref)} />
@@ -246,7 +247,7 @@ export function StudioEditor({
       <EditorStage
         className={canvasClass(side.panel !== null, focusMode, view.showPreview)}
         showPreview={view.showPreview}
-        preview={{ title: doc.title, html: view.html, layout: doc.layout }}
+        preview={{ title: doc.heading, html: view.html, layout: doc.layout }}
       >
         {body}
       </EditorStage>
@@ -294,7 +295,8 @@ export function StudioEditor({
       <ExportDialog
         open={dialog === "export"}
         onClose={closeDialog}
-        title={doc.title}
+        title={doc.heading}
+        fileName={doc.title || doc.heading}
         layout={doc.layout}
         getContent={getContent}
       />

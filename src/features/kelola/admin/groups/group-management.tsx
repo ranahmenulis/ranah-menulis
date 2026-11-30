@@ -10,9 +10,11 @@ import { personLabel } from "@/features/kelola/admin/people";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { ReasonDialog } from "@/features/kelola/components/reason-dialog";
 import {
+  deleteGroup,
   removeGroupMember,
   rotateGroupCode,
   setGroupAdmin,
+  setGroupOfficial,
   type GroupResult,
 } from "@/features/community/groups/group-actions";
 import { type GroupMember, type WritingGroup } from "@/features/community/groups/group-model";
@@ -20,7 +22,7 @@ import { JoinRequestList } from "./join-request-list";
 import { GroupSettingsDialog } from "@/features/community/groups/components/group-dialogs";
 
 type ManagementAction =
-  { type: "edit" | "code" } | { type: "remove" | "revoke"; member: GroupMember };
+  { type: "edit" | "code" | "delete" } | { type: "remove" | "revoke"; member: GroupMember };
 
 export function GroupManagement({
   group,
@@ -28,12 +30,14 @@ export function GroupManagement({
   platform,
   admin,
   onResult,
+  onDeleted,
 }: {
   group: WritingGroup;
   reader: string;
   platform: boolean;
   admin: boolean;
   onResult: (result: GroupResult, focus?: boolean) => void;
+  onDeleted?: (result: GroupResult) => void;
 }) {
   const t = useT().groups.manage;
   const locale = useLocale();
@@ -68,6 +72,18 @@ export function GroupManagement({
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" onClick={() => setAsk({ type: "edit" })}>
           {t.edit}
+        </Button>
+        {platform && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onResult(setGroupOfficial(group.id, !group.official), true)}
+          >
+            {group.official ? t.officialRevoke : t.officialGrant}
+          </Button>
+        )}
+        <Button variant="danger-text" size="sm" onClick={() => setAsk({ type: "delete" })}>
+          {t.delete}
         </Button>
       </div>
       <div className="grid gap-1.5">
@@ -168,6 +184,33 @@ export function GroupManagement({
                 {t.cancel}
               </Button>
               <Button onClick={() => complete(rotateGroupCode(group.id))}>{t.rotate}</Button>
+            </>
+          }
+        />
+      )}
+      {ask?.type === "delete" && (
+        <Dialog
+          open
+          role="alertdialog"
+          onClose={close}
+          title={t.deleteTitle}
+          description={format(t.deleteBody, { name: group.name })}
+          actions={
+            <>
+              <Button variant="secondary" onClick={close}>
+                {t.cancel}
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  const result = deleteGroup(group.id);
+                  close();
+                  if (result.ok && onDeleted) onDeleted(result);
+                  else onResult(result, true);
+                }}
+              >
+                {t.deleteConfirm}
+              </Button>
             </>
           }
         />

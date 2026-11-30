@@ -41,16 +41,19 @@ export async function syncGroupRow(
       starts_on: g.startsOn ?? null,
       ends_on: g.endsOn ?? null,
       final_board: g.finalBoard ?? null,
+      ...(g.official ? { official: true } : {}),
       created_by: uid,
     });
     return;
   }
+  const officialChanged = Boolean(old.official) !== Boolean(g.official);
   const changed =
     old.name !== g.name ||
     old.description !== g.description ||
     old.visibility !== g.visibility ||
     old.code !== g.code ||
-    old.finalBoard !== g.finalBoard;
+    old.finalBoard !== g.finalBoard ||
+    officialChanged;
   if (!changed) return;
   await session.client
     .from("writing_groups")
@@ -60,6 +63,7 @@ export async function syncGroupRow(
       visibility: g.visibility,
       code: g.code,
       final_board: g.finalBoard ?? null,
+      ...(officialChanged ? { official: Boolean(g.official) } : {}),
     })
     .eq("id", g.id);
 }

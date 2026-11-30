@@ -16,8 +16,8 @@ export const studioEditor = {
   },
   canvas: {
     placeholder: "Mulai dari satu kalimat.",
-    titlePlaceholder: "Judul",
-    titleLabel: "Judul",
+    titlePlaceholder: "Judul tulisan",
+    titleLabel: "Judul tulisan",
     bodyLabel: "Isi tulisan",
     canvasLabel: "Kanvas menulis",
   },
@@ -67,7 +67,8 @@ export const studioEditor = {
   bar: {
     back: "Kembali ke Studio",
     untitled: "Tanpa judul",
-    titlePlaceholder: "Judul",
+    titlePlaceholder: "Nama dokumen",
+    titleLabel: "Nama dokumen",
     search: "Cari di Studio",
     menu: "Menu dokumen",
     help: "Bantuan menulis",

@@ -39,6 +39,7 @@ export const groups: typeof source = {
   hero: {
     publicGroup: "Public circle",
     privateGroup: "Private circle",
+    official: "Official",
     members: "members",
     kinds: { permanent: "Permanent Circle", challenge: "45-Day Challenge" },
   },
@@ -191,6 +192,13 @@ export const groups: typeof source = {
     revokeTitle: "Revoke Circle Admin",
     revokeHint: "{name} remains a member of the circle.",
     adminTag: "Circle Admin",
+    officialGrant: "Mark as Official",
+    officialRevoke: "Remove Official badge",
+    delete: "Delete circle",
+    deleteTitle: "Delete this circle?",
+    deleteBody:
+      "The circle “{name}”, its member list, join requests, and leaderboard will be permanently deleted and cannot be restored. Published Community posts are not deleted.",
+    deleteConfirm: "Delete circle",
   },
   messages: {
     blocked: "You do not have access to do this.",
@@ -241,5 +249,8 @@ export const groups: typeof source = {
     boardOff: "You left this circle's leaderboard.",
     workLinked: "Work linked to this circle's leaderboard.",
     workUnlinked: "Work unlinked. Its words were removed from the leaderboard.",
+    officialGranted: "Official badge added to this circle.",
+    officialRevoked: "Official badge removed from this circle.",
+    deleted: "Circle deleted.",
   },
 };

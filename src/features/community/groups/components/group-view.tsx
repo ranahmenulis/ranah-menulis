@@ -1,11 +1,13 @@
 "use client";
 
 import { UsersThree } from "@phosphor-icons/react/dist/ssr";
+import { useRouter } from "next/navigation";
 import { Section } from "@/components/ui/section-card";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, FeedItemSkeleton, Notice } from "@/components/ui/states";
+import { useOptionalToast } from "@/components/ui/toast";
 import { SignInButton } from "@/features/account/components/auth-buttons";
 import { useAccount } from "@/features/account/account-store";
 import { useHydrated } from "@/features/account/hooks/use-hydrated";
@@ -153,6 +155,7 @@ function GroupDetail({
   platform,
   documents,
   onResult,
+  onDeleted,
 }: {
   group: WritingGroup;
   reader: string | null;
@@ -160,6 +163,7 @@ function GroupDetail({
   platform: boolean;
   documents: DocumentStore | undefined;
   onResult: OnResult;
+  onDeleted: (result: GroupResult) => void;
 }) {
   const member = memberOf(group, reader);
   const manager = canManageGroup(group, reader, platform);
@@ -174,6 +178,7 @@ function GroupDetail({
           platform={platform}
           admin
           onResult={onResult}
+          onDeleted={onDeleted}
         />
       )}
       {!admin &&
@@ -211,6 +216,7 @@ function GroupDetail({
                     platform={platform}
                     admin={false}
                     onResult={onResult}
+                    onDeleted={onDeleted}
                   />
                 </div>
               )}
@@ -238,6 +244,8 @@ export function GroupView({
   const t = useT().groups;
   const dict = t;
   const locale = useLocale();
+  const router = useRouter();
+  const toast = useOptionalToast();
   const groups = writingGroups.use();
   const reader = useGroupReader();
   const ready = useHydrated();
@@ -251,6 +259,11 @@ export function GroupView({
   function report(result: GroupResult, focus = false) {
     setFailed(!result.ok);
     show(groupMessage(result.code, dict.messages, locale), focus);
+  }
+
+  function handleDeleted(result: GroupResult) {
+    toast?.({ message: groupMessage(result.code, dict.messages, locale) });
+    router.push(admin ? ADMIN_GROUPS_HREF : GROUPS_HREF);
   }
 
   return (
@@ -282,6 +295,7 @@ export function GroupView({
           platform={platform}
           documents={documents}
           onResult={report}
+          onDeleted={handleDeleted}
         />
       )}
     </BackShell>

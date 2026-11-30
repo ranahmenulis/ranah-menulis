@@ -56,6 +56,9 @@ export const GROUP_MESSAGES = {
   boardOff: "Kamu tidak lagi ikut leaderboard lingkar ini.",
   workLinked: "Naskah dihubungkan ke leaderboard lingkar.",
   workUnlinked: "Naskah dilepas. Kata dari naskah ini dihapus dari leaderboard.",
+  officialGranted: "Badge Official disematkan pada lingkar ini.",
+  officialRevoked: "Badge Official dilepas dari lingkar ini.",
+  deleted: "Lingkar berhasil dihapus.",
 } as const;
 
 export type GroupCode = keyof typeof GROUP_MESSAGES;

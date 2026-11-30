@@ -7,7 +7,6 @@ import { Hero } from "@/features/landing/components/hero";
 import { Publishing } from "@/features/landing/components/publishing";
 import { SocialProof } from "@/features/landing/components/social-proof";
 import { TopBar } from "@/features/landing/components/top-bar";
-import { Waitlist } from "@/features/landing/components/waitlist";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = (await getDictionary()).landing;
@@ -35,7 +34,6 @@ export default async function Home() {
         <SocialProof copy={landing.socialProof} />
         <Ecosystem copy={landing.ecosystem} />
         <Publishing copy={landing.publishing} />
-        <Waitlist waitlist={landing.waitlist} />
         <Faq title={landing.faqTitle} items={landing.faq} />
       </main>
       <Footer copy={landing} />

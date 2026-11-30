@@ -12,7 +12,13 @@ const h = vi.hoisted(() => ({
   updateMeta: vi.fn(),
   saveNow: vi.fn(),
   setTitle: vi.fn(),
-  doc: { title: "Yang Ditunggu Nenek", words: 120, load: "ready" as "ready" | "loading" },
+  setHeading: vi.fn(),
+  doc: {
+    title: "Yang Ditunggu Nenek",
+    heading: "Yang Ditunggu Nenek",
+    words: 120,
+    load: "ready" as "ready" | "loading",
+  },
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: h.push, back: vi.fn() }) }));
@@ -35,10 +41,16 @@ vi.mock("@/features/studio/hooks/use-studio-document", () => ({
   useStudioDocument: () => ({
     load: h.doc.load,
     reload: vi.fn(),
-    initial: { title: h.doc.title, content: { type: "doc", content: [] } },
+    initial: {
+      title: h.doc.title,
+      heading: h.doc.heading,
+      content: { type: "doc", content: [] },
+    },
     editorKey: 1,
     title: h.doc.title,
     setTitle: h.setTitle,
+    heading: h.doc.heading,
+    setHeading: h.setHeading,
     words: h.doc.words,
     targets: [],
     setTargets: vi.fn(),
@@ -64,6 +76,7 @@ beforeEach(() => {
   h.updateMeta.mockReset().mockResolvedValue({ id: "doc-1" });
   h.saveNow.mockReset().mockResolvedValue(true);
   h.doc.title = "Yang Ditunggu Nenek";
+  h.doc.heading = "Yang Ditunggu Nenek";
   h.doc.words = 120;
   h.doc.load = "ready";
   localStorage.clear();
@@ -127,7 +140,7 @@ describe("StudioEditor, title in the bar", () => {
   it("edits the document title from the bar (client, 23 November 2026)", () => {
     h.setTitle.mockReset();
     renderEditor();
-    const input = screen.getByRole("textbox", { name: "Judul" }) as HTMLInputElement;
+    const input = screen.getByRole("textbox", { name: "Nama dokumen" }) as HTMLInputElement;
     expect(input.value).toBe("Yang Ditunggu Nenek");
     fireEvent.change(input, { target: { value: "Yang Ditunggu Kakek" } });
     expect(h.setTitle).toHaveBeenCalledWith("Yang Ditunggu Kakek");
@@ -221,6 +234,7 @@ describe("StudioEditor, menu", () => {
   it("offers Target dokumen only for a document with content, and opens its dialog", () => {
     h.doc.words = 0;
     h.doc.title = "";
+    h.doc.heading = "";
     const { unmount } = renderEditor();
     openMenu();
     expect(
@@ -239,6 +253,7 @@ describe("StudioEditor, menu", () => {
   it("offers Riwayat versi only for a document with content, and opens the panel", () => {
     h.doc.words = 0;
     h.doc.title = "";
+    h.doc.heading = "";
     const { unmount } = renderEditor();
     openMenu();
     expect(
@@ -298,6 +313,7 @@ describe("StudioEditor, menu", () => {
 
   it("offers nothing to move to Sampah while nothing is written", () => {
     h.doc.title = "";
+    h.doc.heading = "";
     h.doc.words = 0;
     renderEditor();
     openMenu();

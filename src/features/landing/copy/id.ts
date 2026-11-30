@@ -176,8 +176,9 @@ export const landing = {
         "Menulis dan membaca direncanakan tanpa biaya langganan di awal. Program di Projects punya biaya sendiri yang tampil sebelum mendaftar.",
     },
     {
-      question: "Kapan RanahMenulis dibuka?",
-      answer: "Tanggalnya belum diumumkan. Orang di daftar tunggu yang pertama kami kabari.",
+      question: "Bagaimana cara mulai menggunakan RanahMenulis?",
+      answer:
+        "RanahMenulis sudah terbuka untuk semua penulis. Buat akun gratis untuk menulis di Studio, atau langsung jelajahi Community dan Projects.",
     },
   ],
   footer: {

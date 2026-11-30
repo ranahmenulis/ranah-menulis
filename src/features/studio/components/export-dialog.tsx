@@ -18,6 +18,8 @@ type ExportDialogProps = {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Optional document name for the downloaded file; defaults to `title`. */
+  fileName?: string;
   /** Page layout of the document; both PDF and DOCX follow it. */
   layout?: DocumentLayout;
   /** The text as it is in the editor now, or null when the editor is not open. */
@@ -33,6 +35,7 @@ export function ExportDialog({
   open,
   onClose,
   title,
+  fileName,
   layout = DEFAULT_LAYOUT,
   getContent,
 }: ExportDialogProps) {
@@ -57,17 +60,21 @@ export function ExportDialog({
     setBusy(true);
     setFailed(false);
     try {
+      const downloadName = fileName?.trim() || title;
       if (format === "docx") {
         // docx is loaded only now, so the editor does not carry it.
         const { buildDocx } = await import("../export/export-docx");
         downloadBlob(
           await buildDocx(title, content, options, layout),
-          exportFileName(title, "docx"),
+          exportFileName(downloadName, "docx"),
         );
       } else {
         // jsPDF is loaded only now, so the editor does not carry it.
         const { buildPdf } = await import("../export/export-pdf");
-        downloadBlob(await buildPdf(title, content, options, layout), exportFileName(title, "pdf"));
+        downloadBlob(
+          await buildPdf(title, content, options, layout),
+          exportFileName(downloadName, "pdf"),
+        );
       }
       setBusy(false);
       onClose();

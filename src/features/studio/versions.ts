@@ -19,6 +19,8 @@ export type DocumentVersion = {
   /** When this text was saved. */
   savedAt: number;
   title: string;
+  /** Writing title inside the editor canvas at the time of snapshot (FB-3011-22). */
+  heading?: string;
   content: JSONContent;
   wordCount: number;
   reason: VersionReason;
@@ -39,6 +41,7 @@ export function versionOf(doc: StudioDocument, reason: VersionReason, savedAt?: 
     docId: doc.id,
     savedAt: savedAt ?? doc.updatedAt,
     title: doc.title,
+    ...(doc.heading !== undefined ? { heading: doc.heading } : {}),
     content: doc.content,
     wordCount: doc.wordCount,
     reason,
@@ -47,6 +50,7 @@ export function versionOf(doc: StudioDocument, reason: VersionReason, savedAt?: 
 
 const sameState = (a: DocumentVersion, doc: StudioDocument) =>
   a.title === doc.title &&
+  (a.heading ?? a.title) === (doc.heading ?? doc.title) &&
   a.wordCount === doc.wordCount &&
   JSON.stringify(a.content) === JSON.stringify(doc.content);
 

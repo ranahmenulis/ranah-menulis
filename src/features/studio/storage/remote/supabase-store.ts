@@ -75,7 +75,7 @@ export function createSupabaseStore(client: SupabaseClient, timeZone: () => stri
         client.from("studio_daily_log").select("docs").eq("day", day).maybeSingle(),
         client
           .from("studio_versions")
-          .select("id,doc_id,saved_at,title,word_count,reason")
+          .select("id,doc_id,saved_at,title,heading,word_count,reason")
           .eq("doc_id", input.id)
           .order("saved_at", { ascending: false })
           .limit(1)
@@ -119,6 +119,7 @@ export function createSupabaseStore(client: SupabaseClient, timeZone: () => stri
         await client.rpc("studio_save_document", {
           p_id: input.id,
           p_title: input.title,
+          p_heading: input.heading ?? null,
           p_content: input.content,
           p_word_count: input.wordCount,
           p_base_version: baseVersion,
@@ -159,6 +160,7 @@ export function createSupabaseStore(client: SupabaseClient, timeZone: () => stri
       const copy = await rpcDocument("studio_insert_copy", {
         p_id: crypto.randomUUID(),
         p_title: title,
+        p_heading: source.heading ?? null,
         p_content: source.content,
         p_word_count: source.wordCount,
         p_folder_id: source.folderId ?? null,

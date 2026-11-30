@@ -127,6 +127,7 @@ function isGroup(value: unknown): value is WritingGroup {
     ) &&
     Array.isArray(value.hiddenPosts) &&
     value.hiddenPosts.every((id) => typeof id === "string") &&
+    optional(value.official, (v) => typeof v === "boolean") &&
     hasValidBoard(value)
   );
 }

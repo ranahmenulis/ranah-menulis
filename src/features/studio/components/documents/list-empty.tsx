@@ -13,6 +13,7 @@ export function ListEmpty({
   filtering,
   onClearSearch,
   onClearFilters,
+  onNewDocument,
 }: {
   folderId: string | null;
   folderName: string | null;
@@ -20,6 +21,7 @@ export function ListEmpty({
   filtering: boolean;
   onClearSearch?: () => void;
   onClearFilters?: () => void;
+  onNewDocument?: () => void;
 }) {
   const t = useT().studioDocuments;
   if (searching) {
@@ -56,9 +58,19 @@ export function ListEmpty({
       art={folderName ? undefined : "womanWriting"}
       layout="side"
       action={
-        <ButtonLink href={newDocumentHref(folderId)} variant="secondary" className="max-md:hidden">
-          {t.empty.start}
-        </ButtonLink>
+        onNewDocument ? (
+          <Button variant="secondary" className="max-md:hidden" onClick={onNewDocument}>
+            {t.empty.start}
+          </Button>
+        ) : (
+          <ButtonLink
+            href={newDocumentHref(folderId)}
+            variant="secondary"
+            className="max-md:hidden"
+          >
+            {t.empty.start}
+          </ButtonLink>
+        )
       }
     >
       {folderName ? t.empty.folderEmpty : t.empty.none}

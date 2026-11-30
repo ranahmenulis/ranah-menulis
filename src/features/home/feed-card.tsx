@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /** The card around a feed (DESIGN.md 6.2): Beranda, Tersimpan and the profile Karya tab. */
-export const feedCardClass =
-  "overflow-hidden rounded-2xl border border-line bg-surface shadow-card";
+export const feedCardClass = "rounded-2xl border border-line bg-surface shadow-card";
 
 /**
  * The entries inside a feed card: side padding, and no line under the last entry (the card edge

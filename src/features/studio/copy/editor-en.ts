@@ -18,8 +18,8 @@ export const studioEditor: typeof source = {
   },
   canvas: {
     placeholder: "Start with one sentence.",
-    titlePlaceholder: "Title",
-    titleLabel: "Title",
+    titlePlaceholder: "Writing title",
+    titleLabel: "Writing title",
     bodyLabel: "Document text",
     canvasLabel: "Writing canvas",
   },
@@ -70,7 +70,8 @@ export const studioEditor: typeof source = {
   bar: {
     back: "Back to Studio",
     untitled: "Untitled",
-    titlePlaceholder: "Title",
+    titlePlaceholder: "Document name",
+    titleLabel: "Document name",
     search: "Search Studio",
     menu: "Document menu",
     help: "Writing help",

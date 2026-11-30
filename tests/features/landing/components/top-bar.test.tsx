@@ -5,10 +5,10 @@ import { TopBar } from "@/features/landing/components/top-bar";
 afterEach(cleanup);
 
 describe("landing top bar", () => {
-  it("has one call to action, leading to the waitlist", () => {
+  it("has one call to action, leading to sign-up", () => {
     render(<TopBar />);
     const cta = screen.getByRole("link", { name: "Mulai Menulis" });
-    expect(cta.getAttribute("href")).toBe("#daftar");
+    expect(cta.getAttribute("href")).toBe("/daftar");
   });
 
   it("offers a plain sign-in link that does not compete with the call to action", () => {

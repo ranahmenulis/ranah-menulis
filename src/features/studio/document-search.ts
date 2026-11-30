@@ -25,17 +25,22 @@ export function studioSearchResults(
   const term = searchText(query);
   if (!term) return [];
 
-  const items: StudioSearchResult[] = [
+  const items: (StudioSearchResult & { heading?: string })[] = [
     ...docs.filter(isActiveDocument).map((doc) => ({
       kind: "document" as const,
       id: doc.id,
       name: documentName(doc, locale),
+      heading: doc.heading,
     })),
     ...folders.map(({ id, name }) => ({ kind: "folder" as const, id, name })),
   ];
   return items
-    .map((item) => ({ item, name: searchText(item.name) }))
-    .filter(({ name }) => name.includes(term))
+    .map((item) => ({
+      item: { kind: item.kind, id: item.id, name: item.name },
+      name: searchText(item.name),
+      heading: item.heading ? searchText(item.heading) : "",
+    }))
+    .filter(({ name, heading }) => name.includes(term) || heading.includes(term))
     .sort((a, b) => rank(a.name, term) - rank(b.name, term) || a.name.localeCompare(b.name, "id"))
     .map(({ item }) => item);
 }
@@ -75,7 +80,9 @@ export async function scanDocumentMatches(
   const matches = new Set<string>();
   const bodyIds: string[] = [];
   for (const doc of candidates) {
-    if (searchText(documentName(doc, locale)).includes(term)) matches.add(doc.id);
+    const matchesName = searchText(documentName(doc, locale)).includes(term);
+    const matchesHeading = doc.heading ? searchText(doc.heading).includes(term) : false;
+    if (matchesName || matchesHeading) matches.add(doc.id);
     else bodyIds.push(doc.id);
   }
 

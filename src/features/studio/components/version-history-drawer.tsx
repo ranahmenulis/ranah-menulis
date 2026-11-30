@@ -85,11 +85,19 @@ function List({
 function Preview({ version, onAsk }: { version: DocumentVersion; onAsk: () => void }) {
   const t = useT().studioEditor;
   const paragraphs = paragraphsOf(version.content);
+  const heading = (version.heading ?? version.title).trim();
+  const docName = version.title.trim();
+  const showDocName = Boolean(docName && docName !== heading);
   return (
     <section aria-label={t.versions.content} className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-auto px-4 py-4 md:px-5">
+        {showDocName && (
+          <p className="mb-1 text-xs font-medium [overflow-wrap:anywhere] text-ink-muted">
+            {docName}
+          </p>
+        )}
         <p className="mb-3 font-serif text-lg leading-6 font-semibold [overflow-wrap:anywhere]">
-          {version.title.trim() || t.versions.untitled}
+          {heading || t.versions.untitled}
         </p>
         {paragraphs.length === 0 ? (
           <p className="text-sm text-ink-muted">{t.versions.empty}</p>

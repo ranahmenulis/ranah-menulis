@@ -25,7 +25,7 @@ import { writingGroups } from "../group-store";
 import { useGroupReader } from "../group-viewer";
 import { GroupSettingsDialog, JoinCodeDialog } from "./group-dialogs";
 import { GroupInvitations } from "./group-invitations";
-import { GroupSeal } from "./group-seal";
+import { GroupSeal, OfficialGroupBadge } from "./group-seal";
 
 function GroupList({
   groups,
@@ -34,7 +34,8 @@ function GroupList({
   groups: readonly WritingGroup[];
   admin?: boolean;
 }) {
-  const t = useT().groups.list;
+  const dict = useT().groups;
+  const t = dict.list;
   return (
     <ul className="grid divide-y divide-line">
       {groups.map((group, index) => (
@@ -48,12 +49,15 @@ function GroupList({
             className="transition-[rotate] duration-500 group-hover/row:rotate-12 motion-reduce:transition-none"
           />
           <div className="grid min-w-0 gap-1">
-            <TextLink
-              href={admin ? adminGroupHref(group.id) : groupHref(group.id)}
-              className="font-medium wrap-anywhere after:absolute after:inset-0"
-            >
-              {group.name}
-            </TextLink>
+            <div className="flex flex-wrap items-center gap-2">
+              <TextLink
+                href={admin ? adminGroupHref(group.id) : groupHref(group.id)}
+                className="font-medium wrap-anywhere after:absolute after:inset-0"
+              >
+                {group.name}
+              </TextLink>
+              {group.official && <OfficialGroupBadge label={dict.hero.official} />}
+            </div>
             <p className="text-sm text-ink-muted">
               {group.visibility === "publik" ? t.public : t.private} ·{" "}
               {format(t.members, { count: String(group.members.length) })}

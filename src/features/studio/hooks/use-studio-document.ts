@@ -8,49 +8,46 @@ import { DEFAULT_LAYOUT, type DocumentLayout } from "../document-layout";
 import { type DocumentTarget } from "../document-targets";
 import { type DocumentVersion } from "../versions";
 import { useFlushOnLeave } from "./use-flush-on-leave";
-import type { DocumentStore, SaveInput, StudioDocument } from "../storage/document-store";
+import type { DocumentStore, StudioDocument } from "../storage/document-store";
 import {
-  EMPTY_DOC,
+  AUTOSAVE_DELAY_MS,
+  RETRY_DELAY_MS,
+  blankInitial,
+  blankLatest,
   existingFolderId,
   isBlankDraft,
   latestOf,
+  restoredLatest,
   saveInputOf,
+  type Conflict,
+  type ConflictChoice,
   type LatestDocument,
+  type LoadState,
+  type SaveStatus,
   storeRestoreSnapshot,
 } from "./document-state";
 
-const AUTOSAVE_DELAY_MS = 800;
-const RETRY_DELAY_MS = 5000;
-
-export type LoadState = "loading" | "ready" | "missing" | "archived" | "error";
-/** draft: nothing written yet. failed: the device could not store the change (retrying). */
-export type SaveStatus = "draft" | "saved" | "saving" | "failed";
-export type ConflictChoice = "local" | "remote" | "both";
-export type Conflict = { local: SaveInput; remote: StudioDocument };
+export type { Conflict, ConflictChoice, LoadState, SaveStatus };
 
 /**
- * Loads one document and keeps it saved. Saving happens after a short typing pause, never twice at
- * once, and is flushed when the tab is hidden or the editor unmounts. A save that finds a newer
- * version stops autosaving and raises a conflict; nothing is overwritten until the writer chooses.
+ * Loads one document and keeps it saved with optimistic concurrency control.
  * "baru" opens an empty draft that is only stored once something is written.
  */
 export function useStudioDocument(
   documentId: string,
   store: DocumentStore,
   onSaved?: (doc: StudioDocument) => void,
-  /** For a new document: the folder to file it in once it is first stored. */
   folderId?: string,
 ) {
   const isNew = documentId === "baru";
   const [load, setLoad] = useState<LoadState>(isNew ? "ready" : "loading");
   const [attempt, setAttempt] = useState(0);
-  const [initial, setInitial] = useState<{ title: string; content: JSONContent }>({
-    title: "",
-    content: EMPTY_DOC,
-  });
-  /** Changes whenever the editor must be rebuilt from `initial` (open, or "use the other version"). */
+  const [initial, setInitial] = useState<{ title: string; heading: string; content: JSONContent }>(
+    blankInitial,
+  );
   const [editorKey, setEditorKey] = useState(0);
   const [title, setTitleState] = useState("");
+  const [heading, setHeadingState] = useState("");
   const [words, setWords] = useState(0);
   const [targets, setTargetsState] = useState<DocumentTarget[]>([]);
   const [layout, setLayoutState] = useState<DocumentLayout | undefined>(undefined);
@@ -61,22 +58,33 @@ export function useStudioDocument(
 
   const id = useRef(isNew ? "" : documentId);
   const version = useRef(0);
-  /** The folder a new document will be filed in, once checked to still exist. */
   const newFolder = useRef<string | null>(null);
-  const latest = useRef<LatestDocument>({ title: "", content: EMPTY_DOC, words: 0, targets: [] });
+  const latest = useRef<LatestDocument>(blankLatest());
   const dirty = useRef(false);
   const activityBaseWords = useRef<number | null | undefined>(undefined);
   const inFlight = useRef(false);
   const blocked = useRef(false);
   const timer = useRef<number | undefined>(undefined);
-  /** Lets a save schedule its own retry without referring to itself. */
   const flushAgain = useRef<() => void>(() => {});
+
+  const applyLoaded = useCallback((doc: StudioDocument) => {
+    latest.current = latestOf(doc);
+    const { targets: stored, layout: layoutOfDoc, heading: h } = latest.current;
+    setLayoutState(layoutOfDoc);
+    setInitial({ title: doc.title, heading: h, content: doc.content });
+    setTitleState(doc.title);
+    setHeadingState(h);
+    setWords(doc.wordCount);
+    setTargetsState(stored);
+    setSavedAt(new Date(doc.updatedAt));
+    setEditorKey((k) => k + 1);
+  }, []);
 
   const flush = useCallback(async () => {
     window.clearTimeout(timer.current);
-    const { title: t, words: w } = latest.current;
+    const { title: t, heading: h, words: w } = latest.current;
     if (!dirty.current || inFlight.current || blocked.current) return;
-    if (isBlankDraft(version.current, t, w)) return;
+    if (isBlankDraft(version.current, t, h, w)) return;
 
     inFlight.current = true;
     dirty.current = false;
@@ -115,7 +123,6 @@ export function useStudioDocument(
       timer.current = window.setTimeout(() => flushAgain.current(), RETRY_DELAY_MS);
     } finally {
       inFlight.current = false;
-      // Typing during the save left more to write; a failed save waits for its retry timer.
       if (dirty.current && !blocked.current && !failed) flushAgain.current();
     }
   }, [store, isNew, onSaved]);
@@ -130,7 +137,6 @@ export function useStudioDocument(
     timer.current = window.setTimeout(() => void flush(), AUTOSAVE_DELAY_MS);
   }, [flush]);
 
-  /** Forget everything of the draft that was open before, for a page shown again. */
   const resetToBlankDraft = useCallback(() => {
     window.clearTimeout(timer.current);
     version.current = 0;
@@ -138,9 +144,10 @@ export function useStudioDocument(
     blocked.current = false;
     activityBaseWords.current = undefined;
     newFolder.current = null;
-    latest.current = { title: "", content: EMPTY_DOC, words: 0, targets: [] };
-    setInitial({ title: "", content: EMPTY_DOC });
+    latest.current = blankLatest();
+    setInitial(blankInitial());
     setTitleState("");
+    setHeadingState("");
     setWords(0);
     setTargetsState([]);
     setLayoutState(undefined);
@@ -150,13 +157,9 @@ export function useStudioDocument(
     setEditorKey((k) => k + 1);
   }, []);
 
-  // Open the document (or a fresh draft) and today's progress.
   useEffect(() => {
     let cancelled = false;
     if (isNew) {
-      // Next keeps the previous "new document" page alive but hidden and shows it again on the
-      // next visit, state and all. Without this reset a second new note would reuse the first
-      // note's id and its next save would overwrite that note.
       if (id.current) resetToBlankDraft();
       id.current = crypto.randomUUID();
     }
@@ -176,16 +179,8 @@ export function useStudioDocument(
         if (!doc) return setLoad("missing");
         if (isArchivedDocument(doc)) return setLoad("archived");
         version.current = doc.version;
-        latest.current = latestOf(doc);
-        const { targets: stored, layout: layoutOfDoc } = latest.current;
-        setLayoutState(layoutOfDoc);
-        setInitial({ title: doc.title, content: doc.content });
-        setTitleState(doc.title);
-        setWords(doc.wordCount);
-        setTargetsState(stored);
-        setSavedAt(new Date(doc.updatedAt));
+        applyLoaded(doc);
         setStatus("saved");
-        setEditorKey((k) => k + 1);
         setLoad("ready");
       } catch {
         if (!cancelled) setLoad("error");
@@ -194,14 +189,10 @@ export function useStudioDocument(
     return () => {
       cancelled = true;
     };
-  }, [documentId, isNew, store, attempt, folderId, resetToBlankDraft]);
+  }, [documentId, isNew, store, attempt, folderId, resetToBlankDraft, applyLoaded]);
 
   useFlushOnLeave(flush);
 
-  /**
-   * Resolves true once everything written so far is stored (waiting out a save in progress), false
-   * when it cannot be: a conflict or a failed save. For leaving the editor with the text intact.
-   */
   const saveNow = useCallback(async () => {
     let writes = 0;
     for (let waits = 0; waits < 100; waits++) {
@@ -210,44 +201,39 @@ export function useStudioDocument(
         await new Promise((resolve) => window.setTimeout(resolve, 50));
         continue;
       }
-      const { title: t, words: w } = latest.current;
-      if (!dirty.current || isBlankDraft(version.current, t, w)) return true;
-      if (writes++ >= 3) return false; // the device keeps refusing; its retry timer takes over
+      const { title: t, heading: h, words: w } = latest.current;
+      if (!dirty.current || isBlankDraft(version.current, t, h, w)) return true;
+      if (writes++ >= 3) return false;
       await flush();
     }
     return false;
   }, [flush]);
 
-  /** The stored id; a new draft gets its id when the editor opens and keeps it from then on. */
   const getId = useCallback(() => id.current, []);
 
+  const updateField = useCallback(
+    <K extends keyof LatestDocument>(key: K, value: LatestDocument[K]) => {
+      latest.current[key] = value;
+      schedule();
+    },
+    [schedule],
+  );
   const setTitle = useCallback(
-    (value: string) => {
-      latest.current.title = value;
-      setTitleState(value);
-      schedule();
-    },
-    [schedule],
+    (v: string) => (setTitleState(v), updateField("title", v)),
+    [updateField],
   );
-
+  const setHeading = useCallback(
+    (v: string) => (setHeadingState(v), updateField("heading", v)),
+    [updateField],
+  );
   const setTargets = useCallback(
-    (next: DocumentTarget[]) => {
-      latest.current.targets = next;
-      setTargetsState(next);
-      schedule();
-    },
-    [schedule],
+    (v: DocumentTarget[]) => (setTargetsState(v), updateField("targets", v)),
+    [updateField],
   );
-
   const setLayout = useCallback(
-    (next: DocumentLayout) => {
-      latest.current.layout = next;
-      setLayoutState(next);
-      schedule();
-    },
-    [schedule],
+    (v: DocumentLayout) => (setLayoutState(v), updateField("layout", v)),
+    [updateField],
   );
-
   const onContentChange = useCallback(
     (content: JSONContent, wordCount: number) => {
       latest.current.content = content;
@@ -258,30 +244,21 @@ export function useStudioDocument(
     [schedule],
   );
 
-  /**
-   * Puts an older version back. What is written now is stored as a version first, so the restore
-   * can itself be undone; then the editor is rebuilt from the old text and the normal autosave
-   * stores it on the version this tab already holds (no conflict). False when it could not start.
-   */
   const restoreVersion = useCallback(
     async (target: DocumentVersion) => {
-      if (!id.current || blocked.current || !(await saveNow())) return false;
-      if (version.current === 0) return false; // a draft that was never stored has no history
-      const { targets: tg, layout: lay } = latest.current;
-      if (!(await storeRestoreSnapshot(store, id.current, version.current, latest.current))) {
-        return false; // Nothing was changed; the text is still safe.
+      if (!id.current || blocked.current || !(await saveNow()) || version.current === 0) {
+        return false;
       }
-      latest.current = {
-        title: target.title,
-        content: target.content,
-        words: target.wordCount,
-        targets: tg,
-        layout: lay,
-      };
-      activityBaseWords.current = target.wordCount;
-      setInitial({ title: target.title, content: target.content });
-      setTitleState(target.title);
-      setWords(target.wordCount);
+      if (!(await storeRestoreSnapshot(store, id.current, version.current, latest.current))) {
+        return false;
+      }
+      const next = restoredLatest(target, latest.current);
+      latest.current = next;
+      activityBaseWords.current = next.words;
+      setInitial({ title: next.title, heading: next.heading, content: next.content });
+      setTitleState(next.title);
+      setHeadingState(next.heading);
+      setWords(next.words);
       setEditorKey((k) => k + 1);
       schedule();
       return true;
@@ -302,20 +279,13 @@ export function useStudioDocument(
       if (choice === "remote") {
         activityBaseWords.current = undefined;
         dirty.current = false;
-        latest.current = latestOf(remote);
-        setLayoutState(latest.current.layout);
-        setInitial({ title: remote.title, content: remote.content });
-        setTitleState(remote.title);
-        setWords(remote.wordCount);
-        setTargetsState(latest.current.targets);
-        setSavedAt(new Date(remote.updatedAt));
-        setEditorKey((k) => k + 1);
+        applyLoaded(remote);
       } else {
         activityBaseWords.current = null;
         await flush();
       }
     },
-    [conflict, store, flush],
+    [conflict, store, flush, applyLoaded],
   );
 
   return {
@@ -328,13 +298,18 @@ export function useStudioDocument(
     editorKey,
     title,
     setTitle,
+    heading,
+    setHeading,
     words,
     targets,
     setTargets,
     layout: layout ?? DEFAULT_LAYOUT,
     setLayout,
     onContentChange,
-    status: status === "draft" && (title.trim() !== "" || words > 0) ? "saving" : status,
+    status:
+      status === "draft" && (title.trim() !== "" || heading.trim() !== "" || words > 0)
+        ? "saving"
+        : status,
     savedAt,
     progress,
     conflict,

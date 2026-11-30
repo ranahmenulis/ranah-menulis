@@ -17,6 +17,7 @@ import { TargetIndicator } from "./target-indicator";
 import { WordCount } from "./word-count";
 
 type EditorBarProps = {
+  /** Document name (separate from the writing title in the editor canvas, FB-3011-22). */
   title: string;
   words: number;
   /** Characters and paragraphs of the text; `null` until the editor has opened it. */
@@ -41,7 +42,7 @@ type EditorBarProps = {
   onSprintOpenChange: (open: boolean) => void;
   /** Back to the document list; the screen saves first so nothing written is left behind. */
   onBack: () => void;
-  /** When given, the title in the bar is editable from md up (client, 23 November 2026). */
+  /** When given, the document name in the bar is editable from md up (client, 23 & 30 Nov 2026). */
   onTitleChange?: (title: string) => void;
   onSearch?: () => void;
   onFocusMode: () => void;
@@ -98,7 +99,7 @@ export function EditorBar({
             if (e.key === "Enter") e.currentTarget.blur();
           }}
           placeholder={t.bar.titlePlaceholder}
-          aria-label={t.canvas.titleLabel}
+          aria-label={t.bar.titleLabel}
           className="order-2 hidden h-9 w-64 min-w-0 truncate rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-ink outline-none placeholder:text-ink-muted hover:border-line focus:border-line focus:bg-canvas md:block lg:w-80"
         />
       )}

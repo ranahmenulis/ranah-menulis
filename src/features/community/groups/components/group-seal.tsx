@@ -1,5 +1,6 @@
 "use client";
 
+import { SealCheck } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { Campfire } from "@/components/illustrations/community-art";
 import { heroCardClass, heroSceneClass } from "@/components/ui/card";
@@ -71,6 +72,21 @@ export function GroupSeal({
   );
 }
 
+/** Pill badge shown on Official RanahMenulis writing circles (FB-3011-25). */
+export function OfficialGroupBadge({ label, className }: { label: string; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 w-fit shrink-0 items-center gap-1 rounded-full bg-accent px-2.5 text-xs font-medium text-on-accent",
+        className,
+      )}
+    >
+      <SealCheck size={14} weight="fill" aria-hidden />
+      {label}
+    </span>
+  );
+}
+
 /**
  * The anchor of a group page: a hero card with the campfire as a band on top (DESIGN.md 7.10), the
  * seal, the name, the visibility as a pill and the member count as the one large number.
@@ -90,6 +106,7 @@ export function GroupHero({ group }: { group: WritingGroup }) {
       <GroupSeal group={group} size="lg" className="rm-cover-enter" />
       <div className="grid min-w-0 content-start gap-3">
         <span className="flex flex-wrap gap-2">
+          {group.official && <OfficialGroupBadge label={t.official} />}
           <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent-subtle px-2.5 text-xs font-medium text-accent-ink">
             {group.visibility === "publik" ? t.publicGroup : t.privateGroup}
           </span>

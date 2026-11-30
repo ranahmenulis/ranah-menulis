@@ -6,9 +6,10 @@ import {
   ChalkboardTeacher,
   Trophy,
 } from "@phosphor-icons/react/dist/ssr";
+import { ButtonLink } from "@/components/ui/button";
 import { SectionIcon } from "@/components/ui/section-card";
+import { PROJECTS_HREF } from "@/features/app-shell/nav";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { AnchorButtonLink } from "./anchor-button-link";
 import { CoverStack } from "./cover-stack";
 import { Section, SectionHead, Wrap } from "./layout";
 
@@ -38,14 +39,14 @@ export function Publishing({ copy }: { copy: Dictionary["landing"]["publishing"]
               </li>
             ))}
           </ul>
-          <AnchorButtonLink
-            href="#daftar"
+          <ButtonLink
+            href={PROJECTS_HREF}
             size="hero"
             className="lp-btn w-full sm:w-auto sm:justify-self-start"
           >
             {copy.cta}
             <ArrowRight size={18} aria-hidden />
-          </AnchorButtonLink>
+          </ButtonLink>
         </div>
         <figure
           role="img"
