@@ -2,6 +2,8 @@
 
 Sumber status terkini untuk pekerjaan backend (Supabase). Pekerjaan UI dan data dummy ada di [catatan-development-fe.md](catatan-development-fe.md). **Wajib dibaca di awal setiap permintaan yang menyentuh backend.** Perbarui di akhir setiap sesi yang mengubah status.
 
+**Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`) & [monitoring-feedback.csv](monitoring-feedback.csv).
+
 Terakhir diperbarui: **29 November 2026** (`be/supabase` digabung ke `main` lewat fast-forward, `origin/main` = `origin/be/supabase` = `9740409`; produksi Vercel kini memakai backend Supabase dan kerja berlanjut di `main`. Sebelumnya 27 November: client membuat QRIS statis sendiri atas nama RANAH MENULIS (NMID ID1026648371072), sedangkan PaymentGT masih menerbitkan QR milik beyond-studio, rencana penggantian menunggu persetujuan. Sebelumnya 26 November: Fase 5 audit keamanan penuh selesai lewat migrasi `0009`–`0010` & hardening API/klien; seluruh 6 gate lulus: format, lint, typecheck, 310 berkas / 2.406 tes, build 73 rute, & RLS 9 berkas / 77 tes).
 
 ## 1. Posisi sekarang
