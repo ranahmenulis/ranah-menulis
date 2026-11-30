@@ -1,3 +1,4 @@
+import { accountSession } from "@/features/studio/storage/store";
 import { appendAudit, type NewAuditEntry } from "@/features/kelola/audit/audit-log";
 import { personById } from "@/features/kelola/admin/people";
 import { suspensions } from "@/features/kelola/admin/role-store";
@@ -166,15 +167,31 @@ export function joinGroup(id: string, method: JoinMethod): GroupResult {
 }
 
 export function joinByCode(raw: string): GroupResult & { id?: string } {
-  if (!readGroupReader()) return blocked();
+  const reader = readGroupReader();
+  if (!reader) return blocked();
   const value = raw.trim().toUpperCase();
   const group = value && writingGroups.read().find((item) => item.code === value);
   if (!group) return refuseGroup("invalidCode");
-  if (group.visibility === "privat" && !memberOf(group, readGroupReader())) {
-    return requestToJoin(group.id);
+  if (memberOf(group, reader)) return { ...done("alreadyMember"), id: group.id };
+  // All code joins require Circle Admin approval before entering (FB-3011-05).
+  return requestToJoin(group.id);
+}
+
+/**
+ * Fallback for private circles hidden by RLS before membership: asks the database RPC to
+ * match the invitation code and insert a pending join request.
+ */
+export async function requestJoinByCodeRemote(raw: string): Promise<GroupResult & { id?: string }> {
+  const session = await accountSession();
+  if (!session) return refuseGroup("invalidCode");
+  const { data, error } = await session.client.rpc("request_join_group_by_code", { p_code: raw });
+  if (error || !data || typeof data !== "object") return refuseGroup("invalidCode");
+  const res = data as { ok?: boolean; code?: GroupCode; id?: string };
+  if (res.ok && res.code === "alreadyMember" && res.id) {
+    return { ...done("alreadyMember"), id: res.id };
   }
-  const result = joinGroup(group.id, { type: "code", value });
-  return result.ok ? { ...result, id: group.id } : result;
+  if (res.ok && res.code === "requestSent") return done("requestSent");
+  return refuseGroup(res.code === "blocked" ? "blocked" : "invalidCode");
 }
 
 /** A valid code on a private circle only asks to join; the Circle Admin answers. */
@@ -256,10 +273,10 @@ export function removeGroupMember(id: string, targetId: string, reason?: string)
 
 export function setGroupAdmin(id: string, targetId: string, admin: boolean, reason?: string) {
   return changeGroup(id, (group, groups, { authorId, platform }) => {
-    if (!platform) return blocked();
+    // Circle Admins can appoint co-admins so they do not manage alone; revoking stays platform-admin only.
+    if (admin ? !canManageGroup(group, authorId, platform) : !platform) return blocked();
     const member = memberOf(group, targetId);
     if (!member || member.admin === admin) return refuseGroup("roleChanged");
-    // [usulan Q-48] Only platform admins appoint or revoke a group admin.
     const issue = admin ? null : validateReason(reason ?? "", true);
     if (issue) return refuseGroup(reasonCode(issue));
     saveGroupChange(

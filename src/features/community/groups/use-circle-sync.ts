@@ -4,25 +4,27 @@ import { useEffect } from "react";
 import { studioStore } from "@/features/studio/storage/store";
 import type { DocumentStore } from "@/features/studio/storage/document-store";
 import { syncOwnWords } from "./board-actions";
+import type { LinkedWork } from "./group-model";
 
 /**
- * Copies the reader's own word counts from Studio into the circle when its page is open. Runs in an
- * effect, never while rendering, and only for a member who opted in. Words of other members are not
- * touched: without a server they stay sample data.
+ * Copies the reader's word counts from Studio for their linked work (document or book) into the
+ * circle when its page is open. Runs in an effect, never while rendering. Words of other members
+ * are not touched: without a server they stay sample data.
  */
 export function useCircleSync(
   groupId: string,
   joined: boolean,
   since: string | undefined,
+  linkedWork: LinkedWork | undefined,
   store: DocumentStore = studioStore,
 ) {
+  const workKey = linkedWork ? `${linkedWork.kind}:${linkedWork.id}` : "";
   useEffect(() => {
-    if (!joined || !since) return;
+    if (!joined || !since || !workKey) return;
     let live = true;
-    store
-      .history()
-      .then((history) => {
-        if (live) syncOwnWords(groupId, history);
+    Promise.all([store.history(), store.listSummaries()])
+      .then(([history, docs]) => {
+        if (live) syncOwnWords(groupId, history, docs);
       })
       .catch(() => {
         // A failed read leaves the earlier counts as they were.
@@ -30,5 +32,5 @@ export function useCircleSync(
     return () => {
       live = false;
     };
-  }, [groupId, joined, since, store]);
+  }, [groupId, joined, since, workKey, store]);
 }

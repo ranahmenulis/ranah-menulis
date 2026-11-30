@@ -5,7 +5,12 @@ import { registerAuthors } from "../../post-model";
 import type { EditorPick } from "../../curation/picks-store";
 import type { WritingGroup } from "../../groups/group-model";
 import type { ModerationEntry, Report } from "../../moderation/report-store";
-import { syncGroupMembers, syncGroupRow } from "./group-sync-helpers";
+import {
+  syncGroupMembers,
+  syncGroupRequests,
+  syncGroupRow,
+  syncOwnBoardWords,
+} from "./group-sync-helpers";
 import { authorFromProfile, isUuid, type ProfileSummaryRow } from "./row-mapping";
 
 export const picksRemoteSync: RemoteListSync<EditorPick> = {
@@ -175,6 +180,15 @@ export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
         admin: Boolean(m.is_admin),
         ...(m.board ? { board: true } : {}),
         ...(m.board_since ? { boardSince: m.board_since as string } : {}),
+        ...(m.linked_work_kind && m.linked_work_id && m.linked_work_title
+          ? {
+              linkedWork: {
+                kind: m.linked_work_kind as "document" | "book",
+                id: m.linked_work_id as string,
+                title: m.linked_work_title as string,
+              },
+            }
+          : {}),
       }),
     );
     const invitesByGroup = groupMap(
@@ -238,20 +252,8 @@ export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
       const old = prevById.get(g.id);
       await syncGroupRow(session, g, old, uid);
       await syncGroupMembers(session, g, old, resolveUser);
-      for (const w of g.words ?? []) {
-        const wUid = resolveUser(w.authorId);
-        if (wUid !== uid) continue;
-        await session.client.from("group_board_words").upsert(
-          {
-            group_id: g.id,
-            user_id: wUid,
-            membership_id: w.membershipId,
-            day: w.day,
-            words: w.words,
-          },
-          { onConflict: "group_id,user_id,day" },
-        );
-      }
+      await syncGroupRequests(session, g, old, resolveUser);
+      await syncOwnBoardWords(session, g, old, uid, resolveUser);
     }
   },
 };

@@ -1,116 +1,26 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Field, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/states";
+import { useOptionalToast } from "@/components/ui/toast";
 import { useAccount } from "@/features/account/account-store";
-import { people, personLabel } from "@/features/kelola/admin/people";
-import { useSuspensions } from "@/features/kelola/admin/role-store";
+import { personLabel } from "@/features/kelola/admin/people";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
-import { groupMessage } from "@/features/community/groups/group-messages";
 import { ReasonDialog } from "@/features/kelola/components/reason-dialog";
 import {
-  inviteToGroup,
   removeGroupMember,
   rotateGroupCode,
   setGroupAdmin,
   type GroupResult,
 } from "@/features/community/groups/group-actions";
-import {
-  memberOf,
-  type GroupMember,
-  type WritingGroup,
-} from "@/features/community/groups/group-model";
+import { type GroupMember, type WritingGroup } from "@/features/community/groups/group-model";
 import { JoinRequestList } from "./join-request-list";
 import { GroupSettingsDialog } from "@/features/community/groups/components/group-dialogs";
 
 type ManagementAction =
-  { type: "edit" | "code" | "invite" } | { type: "remove" | "revoke"; member: GroupMember };
-
-function InviteDialog({
-  group,
-  onClose,
-  onSuccess,
-}: {
-  group: WritingGroup;
-  onClose: () => void;
-  onSuccess: (result: GroupResult) => void;
-}) {
-  const dict = useT().groups;
-  const t = dict.manage;
-  const locale = useLocale();
-  const suspensions = useSuspensions();
-  const [target, setTarget] = useState("");
-  const [error, setError] = useState("");
-  const formId = useId();
-  const personId = `${formId}-person`;
-  const candidates = people.filter(
-    (person) =>
-      !memberOf(group, person.id) &&
-      !group.invites.some((item) => item.authorId === person.id) &&
-      !suspensions.some((item) => item.userId === person.id),
-  );
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    const result = inviteToGroup(group.id, target);
-    if (result.ok) onSuccess(result);
-    else setError(groupMessage(result.code, dict.messages, locale));
-  }
-
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={t.inviteTitle}
-      actions={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            {t.cancel}
-          </Button>
-          {candidates.length > 0 && (
-            <Button form={formId} type="submit" disabled={!target}>
-              {t.inviteConfirm}
-            </Button>
-          )}
-        </>
-      }
-    >
-      {candidates.length > 0 ? (
-        <form id={formId} onSubmit={submit} className="grid gap-3">
-          <Field id={personId} label={t.personLabel}>
-            <Select
-              id={personId}
-              value={target}
-              onChange={(event) => {
-                setTarget(event.target.value);
-                setError("");
-              }}
-            >
-              <option value="" disabled>
-                {t.choosePerson}
-              </option>
-              {candidates.map((person) => (
-                <option key={person.id} value={person.id}>
-                  {person.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {error && (
-            <p role="alert" className="text-sm text-danger">
-              {error}
-            </p>
-          )}
-        </form>
-      ) : (
-        <Notice>{t.noCandidates}</Notice>
-      )}
-    </Dialog>
-  );
-}
+  { type: "edit" | "code" } | { type: "remove" | "revoke"; member: GroupMember };
 
 export function GroupManagement({
   group,
@@ -128,13 +38,26 @@ export function GroupManagement({
   const t = useT().groups.manage;
   const locale = useLocale();
   const account = useAccount();
+  const toast = useOptionalToast();
   const reasonEmpty = useT().groups.messages.reasonEmpty;
   const [ask, setAsk] = useState<ManagementAction | null>(null);
+  const [copied, setCopied] = useState(false);
   const close = () => setAsk(null);
 
   function complete(result: GroupResult, focus = false) {
     close();
     onResult(result, focus);
+  }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard?.writeText(group.code);
+      setCopied(true);
+      toast?.({ message: t.codeCopied });
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable in restricted browser context; user can still select code text.
+    }
   }
 
   return (
@@ -146,17 +69,20 @@ export function GroupManagement({
         <Button variant="secondary" size="sm" onClick={() => setAsk({ type: "edit" })}>
           {t.edit}
         </Button>
-        <Button variant="secondary" size="sm" onClick={() => setAsk({ type: "invite" })}>
-          {t.invite}
-        </Button>
       </div>
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <p>
-          {t.code} <code className="font-medium">{group.code}</code>
-        </p>
-        <Button variant="text" size="sm" onClick={() => setAsk({ type: "code" })}>
-          {t.rotate}
-        </Button>
+      <div className="grid gap-1.5">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <p>
+            {t.code} <code className="font-medium">{group.code}</code>
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => void copyCode()}>
+            {copied ? t.codeCopied : t.copyCode}
+          </Button>
+          <Button variant="text" size="sm" onClick={() => setAsk({ type: "code" })}>
+            {t.rotate}
+          </Button>
+        </div>
+        <p className="text-xs text-ink-muted">{t.codeHint}</p>
       </div>
       {group.invites.length > 0 && (
         <p className="text-sm wrap-anywhere text-ink-muted">
@@ -171,55 +97,53 @@ export function GroupManagement({
       {!group.members.some((member) => member.admin) && <Notice>{t.noAdminNotice}</Notice>}
       {group.members.length ? (
         <ul aria-label={t.membersLabel} className="divide-y divide-line border-y border-line">
-          {group.members.map((member) => (
-            <li
-              key={member.authorId}
-              className="flex flex-wrap items-center justify-between gap-2 py-2"
-            >
-              <p className="min-w-0 text-sm wrap-anywhere">
-                {personLabel(member.authorId, locale, account)}
-                {member.admin && ` · ${t.adminTag}`}
-              </p>
-              <div className="flex flex-wrap gap-1">
-                {platform &&
-                  (member.admin ? (
-                    <Button
-                      variant="text"
-                      size="sm"
-                      aria-label={format(t.revokeAria, {
-                        name: personLabel(member.authorId, locale, account),
-                      })}
-                      onClick={() => setAsk({ type: "revoke", member })}
-                    >
-                      {t.revoke}
-                    </Button>
-                  ) : (
+          {group.members.map((member) => {
+            const name = personLabel(member.authorId, locale, account);
+            return (
+              <li
+                key={member.authorId}
+                className="flex flex-wrap items-center justify-between gap-2 py-2"
+              >
+                <p className="min-w-0 text-sm wrap-anywhere">
+                  {name}
+                  {member.admin && ` · ${t.adminTag}`}
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {!member.admin ? (
                     <Button
                       variant="secondary"
                       size="sm"
-                      aria-label={format(t.grantAria, {
-                        name: personLabel(member.authorId, locale, account),
-                      })}
+                      aria-label={format(t.grantAria, { name })}
                       onClick={() => onResult(setGroupAdmin(group.id, member.authorId, true), true)}
                     >
                       {t.grant}
                     </Button>
-                  ))}
-                {member.authorId !== reader && (!member.admin || platform) && (
-                  <Button
-                    variant="danger-text"
-                    size="sm"
-                    aria-label={format(t.removeAria, {
-                      name: personLabel(member.authorId, locale, account),
-                    })}
-                    onClick={() => setAsk({ type: "remove", member })}
-                  >
-                    {t.remove}
-                  </Button>
-                )}
-              </div>
-            </li>
-          ))}
+                  ) : (
+                    platform && (
+                      <Button
+                        variant="text"
+                        size="sm"
+                        aria-label={format(t.revokeAria, { name })}
+                        onClick={() => setAsk({ type: "revoke", member })}
+                      >
+                        {t.revoke}
+                      </Button>
+                    )
+                  )}
+                  {member.authorId !== reader && (!member.admin || platform) && (
+                    <Button
+                      variant="danger-text"
+                      size="sm"
+                      aria-label={format(t.removeAria, { name })}
+                      onClick={() => setAsk({ type: "remove", member })}
+                    >
+                      {t.remove}
+                    </Button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="text-sm text-ink-muted">{t.noMembers}</p>
@@ -231,9 +155,6 @@ export function GroupManagement({
           onClose={close}
           onSaved={(_id, result) => complete(result)}
         />
-      )}
-      {ask?.type === "invite" && (
-        <InviteDialog group={group} onClose={close} onSuccess={complete} />
       )}
       {ask?.type === "code" && (
         <Dialog

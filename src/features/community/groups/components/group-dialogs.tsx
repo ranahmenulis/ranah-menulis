@@ -8,7 +8,7 @@ import { Notice } from "@/components/ui/states";
 import { useToday } from "@/features/studio/hooks/use-today";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { KindFields } from "./kind-fields";
-import { joinByCode, saveGroup, type GroupResult } from "../group-actions";
+import { joinByCode, requestJoinByCodeRemote, saveGroup, type GroupResult } from "../group-actions";
 import { groupMessage } from "../group-messages";
 import {
   GROUP_DESCRIPTION_LIMIT,
@@ -183,6 +183,9 @@ export function GroupSettingsDialog({
   );
 }
 
+const hasRemoteSupabase = () =>
+  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
 export function JoinCodeDialog({
   onJoined,
   onClose,
@@ -196,13 +199,12 @@ export function JoinCodeDialog({
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState("");
+  const [busy, setBusy] = useState(false);
   const formId = useId();
   const codeId = `${formId}-code`;
   const field = useRef<HTMLInputElement>(null);
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    const result = joinByCode(code);
+  function applyResult(result: GroupResult & { id?: string }) {
     if (result.ok && result.id) onJoined(result.id);
     else if (result.ok) setSent(groupMessage(result.code, dict.messages, locale));
     else {
@@ -211,17 +213,33 @@ export function JoinCodeDialog({
     }
   }
 
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    const result = joinByCode(code);
+    if (!result.ok && result.code === "invalidCode" && hasRemoteSupabase()) {
+      setBusy(true);
+      void requestJoinByCodeRemote(code).then((remoteResult) => {
+        setBusy(false);
+        applyResult(remoteResult);
+      });
+      return;
+    }
+    applyResult(result);
+  }
+
   return (
     <Dialog
       open
-      onClose={onClose}
+      onClose={busy ? () => {} : onClose}
+      dismissible={!busy}
       title={t.codeTitle}
       description={t.codeBody}
       actions={
         <>
           <Cancel onClose={onClose} />
           {!sent && (
-            <Button type="submit" form={formId}>
+            <Button type="submit" form={formId} loading={busy}>
               {t.join}
             </Button>
           )}
@@ -235,6 +253,7 @@ export function JoinCodeDialog({
             id={codeId}
             ref={field}
             value={code}
+            disabled={busy}
             onChange={(event) => {
               setCode(event.target.value);
               setError("");

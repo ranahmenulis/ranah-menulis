@@ -60,9 +60,12 @@ describe("group membership and administration", () => {
     expect(joinGroup("ruang-cerpen", { type: "public" }).ok).toBe(true);
     expect(group("ruang-cerpen").members.filter((item) => item.authorId === ME_ID)).toHaveLength(1);
     expect(removeGroupMember(COASTAL_GROUP_ID, ME_ID).ok).toBe(true);
-    // A private circle only takes a request through its code.
+    // Every code join, private or public, only asks; the Circle Admin approves.
     expect(joinByCode(" pesisir26 ")).toMatchObject({ ok: true, code: "requestSent" });
     expect(memberOf(group(COASTAL_GROUP_ID), ME_ID)).toBeUndefined();
+    expect(removeGroupMember("ruang-cerpen", ME_ID).ok).toBe(true);
+    expect(joinByCode("cerpen26")).toMatchObject({ ok: true, code: "requestSent" });
+    expect(group("ruang-cerpen").requests?.some((r) => r.authorId === ME_ID)).toBe(true);
   });
 
   it("rotates codes and allows the last group admin to leave", () => {
@@ -86,6 +89,26 @@ describe("group membership and administration", () => {
     expect(saveGroup({ ...original, name: "Nama di tab lama" }, { original }).ok).toBe(false);
     expect(group(id)).toMatchObject({ name: original.name, visibility: "privat" });
     expect(auditLog.read()).toHaveLength(count);
+  });
+
+  it("lets a Circle Admin appoint a co-admin, but only a platform admin revoke one", () => {
+    const id = ownGroup();
+    writingGroups.write(
+      writingGroups.read().map((g) =>
+        g.id === id
+          ? {
+              ...g,
+              members: [
+                ...g.members,
+                { authorId: "hafiz-rahman", membershipId: "m", admin: false },
+              ],
+            }
+          : g,
+      ),
+    );
+    expect(setGroupAdmin(id, "hafiz-rahman", true).ok).toBe(true);
+    expect(group(id).members.filter((item) => item.admin)).toHaveLength(2);
+    expect(setGroupAdmin(id, "hafiz-rahman", false, "Alasan").ok).toBe(false);
   });
 
   it("lets platform admins appoint multiple group admins and checks group ownership at click time", () => {

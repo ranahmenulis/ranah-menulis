@@ -54,6 +54,8 @@ export const GROUP_MESSAGES = {
   requestGone: "Permintaan ini sudah tidak ada.",
   boardOn: "Kamu ikut leaderboard lingkar ini.",
   boardOff: "Kamu tidak lagi ikut leaderboard lingkar ini.",
+  workLinked: "Naskah dihubungkan ke leaderboard lingkar.",
+  workUnlinked: "Naskah dilepas. Kata dari naskah ini dihapus dari leaderboard.",
 } as const;
 
 export type GroupCode = keyof typeof GROUP_MESSAGES;

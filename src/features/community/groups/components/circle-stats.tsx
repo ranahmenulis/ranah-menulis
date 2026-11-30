@@ -2,6 +2,8 @@
 
 import { ChartLineUp } from "@phosphor-icons/react/dist/ssr";
 import { Section } from "@/components/ui/section-card";
+import type { DocumentStore } from "@/features/studio/storage/document-store";
+import { studioStore } from "@/features/studio/storage/store";
 import { useToday } from "@/features/studio/hooks/use-today";
 import { format, useT } from "@/lib/i18n/provider";
 import { useFormat } from "@/lib/i18n/use-format";
@@ -9,7 +11,7 @@ import { challengeState, circleTotal, daysLeft, kindOf, periodOf } from "../boar
 import type { GroupResult } from "../group-actions";
 import { memberOf, type WritingGroup } from "../group-model";
 import { useCircleSync } from "../use-circle-sync";
-import { BoardToggle } from "./board-toggle";
+import { LinkedWorkCard } from "./linked-work-card";
 
 const asDate = (day: string) => {
   const [y, m, d] = day.split("-").map(Number);
@@ -33,10 +35,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export function CircleStats({
   group,
   reader,
+  store = studioStore,
   onResult,
 }: {
   group: WritingGroup;
   reader: string;
+  store?: DocumentStore;
   onResult: (result: GroupResult) => void;
 }) {
   const dict = useT().groups;
@@ -44,7 +48,7 @@ export function CircleStats({
   const { number, date } = useFormat();
   const today = useToday();
   const me = memberOf(group, reader);
-  useCircleSync(group.id, me?.board === true, me?.boardSince);
+  useCircleSync(group.id, me?.board === true, me?.boardSince, me?.linkedWork, store);
   // The day is the visitor's, so it is only known after the page has loaded.
   if (!today) return null;
 
@@ -75,7 +79,13 @@ export function CircleStats({
         </Row>
       </dl>
       <p className="text-xs text-ink-muted">{t.totalHint}</p>
-      <BoardToggle group={group} reader={reader} today={today} onResult={onResult} />
+      <LinkedWorkCard
+        group={group}
+        reader={reader}
+        today={today}
+        store={store}
+        onResult={onResult}
+      />
     </Section>
   );
 }

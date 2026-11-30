@@ -201,7 +201,7 @@ function GroupDetail({
             </div>
             <div className="contents lg:grid lg:min-w-0 lg:gap-6">
               <div className="order-3 empty:hidden lg:order-none">
-                <CircleStats group={group} reader={reader} onResult={onResult} />
+                <CircleStats group={group} reader={reader} store={documents} onResult={onResult} />
               </div>
               {manager && (
                 <div className="order-5 lg:order-none">

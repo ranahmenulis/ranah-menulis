@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useAccount } from "@/features/account/account-store";
 import { personLabel } from "@/features/kelola/admin/people";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
 import type { GroupResult } from "@/features/community/groups/group-actions";
@@ -17,6 +18,7 @@ export function JoinRequestList({
 }) {
   const t = useT().groups.manage;
   const locale = useLocale();
+  const account = useAccount();
   const requests = group.requests ?? [];
   if (requests.length === 0) return null;
   return (
@@ -24,7 +26,7 @@ export function JoinRequestList({
       <p className="text-sm font-medium">{t.requestsTitle}</p>
       <ul className="divide-y divide-line border-y border-line">
         {requests.map((request) => {
-          const name = personLabel(request.authorId, locale);
+          const name = personLabel(request.authorId, locale, account);
           return (
             <li
               key={request.authorId}

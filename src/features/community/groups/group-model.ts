@@ -17,6 +17,11 @@ export type GroupInput = {
   /** A challenge only: the first day, as yyyy-mm-dd. */
   startsOn?: string;
 };
+export type LinkedWork = {
+  kind: "document" | "book";
+  id: string;
+  title: string;
+};
 export type GroupMember = {
   authorId: string;
   membershipId: string;
@@ -25,6 +30,8 @@ export type GroupMember = {
   board?: boolean;
   /** The day (yyyy-mm-dd) words start to count for this member. */
   boardSince?: string;
+  /** Single Studio document or book connected to this circle's leaderboard (FB-2911-06). */
+  linkedWork?: LinkedWork;
 };
 /** A circle is open-ended, or a 45-day challenge with a start and an end day. */
 export type CircleKind = "permanent" | "challenge";

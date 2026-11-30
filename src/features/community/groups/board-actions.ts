@@ -1,7 +1,8 @@
 import type { DailyLog } from "@/features/studio/daily-progress";
+import type { DocumentSummary } from "@/features/studio/storage/document-store";
 import { personById } from "@/features/kelola/admin/people";
 import { challengeState, freezeBoard, isDay } from "./board-model";
-import { mergeOwnWords, ownDays } from "./board-sync";
+import { linkedDays, linkedDocIdsFor, mergeOwnWords } from "./board-sync";
 import {
   changeGroup,
   doneGroup,
@@ -9,12 +10,20 @@ import {
   saveGroupChange,
   type GroupResult,
 } from "./group-actions";
-import { memberOf } from "./group-model";
+import { memberOf, type CircleWords, type GroupMember, type LinkedWork } from "./group-model";
+
+function withoutMemberWords(
+  words: readonly CircleWords[] | undefined,
+  member: Pick<GroupMember, "authorId" | "membershipId">,
+): CircleWords[] {
+  return (words ?? []).filter(
+    (row) => !(row.authorId === member.authorId && row.membershipId === member.membershipId),
+  );
+}
 
 /**
- * Turns the leaderboard on or off for the reader. Both read the circle and the membership again
- * when the switch is pressed. Turning it off keeps the words already counted but stops showing and
- * counting them; turning it on again starts a fresh `boardSince`.
+ * Turns the leaderboard on or off for the reader. Turning it off clears this member's counted words
+ * and unlinks any connected work so leaderboard totals immediately decrease.
  */
 export function setBoardOptIn(id: string, on: boolean, today: string): GroupResult {
   if (on && !isDay(today)) return refuseGroup("unavailable");
@@ -27,27 +36,83 @@ export function setBoardOptIn(id: string, on: boolean, today: string): GroupResu
         ? item
         : on
           ? { ...item, board: true, boardSince: today }
-          : { ...item, board: false, boardSince: undefined },
+          : { ...item, board: false, boardSince: undefined, linkedWork: undefined },
     );
-    saveGroupChange(groups, { ...group, members }, authorId);
+    const words = on ? group.words : withoutMemberWords(group.words, member);
+    saveGroupChange(groups, { ...group, members, ...(words ? { words } : {}) }, authorId);
     return doneGroup(on ? "boardOn" : "boardOff");
   });
 }
 
 /**
- * Copies the reader's own daily word counts into the circle. Only for a member who opted in, and
- * only words from the opt-in day. Nothing is written when the rows would not change.
+ * Links one Studio document or book to this circle's leaderboard, or unlinks it when `work` is null
+ * (FB-2911-06). Unlinking or switching works immediately clears previous words for this membership
+ * so the leaderboard reflects only the currently linked work.
  */
-export function syncOwnWords(id: string, history: readonly DailyLog[]): GroupResult {
+export function setLinkedWork(id: string, work: LinkedWork | null, today: string): GroupResult {
+  if (work && !isDay(today)) return refuseGroup("unavailable");
+  return changeGroup(id, (group, groups, { authorId }) => {
+    const member = memberOf(group, authorId);
+    if (!member) return refuseGroup("blocked");
+
+    if (!work) {
+      const members = group.members.map((item) =>
+        item.authorId !== authorId
+          ? item
+          : { ...item, board: false, boardSince: undefined, linkedWork: undefined },
+      );
+      const words = withoutMemberWords(group.words, member);
+      saveGroupChange(groups, { ...group, members, words }, authorId);
+      return doneGroup("workUnlinked");
+    }
+
+    const sameTarget =
+      member.linkedWork?.kind === work.kind &&
+      member.linkedWork?.id === work.id &&
+      member.board === true;
+    if (sameTarget && member.linkedWork?.title === work.title) {
+      return doneGroup("workLinked");
+    }
+
+    const switchedTarget =
+      member.linkedWork &&
+      (member.linkedWork.kind !== work.kind || member.linkedWork.id !== work.id);
+
+    const members = group.members.map((item) =>
+      item.authorId !== authorId
+        ? item
+        : {
+            ...item,
+            board: true,
+            boardSince: item.boardSince ?? today,
+            linkedWork: work,
+          },
+    );
+    const words = switchedTarget ? withoutMemberWords(group.words, member) : group.words;
+    saveGroupChange(groups, { ...group, members, ...(words ? { words } : {}) }, authorId);
+    return doneGroup("workLinked");
+  });
+}
+
+/**
+ * Copies daily word counts strictly for the member's linked Studio document or book (all active
+ * chapters) into the circle, from `boardSince` onward. Unlinked notes are excluded.
+ */
+export function syncOwnWords(
+  id: string,
+  history: readonly DailyLog[],
+  docs?: readonly DocumentSummary[],
+): GroupResult {
   return changeGroup(id, (group, groups, { authorId }) => {
     const member = memberOf(group, authorId);
     if (!member || member.board !== true || !member.boardSince) return refuseGroup("blocked");
+    const docIds = linkedDocIdsFor(member.linkedWork, docs);
     const existing = group.words ?? [];
     const words = mergeOwnWords(
       existing,
       member.authorId,
       member.membershipId,
-      ownDays(history, member.boardSince),
+      linkedDays(history, docIds, member.boardSince),
     );
     if (words === existing) return doneGroup("boardOn");
     saveGroupChange(groups, { ...group, words: [...words] }, authorId);

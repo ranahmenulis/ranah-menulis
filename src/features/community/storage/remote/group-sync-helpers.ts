@@ -1,8 +1,28 @@
 import type { accountSession } from "@/features/studio/storage/store";
-import type { WritingGroup } from "../../groups/group-model";
+import type { GroupMember, LinkedWork, WritingGroup } from "../../groups/group-model";
 import { isUuid } from "./row-mapping";
 
 type AccountSession = NonNullable<Awaited<ReturnType<typeof accountSession>>>;
+
+function sameLinkedWork(a?: LinkedWork, b?: LinkedWork): boolean {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  return a.kind === b.kind && a.id === b.id && a.title === b.title;
+}
+
+function linkedWorkColumns(work: GroupMember["linkedWork"]) {
+  return work && isUuid(work.id)
+    ? {
+        linked_work_kind: work.kind,
+        linked_work_id: work.id,
+        linked_work_title: work.title,
+      }
+    : {
+        linked_work_kind: null,
+        linked_work_id: null,
+        linked_work_title: null,
+      };
+}
 
 export async function syncGroupRow(
   session: AccountSession,
@@ -65,11 +85,13 @@ export async function syncGroupMembers(
         is_admin: m.admin,
         board: Boolean(m.board),
         board_since: m.boardSince ?? null,
+        ...linkedWorkColumns(m.linkedWork),
       });
     } else if (
       prevM.admin !== m.admin ||
       Boolean(prevM.board) !== Boolean(m.board) ||
-      prevM.boardSince !== m.boardSince
+      prevM.boardSince !== m.boardSince ||
+      !sameLinkedWork(prevM.linkedWork, m.linkedWork)
     ) {
       await session.client
         .from("group_members")
@@ -77,6 +99,7 @@ export async function syncGroupMembers(
           is_admin: m.admin,
           board: Boolean(m.board),
           board_since: m.boardSince ?? null,
+          ...linkedWorkColumns(m.linkedWork),
         })
         .eq("group_id", g.id)
         .eq("user_id", memberUid);
@@ -89,6 +112,72 @@ export async function syncGroupMembers(
         .delete()
         .eq("group_id", g.id)
         .eq("user_id", oldUid);
+    }
+  }
+}
+
+/**
+ * Syncs pending join requests AFTER `syncGroupMembers`, because `group_members_insert` RLS checks
+ * that a matching `group_join_requests` row exists when a Circle Admin accepts a request.
+ */
+export async function syncGroupRequests(
+  session: AccountSession,
+  g: WritingGroup,
+  old: WritingGroup | undefined,
+  resolveUser: (id: string) => string,
+) {
+  const oldIds = new Set((old?.requests ?? []).map((r) => resolveUser(r.authorId)).filter(isUuid));
+  const nextIds = new Set((g.requests ?? []).map((r) => resolveUser(r.authorId)).filter(isUuid));
+  for (const reqUid of nextIds) {
+    if (!oldIds.has(reqUid)) {
+      await session.client
+        .from("group_join_requests")
+        .upsert({ group_id: g.id, user_id: reqUid }, { onConflict: "group_id,user_id" });
+    }
+  }
+  for (const oldUid of oldIds) {
+    if (!nextIds.has(oldUid)) {
+      await session.client
+        .from("group_join_requests")
+        .delete()
+        .eq("group_id", g.id)
+        .eq("user_id", oldUid);
+    }
+  }
+}
+
+export async function syncOwnBoardWords(
+  session: AccountSession,
+  g: WritingGroup,
+  old: WritingGroup | undefined,
+  uid: string,
+  resolveUser: (id: string) => string,
+) {
+  const nextMine = (g.words ?? []).filter((w) => resolveUser(w.authorId) === uid);
+  const prevMine = (old?.words ?? []).filter((w) => resolveUser(w.authorId) === uid);
+  const nextDays = new Set(nextMine.map((w) => w.day));
+
+  for (const w of nextMine) {
+    await session.client.from("group_board_words").upsert(
+      {
+        group_id: g.id,
+        user_id: uid,
+        membership_id: w.membershipId,
+        day: w.day,
+        words: w.words,
+      },
+      { onConflict: "group_id,user_id,day" },
+    );
+  }
+
+  for (const oldW of prevMine) {
+    if (!nextDays.has(oldW.day)) {
+      await session.client
+        .from("group_board_words")
+        .delete()
+        .eq("group_id", g.id)
+        .eq("user_id", uid)
+        .eq("day", oldW.day);
     }
   }
 }

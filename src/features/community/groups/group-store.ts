@@ -68,6 +68,10 @@ const isCount = (value: unknown) =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 const optional = (value: unknown, check: (v: unknown) => boolean) =>
   value === undefined || check(value);
+const isLinkedWork = (value: unknown) =>
+  record(value) &&
+  (value.kind === "document" || value.kind === "book") &&
+  strings(value, ["id", "title"]);
 const rows = (value: unknown, check: (row: Record<string, unknown>) => boolean) =>
   Array.isArray(value) && value.every((row) => record(row) && check(row));
 
@@ -107,7 +111,8 @@ function isGroup(value: unknown): value is WritingGroup {
         strings(row, ["authorId", "membershipId"]) &&
         typeof row.admin === "boolean" &&
         optional(row.board, (v) => typeof v === "boolean") &&
-        optional(row.boardSince, isDay),
+        optional(row.boardSince, isDay) &&
+        optional(row.linkedWork, isLinkedWork),
     ) &&
     Array.isArray(value.invites) &&
     value.invites.every((row) => record(row) && strings(row, ["authorId", "by"])) &&
