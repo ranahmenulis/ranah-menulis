@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  ArrowLeft,
-  Bell,
-  List,
-  MagnifyingGlass,
-  PencilSimpleLine,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, Bell, List, PencilSimpleLine } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { DisplayControls } from "@/components/ui/display-controls";
@@ -20,7 +14,7 @@ import { ManagerMenu } from "@/features/kelola/components/manager-menu";
 import { useUnreadCount } from "@/features/notifications/use-notifications";
 import { StudioTopBarSearch } from "@/features/studio/components/studio-top-bar-search";
 import { AccountMenu } from "./account-menu";
-import { DISCOVER_HREF, NEW_DOCUMENT_HREF, NOTIFICATIONS_HREF } from "./nav";
+import { DISCOVER_HREF, HOME_HREF, NEW_DOCUMENT_HREF, NOTIFICATIONS_HREF } from "./nav";
 
 const studioSearchPaths = new Set(["/studio", "/studio/streak", "/studio/statistik"]);
 
@@ -40,21 +34,17 @@ export function BackButton({ className }: { className?: string }) {
 }
 
 /**
- * Top bar. Phones (52px): monogram, page title, search, bell, avatar. md and up (56px): wordmark,
- * the Studio search pill (Studio pages only; client, 23 November 2026: no search beside the logo
- * elsewhere), "Tulis", bell, avatar; the sidebar toggle appears from lg where the sidebar exists.
- * On phones outside Studio the search icon opens Jelajahi. On a post page the phone
- * bar is just a back arrow and the bell and avatar.
+ * Top bar. Phones (52px): wordmark on Beranda, monogram + page title elsewhere, bell, avatar.
+ * md and up (56px): wordmark, the Studio search pill (Studio pages only; FB-3011-09: no search
+ * outside Studio), "Tulis", bell, avatar; the sidebar toggle appears from lg.
  */
 export function TopBar({
   title,
-  discoverActive,
   notificationsActive,
   back,
   onToggleSidebar,
 }: {
   title: string | null;
-  discoverActive: boolean;
   notificationsActive: boolean;
   /** Phones only: replace the logo with a back arrow (post page). */
   back: boolean;
@@ -64,6 +54,7 @@ export function TopBar({
   const locale = useLocale();
   const pathname = usePathname();
   const studioSearch = studioSearchPaths.has(pathname);
+  const isHome = pathname.startsWith(HOME_HREF);
   const unread = useUnreadCount();
   const unreadLabel =
     unread > 0
@@ -81,13 +72,23 @@ export function TopBar({
       </IconButton>
       <ManagerMenu className={cn("md:hidden", phoneOnly)} />
       {back && <BackButton className="md:hidden" />}
-      <Monogram
+      {!isHome && (
+        <Monogram
+          href="/beranda"
+          label={topBar.home}
+          height={24}
+          className={cn("md:hidden", back && "max-md:hidden")}
+        />
+      )}
+      <Wordmark
         href="/beranda"
         label={topBar.home}
-        height={24}
-        className={cn("md:hidden", back && "max-md:hidden")}
+        height={28}
+        className={cn(
+          isHome ? "[--logo-h:24px] md:[--logo-h:28px]" : "max-md:hidden",
+          back && "max-md:hidden",
+        )}
       />
-      <Wordmark href="/beranda" label={topBar.home} height={28} className="max-md:hidden" />
       {title && <span className={cn("ml-2 heading-sm md:hidden", phoneOnly)}>{title}</span>}
       {studioSearch && <StudioTopBarSearch key={pathname} />}
       <span className={cn("flex-1", studioSearch && "max-md:hidden")} />
@@ -95,16 +96,6 @@ export function TopBar({
         <PencilSimpleLine size={20} aria-hidden />
         {topBar.write}
       </ButtonLink>
-      {!studioSearch && (
-        <Link
-          href={DISCOVER_HREF}
-          aria-label={topBar.searchAndDiscover}
-          aria-current={discoverActive ? "page" : undefined}
-          className={cn(iconButtonClass, "md:hidden", phoneOnly)}
-        >
-          <MagnifyingGlass size={24} aria-hidden />
-        </Link>
-      )}
       <DisplayControls />
       <Link
         href={NOTIFICATIONS_HREF}

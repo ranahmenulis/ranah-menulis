@@ -30,10 +30,10 @@ import { DocumentTargetsDialog } from "./document-targets-dialog";
 import { ExportDialog } from "./export-dialog";
 import { EditorUnavailable } from "./editor-states";
 import { FocusHud } from "./focus-hud";
+import { FormatBar } from "./format-bar";
 import { EditorTools } from "./format/editor-tools";
 import { PageLayoutDialog } from "./page-layout-dialog";
 import { EditorStage } from "./preview/editor-stage";
-import { HelpDrawer } from "./help-drawer";
 import { SendToProjectDialog } from "./send-to-project-dialog";
 import { SprintAnnouncer } from "./sprint-control";
 import { StudioSearchDialog } from "./studio-search-dialog";
@@ -51,7 +51,7 @@ function canvasClass(panelOpen: boolean, focusMode: boolean, preview: boolean) {
     preview ? "bg-canvas" : "bg-surface",
     "transition-[padding] duration-200 ease-out",
     panelOpen && !focusMode && "md:pr-100",
-    focusMode && "studio-focus md:pt-24",
+    focusMode && "studio-focus pt-4 md:pt-12",
   );
 }
 
@@ -162,7 +162,6 @@ export function StudioEditor({
     canExport: doc.words > 0,
     canTarget: stored,
     canHistory: stored,
-    onHelp: side.openHelp,
     onFocus: enterFocus,
     onSend: openSend,
     onExport: openExport,
@@ -173,6 +172,22 @@ export function StudioEditor({
     onReport: openReport,
     onTrash: () => void moveToTrash(),
   });
+
+  const toolbar = editor ? (
+    focusMode ? (
+      !view.showPreview && (
+        <FormatBar compact editor={editor} layout={doc.layout} onLayoutChange={doc.setLayout} />
+      )
+    ) : (
+      <EditorTools
+        editor={editor}
+        mode={view.mode}
+        onModeChange={view.change}
+        layout={doc.layout}
+        onLayoutChange={doc.setLayout}
+      />
+    )
+  ) : null;
 
   const body = ready ? (
     <EditorCanvas
@@ -205,7 +220,6 @@ export function StudioEditor({
           offline={!online}
           progress={doc.progress}
           target={target}
-          helpOpen={side.panel === "help"}
           empty={isEmpty}
           ready={ready}
           fallbackTitle={fallbackTitle(doc.load, t)}
@@ -217,7 +231,6 @@ export function StudioEditor({
           onBack={() => void goBack(backHref)}
           onTitleChange={doc.setTitle}
           onSearch={search.onOpen}
-          onToggleHelp={side.toggleHelp}
           onFocusMode={enterFocus}
         />
       )}
@@ -228,15 +241,7 @@ export function StudioEditor({
           onBack={(href) => void goBack(href)}
         />
       )}
-      {!focusMode && editor && (
-        <EditorTools
-          editor={editor}
-          mode={view.mode}
-          onModeChange={view.change}
-          layout={doc.layout}
-          onLayoutChange={doc.setLayout}
-        />
-      )}
+      {toolbar}
 
       <EditorStage
         className={canvasClass(side.panel !== null, focusMode, view.showPreview)}
@@ -264,7 +269,6 @@ export function StudioEditor({
           beforeNavigate={() => saveBeforeLeaving(!!eventId)}
         />
       )}
-      <HelpDrawer open={side.panel === "help" && !focusMode} onClose={side.close} />
       <VersionHistoryDrawer
         open={side.panel === "versions" && !focusMode}
         onClose={side.close}

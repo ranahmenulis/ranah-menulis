@@ -1,4 +1,4 @@
-import { addDays, type TargetChange } from "./streak";
+import type { TargetChange } from "./streak";
 
 const KEY = "ranah.dailyTarget";
 
@@ -30,13 +30,11 @@ export function readTargets(storage: Storage | null): TargetChange[] {
 }
 
 /**
- * Record a new target. It applies from tomorrow, so today's progress is judged by the target the
- * writer started the day with (PRD STK-01). Setting it again today replaces the pending change.
- * The very first target applies from today, so a new writer is counted straight away.
+ * Record a new target. It applies straight away from today (FB-3011-10), replacing any change
+ * already recorded for today while keeping earlier days intact.
  */
 export function withTarget(changes: TargetChange[], value: number, today: string): TargetChange[] {
-  const from = changes.length === 0 ? today : addDays(today, 1);
-  return [...changes.filter((c) => c.from <= today), { from, value }];
+  return [...changes.filter((c) => c.from < today), { from: today, value }];
 }
 
 export function saveTargets(storage: Storage | null, changes: TargetChange[]) {

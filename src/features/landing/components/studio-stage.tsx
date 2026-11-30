@@ -65,7 +65,6 @@ export function StudioStage() {
         offline={false}
         progress={progress}
         target={TARGET}
-        helpOpen={false}
         empty={false}
         ready
         fallbackTitle=""
@@ -75,7 +74,6 @@ export function StudioStage() {
         sprintOpen={false}
         onSprintOpenChange={noop}
         onBack={noop}
-        onToggleHelp={noop}
         onFocusMode={noop}
       />
       <FormatBarView

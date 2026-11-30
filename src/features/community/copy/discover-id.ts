@@ -9,7 +9,12 @@ export const discover = {
   doneAll: "Itu semua tulisan.",
   doneCategory: "Itu semua tulisan di kategori ini.",
   loading: "Memuat Community",
-  tabs: { label: "Bagian Community", posts: "Tulisan", events: "Event", groups: "Lingkar Menulis" },
+  tabs: {
+    label: "Bagian Community",
+    posts: "Ruang Kata",
+    events: "Event",
+    groups: "Lingkar Menulis",
+  },
   hero: {
     body: "Tulisan yang sedang dibagikan penulis lain. Baca, beri Apresiasi, dan ikuti penulisnya.",
     recent: "tulisan baru dalam 7 hari",

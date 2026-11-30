@@ -58,7 +58,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col max-md:[--toast-offset:calc(5rem+env(safe-area-inset-bottom))]">
       <TopBar
         title={mobileTitle(pathname)}
-        discoverActive={active === "jelajahi"}
         notificationsActive={active === "notifikasi"}
         back={onPost}
         onToggleSidebar={() => setSidebar((v) => !v)}
@@ -118,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           onClick={() => setChoosing(true)}
           className={cn(
             "fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 md:hidden",
-            "grid size-14 cursor-pointer place-items-center rounded-2xl bg-accent text-on-accent shadow-float",
+            "grid size-14 cursor-pointer place-items-center rounded-full bg-accent text-on-accent shadow-float",
             "transition-opacity duration-120 hover:opacity-(--opacity-hover) active:opacity-press",
           )}
         >

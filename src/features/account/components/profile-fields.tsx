@@ -6,6 +6,7 @@ import { describedBy, Field, Input, Select, Textarea } from "@/components/ui/fie
 import { GENRES, type Genre } from "@/features/community/types";
 import { cn } from "@/lib/cn";
 import { format, useT } from "@/lib/i18n/provider";
+import type { AccountProfile } from "../account-store";
 import { usernameTaken } from "../reserved-usernames";
 import { profileFieldId, type ProfileForm } from "../hooks/use-profile-form";
 import { useDeviceTimeZone } from "../hooks/use-device-time-zone";
@@ -32,13 +33,49 @@ type Props = {
   photo?: boolean;
   /** Settings lays the fields out in two columns from md; onboarding keeps one narrow column. */
   columns?: boolean;
+  /** Onboarding hides the country picker; Settings keeps it. */
+  showCountry?: boolean;
 };
+
+function CountryFieldset({
+  value,
+  legendClass,
+  rootClass,
+  onChange,
+}: {
+  value: AccountProfile["country"];
+  legendClass: string;
+  rootClass: string;
+  onChange: (country: AccountProfile["country"]) => void;
+}) {
+  const t = useT().account;
+  return (
+    <fieldset className={rootClass}>
+      <legend className={cn("text-sm font-medium", legendClass)}>{t.fields.country}</legend>
+      {COUNTRIES.map((country) => (
+        <RadioChoice
+          key={country}
+          name="country"
+          label={t.countries[country]}
+          checked={value === country}
+          onChange={() => onChange(country)}
+        />
+      ))}
+    </fieldset>
+  );
+}
 
 /**
  * The profile fields (PLT-02): photo, name, username, bio, country, time zone, genres. Used by
  * onboarding and by Settings; the screen supplies the heading, the form tag, and the button.
  */
-export function ProfileFields({ form, ownUsername, photo = true, columns = false }: Props) {
+export function ProfileFields({
+  form,
+  ownUsername,
+  photo = true,
+  columns = false,
+  showCountry = true,
+}: Props) {
   const t = useT().account;
   const device = useDeviceTimeZone();
   const { values, set, touch, issueOf } = form;
@@ -134,18 +171,14 @@ export function ProfileFields({ form, ownUsername, photo = true, columns = false
         />
       </Field>
 
-      <fieldset className={layout.country}>
-        <legend className={cn("text-sm font-medium", layout.legend)}>{t.fields.country}</legend>
-        {COUNTRIES.map((country) => (
-          <RadioChoice
-            key={country}
-            name="country"
-            label={t.countries[country]}
-            checked={values.country === country}
-            onChange={() => set({ country })}
-          />
-        ))}
-      </fieldset>
+      {showCountry && (
+        <CountryFieldset
+          value={values.country}
+          rootClass={layout.country}
+          legendClass={layout.legend}
+          onChange={(country) => set({ country })}
+        />
+      )}
 
       <Field id="profile-zone" label={t.fields.timeZone} hint={t.fields.timeZoneHint}>
         <Select

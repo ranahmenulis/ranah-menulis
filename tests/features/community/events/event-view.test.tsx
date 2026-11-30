@@ -2,7 +2,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EventView } from "@/features/community/events/components/event-view";
 import { EventsView } from "@/features/community/events/components/events-view";
-import { refreshEvents } from "@/features/community/events/event-store";
 import { COASTAL_GROUP_ID } from "@/features/community/groups/group-model";
 import { groupSeeds, writingGroups } from "@/features/community/groups/group-store";
 import { ME_ID } from "@/features/kelola/identity";
@@ -83,17 +82,11 @@ describe("public event screens", () => {
     expect(screen.getByText(/2 peserta/)).toBeTruthy();
   });
 
-  it("offers a retry for unreadable data and a way home from an empty list", async () => {
-    localStorage.setItem("ranah.events", "{");
+  it("shows a coming soon state on direct visits to /event", () => {
     render(<EventsView />);
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    localStorage.setItem("ranah.events", "[]");
-    fireEvent.click(screen.getByRole("button", { name: "Coba lagi" }));
-    expect(await screen.findByRole("link", { name: "Kembali ke Beranda" })).toBeTruthy();
-    act(() => {
-      localStorage.removeItem("ranah.events");
-      refreshEvents();
-    });
-    expect(await screen.findByRole("link", { name: /Cerita Selama Sepekan/ })).toBeTruthy();
+    expect(screen.getByText("Segera hadir")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Kembali ke Ruang Kata" }).getAttribute("href")).toBe(
+      "/jelajahi",
+    );
   });
 });

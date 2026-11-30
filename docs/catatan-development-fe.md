@@ -4,9 +4,23 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **30 November 2026** (paling akhir: `003cb7d` di-push ke `origin/main`, uji Vercel profil kosong lulus tanpa error JS, dan perbaikan 6 bug prioritas tinggi Tahap 2 di-commit `bddcc93` di `main` serta status CSV/Google Sheets diperbarui; berikutnya plan Tahap 3 perubahan UI yang jelas; item tertahan menunggu konfirmasi: `FB-2911-06`, `FB-3011-05`, `FB-2911-10`, `FB-2911-19`).
+Terakhir diperbarui: **30 November 2026** (paling akhir: **Tahap 3 selesai di lokal** — 10 item perubahan UI & aturan yang sudah jelas; `docs/monitoring-feedback.csv` dan Google Sheets tab `Feedback` sudah diperbarui; berikutnya Tahap 4 penyederhanaan Community ala Substack/Threads).
 
 ## 1. Posisi sekarang
+
+- **Tahap 3 feedback 30 November 2026 selesai di lokal (10 item perubahan UI & aturan).**
+  1. `FB-3011-01`: `FormatBarView` & `FormatBar` (`studio/components/format/format-bar-view.tsx`, `format-bar.tsx`, `tool-row.tsx`) mendukung mode `compact` (Font, Ukuran huruf, Bold, Italic) yang dirender oleh `StudioEditor` saat `focusMode && !view.showPreview`.
+  2. `FB-3011-02`: `mobileTitle` (`app-shell/nav.ts`) mengembalikan `"Community"` untuk `/jelajahi`, `/event*`, `/grup*`; `TopBar` (`app-shell/top-bar.tsx`) menampilkan `Wordmark` lengkap di header Beranda ponsel.
+  3. `FB-3011-03`: Tab `Event` disembunyikan dari `CommunityFrame`, dan `EventsView` (`/event`) menampilkan state **Segera hadir / Coming soon** dengan tautan kembali ke Ruang Kata.
+  4. `FB-3011-09`: Tautan ikon `MagnifyingGlass` non-Studio dihapus dari `app-shell/top-bar.tsx` sehingga Search hanya tampil di Studio.
+  5. `FB-3011-10`: `withTarget` (`studio/target-setting.ts`) langsung menerapkan target baru mulai hari ini (`from: today`), disertai pembaruan copy di `streak-id.ts` & `streak-en.ts`.
+  6. `FB-3011-11`: FAB pensil di `app-shell.tsx` diubah dari `rounded-2xl` menjadi `rounded-full`.
+  7. `FB-3011-12`: Tombol lampu & menu `Bantuan menulis` serta `<HelpDrawer />` dilepas dari `EditorBar`, `useEditorMenu`, dan `StudioEditor`.
+  8. `FB-3011-16`: Tab `"Tulisan"` diganti menjadi `"Ruang Kata"` (`"Word Space"` di `discover-en.ts`), dan `WriteButton` di `CommunityFrame` hanya tampil saat tab aktif adalah `"tulisan"`.
+  9. `FB-3011-18`: `ProfileFields` menambah prop `showCountry?: boolean` (default `true`); `OnboardingView` (`/mulai`) mengirim `showCountry={false}` sehingga pilihan Negara tersembunyi.
+  10. `FB-2911-12`: Tombol `Masuk` di `landing/components/top-bar.tsx` diubah menjadi `<ButtonLink variant="secondary" size="sm" className="lp-btn ...">`.
+  - **Gate Tahap 3:** `npm run typecheck` (0 error), `npm run format:check` (lulus), `ESLint` pada 5 folder fitur terdampak (0 error; 1 warning kompleksitas pracetak di `pending-dialogs.tsx` & 1 di `profile-fields.tsx`), Vitest terarah 13 berkas (102 tes lulus, termasuk `format-bar-view.test.tsx` baru). Chrome CDP port `4000` memverifikasi `/` (tombol Masuk), `/mulai` (tanpa pilihan Negara), dan `/grup` (tanpa FAB) dengan 0 JS error & 0 overflow; rute terautentikasi (`/beranda`, `/jelajahi`, `/studio/*`) pada profil Chrome kosong ter-redirect ke `/masuk` karena Supabase aktif.
+  - **Monitoring:** `docs/monitoring-feedback.csv` dan Google Sheets tab `Feedback` (`FB-2911-12`, `FB-3011-01`..`03`, `09`..`12`, `16`, `18`) sudah diperbarui ke `Selesai`.
 
 - **Tahap 1 & Tahap 2 feedback 30 November 2026 selesai (`bddcc93`, belum di-push).**
   - **Tahap 1:** Catatan & CSV monitoring di-commit (`003cb7d`) dan di-push ke `origin/main`. Uji alur pengguna baru di produksi Vercel (Chrome CDP profil kosong, desktop 1280 & ponsel 390, tanpa menulis data uji) berjalan dengan 0 error JS/hidrasi dan tanpa overflow horizontal; `#daftar` menggulir normal di Chrome headless, sementara tombol `Jelajahi RanahMenulis` masih ke `#ekosistem` sebelum perbaikan Tahap 2.

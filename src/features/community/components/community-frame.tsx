@@ -30,25 +30,25 @@ export function CommunityFrame({ children }: { children: ReactNode }) {
   const t = useT().discover;
   const pathname = usePathname() ?? "";
   const guest = useViewer() === "tamu";
+  const activeTab = communityTab(pathname);
   return (
-    // One width for all three tabs, so the tabs and the hero never move when switching.
+    // One width for all tabs, so the tabs and the hero never move when switching.
     // The bottom padding keeps the last cards clear of the floating write button.
     <div className="@container mx-auto grid max-w-320 gap-5 pb-20 md:gap-6">
       <div className="flex min-w-0 items-center gap-3">
         <Tabs
           variant="pill"
           label={t.tabs.label}
-          value={communityTab(pathname)}
+          value={activeTab}
           className="scroll-edge-fade min-w-0"
           items={[
             { id: "tulisan", label: t.tabs.posts, href: DISCOVER_HREF },
-            { id: "event", label: t.tabs.events, href: EVENTS_HREF },
             { id: "grup", label: t.tabs.groups, href: GROUPS_HREF },
           ]}
         />
       </div>
       {children}
-      {!guest && <WriteButton label={t.write} short={t.writeShort} />}
+      {!guest && activeTab === "tulisan" && <WriteButton label={t.write} short={t.writeShort} />}
     </div>
   );
 }

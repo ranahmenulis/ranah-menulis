@@ -5,7 +5,7 @@ export const studioStreak = {
   dayChanges: " · hari berganti pukul 00.00",
   setTarget: "Atur target",
   targetSavedFirst: "Target harian disimpan.",
-  targetSaved: "Target disimpan. Berlaku mulai besok.",
+  targetSaved: "Target harian disimpan dan langsung berlaku hari ini.",
   untitled: "Tanpa judul",
   line: {
     reached: "Target hari ini tercapai. Streakmu naik menjadi {current} hari.",
@@ -112,6 +112,6 @@ export const studioStreak = {
     error: "Isi angka bulat antara 1 dan 100.000.",
     hintFirst: "Target berlaku mulai hari ini. Tulisanmu hari ini ikut dihitung.",
     hintSame: "Target saat ini {current} kata per hari.",
-    hintChange: "Hari ini tetap {current} kata. Target {value} kata berlaku mulai besok.",
+    hintChange: "Target {value} kata langsung berlaku mulai hari ini.",
   },
 };

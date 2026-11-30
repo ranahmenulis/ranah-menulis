@@ -12,7 +12,7 @@ export const discover: typeof source = {
   loading: "Loading Community",
   tabs: {
     label: "Community sections",
-    posts: "Writing",
+    posts: "Word Space",
     events: "Events",
     groups: "Writing Circles",
   },

@@ -17,9 +17,12 @@ describe("navigation", () => {
     expect(activeId("/")).toBeNull();
   });
 
-  it("uses the Studio title for both Studio tabs on phones, and none on Beranda", () => {
+  it("uses the Studio and Community titles on phones, and none on Beranda", () => {
     expect(mobileTitle("/studio")).toBe("Studio");
     expect(mobileTitle("/studio/streak")).toBe("Studio");
+    expect(mobileTitle("/jelajahi")).toBe("Community");
+    expect(mobileTitle("/grup/penulis-pesisir")).toBe("Community");
+    expect(mobileTitle("/event")).toBe("Community");
     expect(mobileTitle("/beranda")).toBeNull();
   });
 
