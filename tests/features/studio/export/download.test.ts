@@ -4,6 +4,7 @@ import { exportFileName } from "@/features/studio/export/download";
 describe("exportFileName", () => {
   it("keeps a normal title and adds the extension", () => {
     expect(exportFileName("Cerpen Arutala", "pdf")).toBe("Cerpen Arutala.pdf");
+    expect(exportFileName("Cerpen Arutala", "docx")).toBe("Cerpen Arutala.docx");
   });
 
   it("removes characters a file system refuses and collapses spaces", () => {

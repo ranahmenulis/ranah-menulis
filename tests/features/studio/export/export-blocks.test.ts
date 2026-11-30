@@ -1,6 +1,10 @@
 import type { JSONContent } from "@tiptap/react";
 import { describe, expect, it } from "vitest";
-import { exportBlocks, toPlainText } from "@/features/studio/export/export-blocks";
+import {
+  exportBlocks,
+  exportRichBlocks,
+  toPlainText,
+} from "@/features/studio/export/export-blocks";
 
 const p = (text: string): JSONContent => ({
   type: "paragraph",
@@ -117,5 +121,57 @@ describe("toPlainText", () => {
 
   it("leaves out the title line when there is no title", () => {
     expect(toPlainText("", { type: "doc", content: [p("Satu")] })).toBe("Satu\n");
+  });
+});
+
+describe("exportRichBlocks", () => {
+  it("preserves bold, italic, hard breaks, alignment, and ordered list metadata", () => {
+    const rich = exportRichBlocks({
+      type: "doc",
+      content: [
+        {
+          type: "heading",
+          attrs: { level: 2, textAlign: "center" },
+          content: [{ type: "text", text: "Bab Satu" }],
+        },
+        {
+          type: "paragraph",
+          attrs: { textAlign: "justify" },
+          content: [
+            { type: "text", text: "Kata " },
+            { type: "text", text: "tebal", marks: [{ type: "bold" }] },
+            { type: "text", text: " dan " },
+            { type: "text", text: "miring", marks: [{ type: "italic" }] },
+            { type: "hardBreak" },
+            { type: "text", text: "keduanya", marks: [{ type: "bold" }, { type: "italic" }] },
+          ],
+        },
+        {
+          type: "orderedList",
+          attrs: { start: 3 },
+          content: [
+            { type: "listItem", content: [p("tiga")] },
+            { type: "listItem", content: [p("empat")] },
+          ],
+        },
+      ],
+    });
+
+    expect(rich).toHaveLength(4);
+    expect(rich[0]).toMatchObject({ kind: "heading", level: 2, align: "center" });
+    expect(rich[1]).toEqual({
+      kind: "paragraph",
+      align: "justify",
+      runs: [
+        { text: "Kata " },
+        { text: "tebal", bold: true },
+        { text: " dan " },
+        { text: "miring", italic: true },
+        { text: "", break: true },
+        { text: "keduanya", bold: true, italic: true },
+      ],
+    });
+    expect(rich[2]).toMatchObject({ kind: "number", index: 3, start: 3 });
+    expect(rich[3]).toMatchObject({ kind: "number", index: 4, start: 3 });
   });
 });

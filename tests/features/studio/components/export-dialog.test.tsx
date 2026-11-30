@@ -7,6 +7,7 @@ import { installDialogShim } from "@/test/dialog-shim";
 
 const downloadBlob = vi.fn();
 const buildPdf = vi.fn();
+const buildDocx = vi.fn();
 
 vi.mock("@/features/studio/export/download", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/studio/export/download")>()),
@@ -15,6 +16,10 @@ vi.mock("@/features/studio/export/download", async (importOriginal) => ({
 vi.mock("@/features/studio/export/export-pdf", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/studio/export/export-pdf")>()),
   buildPdf: (...args: unknown[]) => buildPdf(...args),
+}));
+vi.mock("@/features/studio/export/export-docx", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/studio/export/export-docx")>()),
+  buildDocx: (...args: unknown[]) => buildDocx(...args),
 }));
 
 const content = {
@@ -36,6 +41,7 @@ beforeAll(installDialogShim);
 beforeEach(() => {
   downloadBlob.mockReset();
   buildPdf.mockReset().mockResolvedValue(new Blob(["%PDF"]));
+  buildDocx.mockReset().mockResolvedValue(new Blob(["PK"]));
 });
 afterEach(cleanup);
 
@@ -56,17 +62,22 @@ describe("ExportDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("downloads plain text without the PDF options", async () => {
-    setup();
-    fireEvent.click(screen.getByLabelText(/^TXT/));
-    expect(screen.queryByLabelText(/Nomor halaman/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Unduh TXT" }));
+  it("downloads a DOCX with the chosen options", async () => {
+    const { onClose } = setup();
+    fireEvent.click(screen.getByLabelText(/^DOCX/));
+    expect(screen.getByLabelText(/Nomor halaman/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Unduh DOCX" }));
 
     await waitFor(() => expect(downloadBlob).toHaveBeenCalled());
     expect(buildPdf).not.toHaveBeenCalled();
-    expect(downloadBlob.mock.calls[0][1]).toBe("Arutala.txt");
-    const blob = downloadBlob.mock.calls[0][0] as Blob;
-    expect(await blob.text()).toBe("Arutala\n\nHalo\n");
+    expect(buildDocx).toHaveBeenCalledWith(
+      "Arutala",
+      content,
+      { titlePage: false, pageNumbers: true },
+      DEFAULT_LAYOUT,
+    );
+    expect(downloadBlob.mock.calls[0][1]).toBe("Arutala.docx");
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("says so and stays open when the file cannot be made", async () => {
@@ -85,7 +96,7 @@ describe("ExportDialog", () => {
     expect(await screen.findByText(/Berkas belum bisa dibuat/)).toBeTruthy();
   });
 
-  it("hands the layout of the document to the PDF and says how a font is drawn", async () => {
+  it("hands the layout of the document to the PDF and hides the PDF font note for DOCX", async () => {
     const layout = { ...DEFAULT_LAYOUT, font: "sans", marginMm: 30 } as const;
     render(
       <ToastProvider>
@@ -99,8 +110,10 @@ describe("ExportDialog", () => {
       </ToastProvider>,
     );
     expect(screen.getByText("Font Inter dicetak sebagai Helvetica di PDF.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Unduh PDF" }));
+    fireEvent.click(screen.getByLabelText(/^DOCX/));
+    expect(screen.queryByText("Font Inter dicetak sebagai Helvetica di PDF.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Unduh DOCX" }));
     await waitFor(() => expect(downloadBlob).toHaveBeenCalled());
-    expect(buildPdf.mock.calls[0][3]).toEqual(layout);
+    expect(buildDocx.mock.calls[0][3]).toEqual(layout);
   });
 });
