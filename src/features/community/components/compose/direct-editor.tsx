@@ -86,10 +86,10 @@ export function DirectEditor({ title, initialBlocks, onTitleChange, onBlocksChan
             editor?.commands.focus("start");
           }
         }}
-        className="mb-5 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 font-serif text-[28px] leading-9 font-semibold wrap-anywhere text-ink-read outline-none placeholder:text-ink-faint md:text-[32px] md:leading-10"
+        className="mb-3 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 font-serif text-[22px] leading-8 font-semibold wrap-anywhere text-ink-read outline-none placeholder:text-ink-faint md:text-[26px] md:leading-9"
       />
-      <EditorContent editor={editor} className="grow" />
-      <p className="mt-8 border-t border-line pt-3 text-xs text-ink-muted">{t.hint}</p>
+      <EditorContent editor={editor} className="min-h-36 grow" />
+      <p className="mt-5 text-xs text-ink-faint">{t.hint}</p>
     </div>
   );
 }

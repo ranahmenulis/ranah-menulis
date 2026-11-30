@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { formatDay } from "../../format-time";
 import { AuthorLink } from "@/features/profile/author-link";
-import { usePostLabel } from "../../hooks/use-post-label";
 import { authorOf } from "../../post-model";
 import type { Author, Genre, Post, PostBlock } from "../../types";
 import { PostFigure } from "./post-figure";
@@ -68,9 +67,11 @@ type Props = {
   onFollow: (author: Author) => void;
 };
 
-/** Mark, title, byline, scope line, text: everything above the action bar of a post. */
+/**
+ * Clean Substack/Threads-style post header and body (client Wafiy, 30 November 2026):
+ * author row on top, clean title and readable text without a drop cap, then optional photo.
+ */
 export function PostArticle({ post, now, showFollow, following, onFollow }: Props) {
-  const postLabel = usePostLabel();
   const locale = useLocale();
   const updatedWord = useT().community.updated;
   const t = useT().post;
@@ -79,38 +80,19 @@ export function PostArticle({ post, now, showFollow, following, onFollow }: Prop
 
   return (
     <article>
-      <p className="mb-4 text-[13px] leading-[18px] text-ink-muted">{postLabel()}</p>
-      <h1 className="mb-6 read-title text-ink-read">{post.title}</h1>
-
-      <div className="mb-0 flex items-center gap-3 border-t border-line py-5">
+      <div className="flex items-center gap-3">
         <AuthorAvatar author={author} size={44} />
-        <div className="grid min-w-0 gap-0.5">
-          <span className="flex min-w-0 items-center gap-1 text-[15px] leading-[22px] font-medium">
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <div className="flex min-w-0 items-center gap-1.5 text-[15px] leading-[22px] font-medium">
             <AuthorLink handle={author.handle} className="truncate">
               {author.name}
             </AuthorLink>
-            {showFollow && (
-              <>
-                <span aria-hidden className="text-ink-muted">
-                  ·
-                </span>
-                <Button
-                  variant="text"
-                  size="sm"
-                  aria-pressed={following}
-                  onClick={() => onFollow(author)}
-                  className="text-ink!"
-                >
-                  {following ? t.following : t.follow}
-                </Button>
-              </>
-            )}
-          </span>
-          <span className="text-xs text-ink-muted">
+          </div>
+          <span className="truncate text-xs text-ink-muted">
             @{author.handle}
             {post.groupName && (
               <> · {format(t.article.inGroup, { group: post.groupName })}</>
-            )} · {t.article.published} {formatDay(post.publishedAt, now, locale)}
+            )} · {formatDay(post.publishedAt, now, locale)}
             {updated && (
               <>
                 {" "}
@@ -119,12 +101,28 @@ export function PostArticle({ post, now, showFollow, following, onFollow }: Prop
             )}
           </span>
         </div>
+        {showFollow && (
+          <Button
+            variant={following ? "secondary" : "primary"}
+            size="sm"
+            aria-pressed={following}
+            onClick={() => onFollow(author)}
+            className="shrink-0"
+          >
+            {following ? t.following : t.follow}
+          </Button>
+        )}
+      </div>
+
+      <h1 className="mt-5 font-serif text-[24px] leading-8 font-semibold text-ink-read md:text-[28px] md:leading-9">
+        {post.title}
+      </h1>
+
+      <div className="mt-4">
+        <PostText blocks={post.blocks} />
       </div>
 
       {post.image && <PostFigure image={post.image} />}
-      <div className="mt-8">
-        <PostText blocks={post.blocks} dropCap={hasDropCap(post.genre)} />
-      </div>
     </article>
   );
 }

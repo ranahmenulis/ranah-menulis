@@ -53,13 +53,16 @@ const heading = () =>
   screen.findByRole("heading", { level: 1, name: "Hujan Pertama Bulan November" });
 
 describe("PostView", () => {
-  it("shows a plain label and no kind, scope line or end marker", async () => {
-    renderPost(POST);
+  it("shows a simplified Substack/Threads layout without eyebrow, drop cap, or redundant author card", async () => {
+    const { container } = renderPost(POST);
     await heading();
-    expect(screen.getAllByText("Tulisan").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Ditulis oleh")).toBeNull();
     expect(screen.queryByText(/^Prolog/, { selector: "span, a" })).toBeNull();
     expect(screen.queryByText(/hanya bagian ini yang publik/)).toBeNull();
     expect(screen.queryByText("Akhir prolog.")).toBeNull();
+    expect(container.querySelector("article p")?.className ?? "").not.toContain(
+      "first-letter:float-left",
+    );
   });
 
   it("counts comments from the list that can be opened", async () => {

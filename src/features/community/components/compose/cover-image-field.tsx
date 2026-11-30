@@ -22,20 +22,17 @@ export function CoverImageField({ image, dispatch }: Props) {
   const upload = usePostImage((next) => dispatch({ type: "image", image: next }));
   const altMissing = image !== null && image.alt.trim() === "";
   return (
-    <fieldset className="grid gap-3">
-      <legend className="mb-1 text-sm font-medium">
-        {t.legend} <span className="font-normal text-ink-muted">{t.optional}</span>
-      </legend>
+    <div className="grid gap-3">
       {image ? (
-        <div className="grid gap-3">
-          {/* A data URL made on this device; nothing to optimise. */}
+        <div className="grid gap-3 rounded-xl border border-line bg-canvas/50 p-3.5">
+          {/* A data URL or Storage URL; already resized on this device. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={image.src}
             alt=""
             width={image.width}
             height={image.height}
-            className="block aspect-3/2 w-full max-w-xs bg-subtle object-cover"
+            className="block aspect-3/2 w-full max-w-sm rounded-xl bg-subtle object-cover"
           />
           <Field
             id="post-image-alt"
@@ -54,7 +51,7 @@ export function CoverImageField({ image, dispatch }: Props) {
               }
             />
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <FilePickButton kind="image" label={t.change} onPick={upload.pick}>
               {t.change}
             </FilePickButton>
@@ -69,14 +66,14 @@ export function CoverImageField({ image, dispatch }: Props) {
               {t.remove}
             </Button>
           </div>
+          <p className="text-xs text-ink-muted">{t.publicNote}</p>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <FilePickButton kind="image" label={t.add} onPick={upload.pick} disabled={upload.busy}>
             <ImageSquare size={18} aria-hidden />
             {upload.busy ? t.processing : t.add}
           </FilePickButton>
-          <p className="text-xs text-ink-muted">{t.formats}</p>
         </div>
       )}
       {upload.error && (
@@ -84,7 +81,6 @@ export function CoverImageField({ image, dispatch }: Props) {
           {upload.error}
         </p>
       )}
-      {image && <p className="text-xs text-ink-muted">{t.publicNote}</p>}
-    </fieldset>
+    </div>
   );
 }

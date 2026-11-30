@@ -65,6 +65,7 @@ describe("ComposeView, the simple form", () => {
     expect(screen.queryByText("Jenis")).toBeNull();
     expect(screen.queryByText("Siapa yang bisa membaca")).toBeNull();
     expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByText("Pratinjau untuk pembaca")).toBeNull();
     expect(screen.getByRole("button", { name: /Tambah gambar/ })).toBeTruthy();
     expect(publish().disabled).toBe(true);
   });
