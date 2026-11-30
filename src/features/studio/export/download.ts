@@ -1,5 +1,5 @@
 /** A file name from a document title: no characters a file system refuses, never empty. */
-export function exportFileName(title: string, extension: "txt" | "pdf"): string {
+export function exportFileName(title: string, extension: "txt" | "pdf" | "docx"): string {
   const base = title
     .trim()
     .replace(/[\/:*?"<>|\u0000-\u001f]/g, " ")

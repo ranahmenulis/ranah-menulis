@@ -116,8 +116,40 @@ export const studioDocuments = {
       note: "Dokumen",
       noteHint:
         "Tulisan lepas yang langsung dibuka di halaman tulis. Cocok untuk ide atau catatan kajian.",
+      import: "Impor",
+      importHint:
+        "Unggah file dari Microsoft Word (.docx) atau ekspor Google Docs (.docx, .html, .txt).",
       book: "Buku",
       bookHint: "Naskah berbab, dengan judul dan sampul.",
+    },
+    importDocument: {
+      title: "Impor dokumen",
+      description:
+        "Pilih file dari Microsoft Word (.docx) atau hasil unduhan Google Docs (.docx, .html, .txt) untuk dibuka sebagai dokumen baru di Studio.",
+      fileLabel: "Pilih file",
+      dropHint: "Klik untuk memilih file, atau seret ke sini",
+      formatsHint: "Mendukung .docx, .html, dan .txt (maks. 10 MB)",
+      changeFile: "Ganti file",
+      reading: "Membaca isi dokumen…",
+      summary: "{words} kata · {paragraphs} paragraf",
+      formatNote:
+        "Format standar Studio (judul, paragraf, tebal, miring, kutipan, daftar) dipertahankan; elemen di luar itu dirapikan menjadi teks.",
+      titleLabel: "Judul dokumen",
+      titlePlaceholder: "Tanpa judul",
+      back: "Kembali",
+      submit: "Impor & buka",
+      importing: "Menyimpan…",
+      done: "Dokumen berhasil diimpor.",
+      saveFailed: "Dokumen gagal disimpan. Coba lagi.",
+      errors: {
+        unsupported:
+          "Format file belum didukung. Gunakan .docx (Microsoft Word / Google Docs), .html, atau .txt.",
+        tooLarge:
+          "Ukuran dokumen terlalu besar untuk disimpan di Studio (maks. 10 MB / 2 MB teks).",
+        empty: "File ini tidak memiliki teks yang bisa diimpor.",
+        corrupt:
+          "File tidak bisa dibaca. Pastikan berkas .docx atau teks tidak rusak lalu coba lagi.",
+      },
     },
     newFolder: { title: "Folder baru", label: "Nama folder", submit: "Buat folder" },
     renameFolder: { title: "Ganti nama folder", label: "Nama folder", submit: "Simpan" },

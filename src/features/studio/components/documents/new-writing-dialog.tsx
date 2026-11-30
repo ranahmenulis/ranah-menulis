@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, NotePencil } from "@phosphor-icons/react/dist/ssr";
+import { BookOpen, NotePencil, UploadSimple } from "@phosphor-icons/react/dist/ssr";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { useT } from "@/lib/i18n/provider";
 import { studioStore } from "../../storage/store";
 import { workHref } from "../../works";
 import { BookDialog } from "../book/book-dialog";
+import { ImportDocumentDialog } from "./import-document-dialog";
 
 function Choice({
   icon,
@@ -53,7 +54,35 @@ export function NewWritingDialog({
 }) {
   const t = useT().studioDocuments.dialogs;
   const router = useRouter();
-  const [step, setStep] = useState<"choose" | "book">("choose");
+  const [step, setStep] = useState<"choose" | "import" | "book">("choose");
+
+  if (step === "import") {
+    return (
+      <ImportDocumentDialog
+        onBack={() => setStep("choose")}
+        onClose={onClose}
+        onSubmit={async ({ title, content, words }) => {
+          const now = Date.now();
+          const created = await studioStore.duplicate(
+            {
+              id: "import-draft",
+              title,
+              content,
+              wordCount: words,
+              version: 1,
+              updatedAt: now,
+              createdAt: now,
+              ...(collectionId ? { folderId: collectionId } : {}),
+            },
+            title,
+          );
+          // Close first: a modal left open on the cached page would make the next page inert.
+          onClose();
+          router.push(`/studio/${created.id}`);
+        }}
+      />
+    );
+  }
 
   if (step === "book") {
     return (
@@ -96,6 +125,12 @@ export function NewWritingDialog({
             onClose();
             router.push(newDocumentHref(collectionId));
           }}
+        />
+        <Choice
+          icon={<UploadSimple size={22} aria-hidden />}
+          label={t.newWriting.import}
+          hint={t.newWriting.importHint}
+          onSelect={() => setStep("import")}
         />
         <Choice
           icon={<BookOpen size={22} aria-hidden />}

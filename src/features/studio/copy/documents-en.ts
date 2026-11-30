@@ -118,8 +118,39 @@ export const studioDocuments: typeof source = {
       note: "Document",
       noteHint:
         "A single piece that opens straight in the editor. Good for ideas or lecture notes.",
+      import: "Import",
+      importHint:
+        "Upload a file from Microsoft Word (.docx) or a Google Docs export (.docx, .html, .txt).",
       book: "Book",
       bookHint: "A manuscript in chapters, with a title and a cover.",
+    },
+    importDocument: {
+      title: "Import document",
+      description:
+        "Choose a file from Microsoft Word (.docx) or a Google Docs download (.docx, .html, .txt) to open as a new Studio document.",
+      fileLabel: "Choose file",
+      dropHint: "Click to choose a file, or drop it here",
+      formatsHint: "Supports .docx, .html, and .txt (max 10 MB)",
+      changeFile: "Choose another file",
+      reading: "Reading document…",
+      summary: "{words} words · {paragraphs} paragraphs",
+      formatNote:
+        "Standard Studio formatting (headings, paragraphs, bold, italic, quotes, lists) is kept; other elements are simplified to text.",
+      titleLabel: "Document title",
+      titlePlaceholder: "Untitled",
+      back: "Back",
+      submit: "Import & open",
+      importing: "Saving…",
+      done: "Document imported.",
+      saveFailed: "The document could not be saved. Try again.",
+      errors: {
+        unsupported:
+          "This file format is not supported. Use .docx (Microsoft Word / Google Docs), .html, or .txt.",
+        tooLarge: "This document is too large for Studio (max 10 MB file / 2 MB text).",
+        empty: "No readable text was found in this file.",
+        corrupt:
+          "This file could not be read. Check that the .docx or text file is not damaged and try again.",
+      },
     },
     newFolder: { title: "New folder", label: "Folder name", submit: "Create folder" },
     renameFolder: { title: "Rename folder", label: "Folder name", submit: "Save" },
