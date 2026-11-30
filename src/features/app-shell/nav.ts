@@ -121,7 +121,7 @@ export function mobileTitle(pathname: string): string | null {
   return pathname.startsWith(PROJECTS_HREF) ? "Projects" : null;
 }
 
-/** The round write button is shown on Beranda and the Studio document list only. */
+/** The round write button is shown on the Studio document list only (FB-3011-27). */
 export function showsWriteButton(pathname: string): boolean {
-  return pathname === HOME_HREF || pathname === STUDIO_HREF;
+  return pathname === STUDIO_HREF;
 }

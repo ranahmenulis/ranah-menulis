@@ -94,10 +94,13 @@ describe("AppShell", () => {
     expect(column.hasAttribute("inert")).toBe(false);
   });
 
-  it("shows the round write button on Beranda and the list, but not on Streak", () => {
-    renderAt("/beranda");
+  it("shows the round write button on the Studio document list, not on Beranda or Streak", () => {
+    renderAt("/studio");
     const fab = screen.getByRole("button", { name: "Tulis catatan atau buku baru" });
     expect(fab.className).toContain("rounded-full");
+    cleanup();
+    renderAt("/beranda");
+    expect(screen.queryByRole("button", { name: "Tulis catatan atau buku baru" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Cari/i })).toBeNull();
     cleanup();
     renderAt("/studio/streak");
@@ -105,7 +108,7 @@ describe("AppShell", () => {
   });
 
   it("asks for a note or a book before writing", () => {
-    renderAt("/beranda");
+    renderAt("/studio");
     fireEvent.click(screen.getByRole("button", { name: "Tulis catatan atau buku baru" }));
     expect(screen.getByRole("heading", { name: "Mau menulis apa?" })).toBeTruthy();
   });

@@ -48,3 +48,11 @@ next-env.d.ts
 .npm-install.log
 !.env.example
 /supabase/.temp/
+
+# gambar & folder referensi feedback WA lokal
+/docs/referensi/feedback-wa-*/
+/docs/referensi/**/*.png
+/docs/referensi/**/*.jpg
+/docs/referensi/**/*.jpeg
+/docs/referensi/**/*.webp
+/docs/referensi/**/*.gif

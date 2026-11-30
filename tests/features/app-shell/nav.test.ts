@@ -34,8 +34,8 @@ describe("navigation", () => {
     expect(mobileTitle("/projects")).toBe("Projects");
   });
 
-  it("shows the write button on Beranda and the document list, not on Streak", () => {
-    expect(showsWriteButton("/beranda")).toBe(true);
+  it("shows the write button on the Studio document list, not on Beranda or Streak", () => {
+    expect(showsWriteButton("/beranda")).toBe(false);
     expect(showsWriteButton("/studio")).toBe(true);
     expect(showsWriteButton("/studio/streak")).toBe(false);
   });
