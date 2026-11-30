@@ -4,14 +4,15 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **30 November 2026** (paling akhir: **Tahap 4 selesai di lokal (`7afbcdd`)** — penyederhanaan `/tulis` dan `/postingan/[id]` ala Substack/Threads (`FB-3011-06`, `FB-3011-07`, acuan `FB-3011-21`); `docs/monitoring-feedback.csv` dan Google Sheets tab `Feedback` sudah diperbarui; berikutnya Tahap 5 Ekspor DOCX & Impor Word/Google Docs atau push `main`).
+Terakhir diperbarui: **30 November 2026** (paling akhir: **Tahap 4 selesai di lokal (`7afbcdd`, `78d7442`, `6e20c4d`)** — penyederhanaan `/tulis` dan `/postingan/[id]` ala Substack/Threads (`FB-3011-06`, `FB-3011-07`, `FB-3011-21`); `docs/monitoring-feedback.csv` dan Google Sheets tab `Feedback` sudah diperbarui; 4 commit lokal di atas `origin/main` belum di-push; berikutnya **Tahap 5** `FB-3011-13` Ekspor PDF/DOCX & `FB-3011-14` Impor Word/Google Docs).
 
 ## 1. Posisi sekarang
 
-- **Tahap 4 feedback 30 November 2026 selesai di lokal (`7afbcdd`, belum di-push).**
+- **Tahap 4 feedback 30 November 2026 selesai di lokal (`7afbcdd`, docs `78d7442` & `6e20c4d`; 4 commit di atas `origin/main` belum di-push).**
   1. `FB-3011-06` (acuan `FB-3011-21`): `PreviewPanel` & tesnya dihapus; `ComposeForm` diubah menjadi satu kolom tunggal ringan ala Substack/Threads dengan baris identitas penulis di atas, `DirectEditor` proporsional, lampiran gambar inline (`CoverImageField`), penghitung kata, dan catatan publik ringkas di bawah.
   2. `FB-3011-07` (acuan `FB-3011-21`): `PostArticle` menempatkan baris penulis + tombol `Ikuti` di paling atas, menghapus eyebrow `"Tulisan"` dan drop-cap raksasa; `PostView` menghapus kartu berulang `AuthorCard` (*Ditulis oleh*); `CommentsSection` diratakan tanpa kotak kartu.
-  - **Gate Tahap 4:** Prettier, `npm run typecheck` (0 error), ESLint `src/features/community` & `tests/features/community` (0 error, 0 warning), Vitest 36 berkas (197 tes lulus), dan Chrome CDP lokal port `4000` dengan akun seed (`1280×800` & `390×844`, 0 error JS, 0 overflow). Status `FB-3011-06` & `FB-3011-07` diperbarui ke `Selesai` di `docs/monitoring-feedback.csv` dan Google Sheets (`Feedback`).
+  - **Gate Tahap 4:** Prettier, `npm run typecheck` (0 error), ESLint `src/features/community` & `tests/features/community` (0 error, 0 warning), Vitest 36 berkas (197 tes lulus), dan Chrome CDP lokal port `4000` dengan akun seed (`1280×800` & `390×844`, 0 error JS, 0 overflow). Status `FB-3011-06`, `FB-3011-07`, dan `FB-3011-21` diperbarui ke `Selesai` di `docs/monitoring-feedback.csv` dan Google Sheets (`Feedback`).
+  - **Berikutnya (Tahap 5):** `FB-3011-13` (Ekspor PDF atau DOCX di Editor Studio) dan `FB-3011-14` (Impor Word/Google Docs di dialog *"Mau menulis apa?"*); wajib rencana + persetujuan dulu sebelum mengubah kode. Item `FB-2911-06`, `FB-3011-05`, `FB-2911-10`, dan `FB-3011-19` masih menunggu keputusan.
 
 - **Tahap 3 feedback 30 November 2026 selesai di lokal (`85bdfb9`, 10 item perubahan UI & aturan).**
   1. `FB-3011-01`: `FormatBarView` & `FormatBar` (`studio/components/format/format-bar-view.tsx`, `format-bar.tsx`, `tool-row.tsx`) mendukung mode `compact` (Font, Ukuran huruf, Bold, Italic) yang dirender oleh `StudioEditor` saat `focusMode && !view.showPreview`.
