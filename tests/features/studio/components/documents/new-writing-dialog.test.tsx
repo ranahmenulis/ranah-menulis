@@ -27,16 +27,16 @@ const open = (collectionId: string | null = null, onClose = vi.fn()) => {
 };
 
 describe("NewWritingDialog", () => {
-  it("offers a note and a book", () => {
+  it("offers a document and a book", () => {
     open();
     expect(screen.getByRole("heading", { name: "Mau menulis apa?" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Catatan/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Dokumen/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Buku/ })).toBeTruthy();
   });
 
-  it("opens a note straight in the editor, in the open folder", () => {
+  it("opens a document straight in the editor, in the open folder", () => {
     const onClose = open("rak");
-    fireEvent.click(screen.getByRole("button", { name: /Catatan/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Dokumen/ }));
     expect(onClose).toHaveBeenCalled();
     expect(h.push).toHaveBeenCalledWith("/studio/baru?folder=rak");
   });
