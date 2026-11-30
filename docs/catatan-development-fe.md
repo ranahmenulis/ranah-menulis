@@ -2,6 +2,8 @@
 
 Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyentuh apa pun.** Jangan menebak posisi proyek: kalau yang dicari tidak ada di sini, baca [Catatan Slicing](desain/Catatan%20Slicing.md) (arsip fase slicing) atau tanyakan. Perbarui berkas ini di akhir setiap sesi yang mengubah status.
 
+**Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
+
 Terakhir diperbarui: **30 November 2026** (paling akhir: `003cb7d` di-push ke `origin/main`, uji Vercel profil kosong lulus tanpa error JS, dan perbaikan 6 bug prioritas tinggi Tahap 2 di-commit `bddcc93` di `main` serta status CSV/Google Sheets diperbarui; berikutnya plan Tahap 3 perubahan UI yang jelas; item tertahan menunggu konfirmasi: `FB-2911-06`, `FB-3011-05`, `FB-2911-10`, `FB-2911-19`).
 
 ## 1. Posisi sekarang
