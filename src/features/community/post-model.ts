@@ -61,6 +61,11 @@ export function registerAuthors(list: readonly Author[]): void {
   for (const author of list) authorIndex.set(author.id, author);
 }
 
+/** Returns a fixture or DB-registered author without synthesizing a fallback entry. */
+export function registeredAuthor(id: string): Author | undefined {
+  return authorIndex.get(id);
+}
+
 /**
  * The author behind an id. The reader's own entry follows the saved account (name, username), so
  * a registered account is not shown as the dummy reader. Pass `account` from `useAccount()` in

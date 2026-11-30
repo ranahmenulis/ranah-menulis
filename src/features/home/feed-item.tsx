@@ -1,8 +1,17 @@
 "use client";
 
 import { AuthorAvatar } from "@/features/community/components/author-avatar";
-import { BookmarkSimple, ChatCircle, DotsThree, Heart } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowSquareOut,
+  BookmarkSimple,
+  ChatCircle,
+  Heart,
+  LinkSimple,
+  ShareNetwork,
+} from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import { Menu } from "@/components/ui/menu";
+import { useOptionalToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { formatAgo } from "@/features/community/format-time";
@@ -57,11 +66,35 @@ type Props = {
 export function FeedItem({ post, now, comments, appreciated, saved, onAppreciate, onSave }: Props) {
   const t = useT().home.item;
   const locale = useLocale();
+  const toast = useOptionalToast();
   const postLabel = usePostLabel();
   const author = authorOf(post.authorId);
   const note = isNote(post);
   const href = `/postingan/${post.id}`;
   const link = "text-ink no-underline after:absolute after:inset-0 hover:underline";
+
+  async function copyLink() {
+    try {
+      const url = `${window.location.origin}${href}`;
+      await navigator.clipboard.writeText(url);
+      toast?.({ message: t.linkCopied, key: `copy-${post.id}` });
+    } catch {
+      toast?.({ message: t.linkFailed, tone: "error", key: `copy-${post.id}` });
+    }
+  }
+
+  async function share() {
+    const url = `${window.location.origin}${href}`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: post.title, url });
+      } catch {
+        // Closing the native share sheet is not an error.
+      }
+      return;
+    }
+    await copyLink();
+  }
 
   return (
     <article className="relative grid gap-2.5 border-b border-line py-7 md:py-6">
@@ -130,7 +163,7 @@ export function FeedItem({ post, now, comments, appreciated, saved, onAppreciate
         )}
       </div>
 
-      <div className={cn("relative z-10 flex items-center gap-4", !note && "-mt-1")}>
+      <div className={cn("relative z-10 flex items-center gap-3 md:gap-4", !note && "-mt-1")}>
         <Action
           icon={Heart}
           label={t.appreciate}
@@ -138,10 +171,40 @@ export function FeedItem({ post, now, comments, appreciated, saved, onAppreciate
           pressed={appreciated}
           onClick={onAppreciate}
         />
-        <Action icon={ChatCircle} label={t.comment} count={comments} />
+        <Link
+          href={`${href}#komentar`}
+          aria-label={t.comment}
+          className="flex h-9 items-center gap-1.5 text-[13px] text-ink-muted no-underline hover:text-ink md:text-xs"
+        >
+          <ChatCircle size={20} aria-hidden />
+          <span className="tabular-nums">{comments}</span>
+        </Link>
         <span className="flex-1" />
+        <Action icon={ShareNetwork} label={t.share} onClick={() => void share()} />
         <Action icon={BookmarkSimple} label={t.save} pressed={saved} onClick={onSave} />
-        <Action icon={DotsThree} label={t.more} />
+        <Menu
+          label={t.more}
+          items={[
+            {
+              id: "open",
+              label: t.openPost,
+              icon: <ArrowSquareOut aria-hidden />,
+              href,
+            },
+            {
+              id: "copy",
+              label: t.copyLink,
+              icon: <LinkSimple aria-hidden />,
+              onSelect: () => void copyLink(),
+            },
+            {
+              id: "save",
+              label: saved ? t.unsave : t.save,
+              icon: <BookmarkSimple weight={saved ? "fill" : "regular"} aria-hidden />,
+              onSelect: onSave,
+            },
+          ]}
+        />
       </div>
     </article>
   );

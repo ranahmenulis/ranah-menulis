@@ -4,6 +4,7 @@ import { Trophy } from "@phosphor-icons/react/dist/ssr";
 import { useEffect } from "react";
 import { cn } from "@/lib/cn";
 import { Section } from "@/components/ui/section-card";
+import { useAccount, type Account } from "@/features/account/account-store";
 import { personById } from "@/features/kelola/admin/people";
 import { useToday } from "@/features/studio/hooks/use-today";
 import { format, useT } from "@/lib/i18n/provider";
@@ -21,11 +22,17 @@ type Line = {
   sample: boolean;
 };
 
-function liveLines(group: WritingGroup, reader: string, today: string, writer: string): Line[] {
+function liveLines(
+  group: WritingGroup,
+  reader: string,
+  today: string,
+  writer: string,
+  account: Account,
+): Line[] {
   return boardRows(group, today).map((row) => ({
     key: row.authorId,
     rank: row.rank,
-    name: personById(row.authorId)?.name ?? writer,
+    name: personById(row.authorId, account)?.name ?? writer,
     words: row.words,
     self: row.authorId === reader,
     // Without a server only the reader's own words are real; everyone else is sample data.
@@ -54,6 +61,7 @@ export function CircleBoard({ group, reader }: { group: WritingGroup; reader: st
   const dict = useT().groups;
   const t = dict.board;
   const { number, date } = useFormat();
+  const account = useAccount();
   const today = useToday();
   const state = today ? challengeState(group, today) : null;
   const finished = state === "finished";
@@ -67,7 +75,7 @@ export function CircleBoard({ group, reader }: { group: WritingGroup; reader: st
     ? archivedLines(group, reader, t.leftMember)
     : state === "upcoming"
       ? []
-      : liveLines(group, reader, today, dict.view.writer);
+      : liveLines(group, reader, today, dict.view.writer, account);
   const top = Math.max(0, ...lines.map((line) => line.words));
   const [y, m, d] = (group.startsOn ?? today).split("-").map(Number);
 

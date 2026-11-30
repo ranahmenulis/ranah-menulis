@@ -25,6 +25,12 @@ export const home: typeof source = {
     appreciate: "Appreciate",
     comment: "Comments",
     save: "Save",
+    unsave: "Remove from saved",
+    share: "Share",
+    openPost: "Open post",
+    copyLink: "Copy link",
+    linkCopied: "Link copied.",
+    linkFailed: "Could not copy link.",
     more: "More options",
   },
   today: {

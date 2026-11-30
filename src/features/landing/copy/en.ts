@@ -18,8 +18,9 @@ export const landing: typeof source = {
     signIn: "Sign in",
     cta: "Start Writing",
   },
-  // Translation of the client's 24 Nov 2026 hero words; awaiting the user's review.
+  // Translation of the client's 24 Nov 2026 & 30 Nov 2026 hero words; awaiting the user's review.
   hero: {
+    eyebrow: "Writers Development Platform",
     titleLines: ["From Beginning Writer,", "to a Writer Who Creates."],
     lead: "Grow your writing skills and turn your writing into real work.",
     cta: "Start Your Writing Journey",

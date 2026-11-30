@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useSession } from "@/lib/auth/session-context";
+import { readSupabasePublicEnv } from "@/lib/env";
+import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n/provider";
 import { useAccount, type AccountProfile } from "../account-store";
 import { useHydrated } from "../hooks/use-hydrated";
@@ -67,8 +69,28 @@ export function OnboardingView() {
   const visitor = session?.status === "guest";
 
   // The profile belongs to an account: a visitor (an old link, a signed-out tab) signs in first.
+  // When Supabase is configured, verify there is no fresh browser session waiting for router.refresh().
   useEffect(() => {
-    if (visitor) router.replace(withNext(SIGN_IN_HREF, next));
+    if (!visitor) return;
+    let active = true;
+    async function check() {
+      if (readSupabasePublicEnv()) {
+        try {
+          const { data } = await createClient().auth.getSession();
+          if (data.session) {
+            if (active) router.refresh();
+            return;
+          }
+        } catch {
+          // Fall through to sign-in redirect if session check fails.
+        }
+      }
+      if (active) router.replace(withNext(SIGN_IN_HREF, next));
+    }
+    void check();
+    return () => {
+      active = false;
+    };
   }, [visitor, router, next]);
 
   return (

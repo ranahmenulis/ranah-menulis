@@ -38,6 +38,11 @@ export function useToast() {
   return toast;
 }
 
+/** Variant of `useToast` for shared card components that may render inside static previews or tests. */
+export function useOptionalToast() {
+  return useContext(ToastContext);
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<ToastEntry[]>([]);
   const counter = useRef(0);

@@ -25,8 +25,9 @@ export const landing = {
     // Client (Wafiy, 24 Nov 2026): one primary call to action. It still leads to the waitlist.
     cta: "Mulai Menulis",
   },
-  // Hero words from the client (Wafiy, 24 Nov 2026), replacing the brief v3 headline.
+  // Hero words from the client (Wafiy, 24 Nov 2026 & 30 Nov 2026), replacing the brief v3 headline.
   hero: {
+    eyebrow: "Writers Development Platform",
     // Two lines in one face (25 Nov 2026, Fahmi and Wafiy: simpler hero, no pill, no countries).
     titleLines: ["Dari Penulis Pemula,", "Menjadi Penulis yang Berkarya."],
     // The client's sentence with the middle items deleted, not rewritten.

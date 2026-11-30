@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Menu, type MenuEntry } from "@/components/ui/menu";
 
@@ -88,5 +88,13 @@ describe("Menu", () => {
     expect(screen.getByRole("menuitem", { name: "Hapus permanen" }).className).toContain(
       "text-danger",
     );
+  });
+
+  it("allows long menu labels to wrap on narrow screens without truncating", () => {
+    setup([{ id: "prefs", label: "Tampilan & bahasa", onSelect: () => {} }]);
+    const item = screen.getByRole("menuitem", { name: "Tampilan & bahasa" });
+    const label = within(item).getByText("Tampilan & bahasa");
+    expect(label.className).toContain("max-md:whitespace-normal");
+    expect(label.className).toContain("md:truncate");
   });
 });

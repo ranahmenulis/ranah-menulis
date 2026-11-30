@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ME_ID } from "@/features/kelola/identity";
+import { resetAccount, saveAccount } from "@/features/account/account-store";
 import { auditLog } from "@/features/kelola/audit/audit-log";
 import { suspensions } from "@/features/kelola/admin/role-store";
 import { GroupSettingsDialog } from "@/features/community/groups/components/group-dialogs";
@@ -30,6 +31,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetAccount();
   writingGroups.reset();
   auditLog.reset();
   suspensions.reset();
@@ -106,5 +108,33 @@ describe("group screens", () => {
     expect(screen.getByText("Lingkar ini tidak tersedia.")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Grup Penulis Pesisir" })).toBeNull();
     expect(screen.queryByText(/Hafiz Rahman/)).toBeNull();
+  });
+
+  it("shows the active signed-in creator name and handle instead of Rinjani Putri", async () => {
+    saveAccount({
+      registered: true,
+      profile: { name: "Ibnul Wafiy", username: "ibnulwafiy", bio: "", genres: [], avatar: null },
+    });
+    const created = writingGroups.read();
+    const customId = "circle-wafiy";
+    writingGroups.write([
+      ...created,
+      {
+        id: customId,
+        name: "PPI UEA Menulis",
+        description: "",
+        visibility: "publik",
+        code: "UEA2026",
+        members: [{ authorId: ME_ID, membershipId: "m-wafiy", admin: true }],
+        invites: [],
+        requests: [],
+        progress: [],
+        hiddenPosts: [],
+      },
+    ]);
+
+    render(<GroupView id={customId} />);
+    expect(await screen.findByText(/Ibnul Wafiy · @ibnulwafiy/)).toBeTruthy();
+    expect(screen.queryByText(/Rinjani Putri/)).toBeNull();
   });
 });

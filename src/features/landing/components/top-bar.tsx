@@ -3,7 +3,6 @@
 import { List } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/button";
 import { LanguageMenu } from "@/components/ui/language-menu";
 import { Menu } from "@/components/ui/menu";
 import { Wordmark } from "@/components/ui/logo";
@@ -12,6 +11,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
 import { SIGN_IN_HREF } from "@/features/account/redirect";
+import { AnchorButtonLink, scrollToHashTarget } from "./anchor-button-link";
 import { Wrap } from "./layout";
 
 type Mode = "top" | "scrolled-hero" | "scrolled" | "wait";
@@ -94,14 +94,14 @@ export function TopBar() {
             {copy.signIn}
           </Link>
           {/* 44px tall on touch widths (client: comfortable touch areas). */}
-          <ButtonLink
+          <AnchorButtonLink
             href="#daftar"
             size="sm"
             className="lp-btn max-md:h-11"
             variant={mode === "scrolled" ? "primary" : "secondary"}
           >
             {copy.cta}
-          </ButtonLink>
+          </AnchorButtonLink>
           <div className="flex items-center max-md:hidden">
             <LanguageMenu />
             <ThemeToggle />
@@ -124,7 +124,7 @@ export function TopBar() {
                   id,
                   label,
                   onSelect: () => {
-                    window.location.hash = id;
+                    if (!scrollToHashTarget(`#${id}`)) window.location.hash = id;
                   },
                 })),
                 { type: "separator" as const, id: "sections-sep" },
