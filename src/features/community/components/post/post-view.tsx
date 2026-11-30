@@ -14,7 +14,6 @@ import { mark } from "../../storage/post-store";
 import { postStore } from "../../storage/store";
 import { CommentsSection } from "./comments-section";
 import { PostActionBar, PostMobileBar } from "./post-action-bar";
-import { AuthorCard } from "./author-card";
 import { PostArticle } from "./post-article";
 import { GuestAside, PostError, PostGone, PostSkeleton } from "./post-states";
 import { RelatedPosts } from "./related-posts";
@@ -104,7 +103,7 @@ export function PostView({ postId }: { postId: string }) {
 
   return (
     <div className="mx-auto flex max-w-266 justify-center gap-16 md:pt-4">
-      <div className="w-full max-w-170 min-w-0">
+      <div className="w-full max-w-164 min-w-0">
         <PostArticle
           post={post}
           now={data.now}
@@ -112,20 +111,16 @@ export function PostView({ postId }: { postId: string }) {
           following={data.following(post.authorId)}
           onFollow={(a) => actions.follow(a.id, a.name)}
         />
-        <PostActionBar {...bar} />
-        <p className="mt-3 text-xs text-ink-muted">
+        <p className="mt-5 text-xs text-ink-muted">
           {format(t.meta, {
             appreciations: post.appreciations.toLocaleString(locale === "en" ? "en-US" : "id-ID"),
             comments: String(commentCount),
             time: formatAbsolute(post.publishedAt, data.now, locale),
           })}
         </p>
-        <AuthorCard
-          author={author}
-          showFollow={post.authorId !== ME_ID}
-          following={data.following(post.authorId)}
-          onFollow={(a) => actions.follow(a.id, a.name)}
-        />
+        <div className="mt-3">
+          <PostActionBar {...bar} />
+        </div>
         <CommentsSection post={post} data={data} guest={guest} actions={actions} />
         <RelatedPosts
           posts={moreFromAuthor}
