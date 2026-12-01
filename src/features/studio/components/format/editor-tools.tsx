@@ -18,7 +18,7 @@ type Props = {
 /** The row under the editor bar: the format toolbar while writing, only the mode switch in the preview. */
 export function EditorTools({ editor, mode, onModeChange, layout, onLayoutChange }: Props) {
   const modeSwitch = <ModeSwitch mode={mode} onChange={onModeChange} />;
-  if (mode === "preview") return <ToolRow>{modeSwitch}</ToolRow>;
+  if (mode === "preview") return <ToolRow even>{modeSwitch}</ToolRow>;
   return (
     <FormatBar
       editor={editor}

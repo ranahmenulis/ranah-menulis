@@ -78,7 +78,7 @@ export function PagePreview({
   const sheets = pages.length > 0 ? pages : [{ start: 0, height: 0 }];
 
   return (
-    <section ref={wrapRef} aria-label={t.region} className="mx-auto grid w-full max-w-full gap-6">
+    <section ref={wrapRef} aria-label={t.region} className="mx-auto grid w-full max-w-full gap-8">
       <p className="text-center text-xs text-ink-muted">{t.note}</p>
       <div
         ref={measureRef}
