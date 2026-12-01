@@ -151,6 +151,7 @@ export function GroupSettingsDialog({
           <Textarea
             id={descriptionId}
             ref={description}
+            rows={2}
             value={input.description}
             onChange={(event) => setInput({ ...input, description: event.target.value })}
             aria-invalid={Boolean(errors?.description)}

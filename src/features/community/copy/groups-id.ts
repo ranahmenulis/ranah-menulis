@@ -26,9 +26,9 @@ export const groups = {
     hero: {
       body: "Ruang kecil untuk saling membaca tulisan dan berbagi progres dengan penulis yang kamu percaya.",
       mine: "lingkar yang kamu ikuti",
-      public: "lingkar publik",
+      public: "lingkar tersedia",
       invitations: "Undangan",
-      publicStat: "Lingkar publik",
+      publicStat: "Lingkar tersedia",
     },
   },
   invitations: {
@@ -144,16 +144,16 @@ export const groups = {
     kindLocked: "Jenis dan tanggal tidak bisa diubah setelah lingkar dibuat.",
     startLabel: "Tanggal mulai",
     endsHint: "Berakhir pada {end}.",
-    privateOption: "Privat · tampil di Jelajahi, butuh persetujuan admin",
-    publicOption: "Publik · tampil di Jelajahi, bisa diikuti langsung",
-    unlistedOption: "Privat – Unlisted · eksklusif B2B (kode & tautan undangan)",
+    privateOption: "Privat · tampil di Jelajahi (perlu persetujuan)",
+    publicOption: "Publik · tampil di Jelajahi (langsung gabung)",
+    unlistedOption: "Unlisted · khusus B2B (kode & tautan)",
     logoLabel: "Logo lingkar",
     logoHint: "Opsional. JPG, PNG, atau WebP; tampil di kartu dan halaman lingkar.",
     logoPick: "Pilih logo",
     logoChange: "Ganti logo",
     logoRemove: "Hapus logo",
     notice:
-      "[usulan] Anggota dapat melihat nama pengguna, judul dokumen, dan progres yang kamu pilih untuk dibagikan.",
+      "Anggota dapat melihat nama pengguna, judul dokumen, dan progres yang kamu pilih untuk dibagikan.",
     codeTitle: "Gabung dengan kode",
     codeBody:
       "Masukkan Access Code atau kode undangan yang diberikan oleh organisasi atau Admin Lingkar.",

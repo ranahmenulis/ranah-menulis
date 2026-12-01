@@ -59,17 +59,20 @@ export function GroupAccessPanel({
   }
 
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-1.5">
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <p>
-            {t.code} <code className="font-medium">{group.code}</code>
-          </p>
+    <div className="grid gap-3">
+      <div className="grid gap-2.5 rounded-xl border border-line bg-subtle/40 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-medium text-ink-muted">{t.code}</span>
           {!codeActive && (
             <span className="inline-flex h-5 items-center rounded-full border border-line px-2 text-xs text-ink-muted">
               {t.codeDisabledBadge}
             </span>
           )}
+        </div>
+        <code className="block truncate rounded-lg bg-surface px-3 py-2 text-sm font-semibold tracking-wider text-ink select-all">
+          {group.code}
+        </code>
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={() => void copyCode()}>
             {copiedCode ? t.codeCopied : t.copyCode}
           </Button>
@@ -88,22 +91,25 @@ export function GroupAccessPanel({
             </>
           )}
         </div>
-        <p className="text-xs text-ink-muted">
+        <p className="text-xs leading-relaxed text-ink-muted">
           {group.visibility === "unlisted" ? t.codeHintUnlisted : t.codeHint}
         </p>
       </div>
 
       {invitePath && (
-        <div className="grid gap-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <p className="min-w-0 wrap-anywhere">
-              {t.inviteLink} <code className="font-medium">{invitePath}</code>
-            </p>
+        <div className="grid gap-2.5 rounded-xl border border-line bg-subtle/40 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium text-ink-muted">{t.inviteLink}</span>
             {!linkActive && (
               <span className="inline-flex h-5 items-center rounded-full border border-line px-2 text-xs text-ink-muted">
                 {t.linkDisabledBadge}
               </span>
             )}
+          </div>
+          <code className="block truncate rounded-lg bg-surface px-3 py-2 text-xs font-medium text-ink-soft select-all">
+            {invitePath}
+          </code>
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => void copyLink()}>
               {copiedLink ? t.linkCopied : t.copyLink}
             </Button>
@@ -122,7 +128,7 @@ export function GroupAccessPanel({
               </>
             )}
           </div>
-          <p className="text-xs text-ink-muted">{t.linkHint}</p>
+          <p className="text-xs leading-relaxed text-ink-muted">{t.linkHint}</p>
         </div>
       )}
 

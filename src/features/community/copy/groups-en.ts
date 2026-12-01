@@ -27,9 +27,9 @@ export const groups: typeof source = {
     hero: {
       body: "Small rooms to read each other's posts and share progress with writers you trust.",
       mine: "circles you are in",
-      public: "public circles",
+      public: "discoverable circles",
       invitations: "Invitations",
-      publicStat: "Public circles",
+      publicStat: "Explore circles",
     },
   },
   invitations: {
@@ -143,16 +143,15 @@ export const groups: typeof source = {
     kindLocked: "The type and dates cannot be changed after the circle is created.",
     startLabel: "Start date",
     endsHint: "Ends on {end}.",
-    privateOption: "Private · shown in Explore, requires admin approval",
-    publicOption: "Public · shown in Explore, anyone can join directly",
-    unlistedOption: "Private – Unlisted · exclusive B2B (access code & invite link)",
+    privateOption: "Private · in Explore (needs approval)",
+    publicOption: "Public · in Explore (join directly)",
+    unlistedOption: "Unlisted · exclusive B2B (code & link)",
     logoLabel: "Circle logo",
     logoHint: "Optional. JPG, PNG, or WebP; shown on circle cards and hero.",
     logoPick: "Choose logo",
     logoChange: "Change logo",
     logoRemove: "Remove logo",
-    notice:
-      "[proposal] Members can see the username, document title, and progress you choose to share.",
+    notice: "Members can see the username, document title, and progress you choose to share.",
     codeTitle: "Join with a code",
     codeBody:
       "Enter the Access Code or invitation code shared by your organization or Circle Admin.",
