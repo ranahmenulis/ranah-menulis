@@ -1,6 +1,7 @@
 "use client";
 
 import { List } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { LanguageMenu } from "@/components/ui/language-menu";
@@ -9,8 +10,9 @@ import { Wordmark } from "@/components/ui/logo";
 import { usePreferenceEntries } from "@/components/ui/preferences-menu";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
+import { useSession } from "@/lib/auth/session-context";
 import { useT } from "@/lib/i18n/provider";
-import { SIGN_IN_HREF, SIGN_UP_HREF } from "@/features/account/redirect";
+import { AFTER_AUTH_HREF, SIGN_IN_HREF, SIGN_UP_HREF } from "@/features/account/redirect";
 import { scrollToHashTarget } from "./anchor-button-link";
 import { Wrap } from "./layout";
 
@@ -26,6 +28,7 @@ type Mode = "top" | "scrolled-hero" | "scrolled";
 export function TopBar() {
   const [mode, setMode] = useState<Mode>("top");
   const copy = useT().landing.topBar;
+  const signedIn = useSession()?.status === "user";
   const menuRef = useRef<HTMLDivElement>(null);
   const preferences = usePreferenceEntries(menuRef);
   const sections = [
@@ -77,22 +80,24 @@ export function TopBar() {
               {label}
             </a>
           ))}
-          <ButtonLink
-            href={SIGN_IN_HREF}
-            variant="secondary"
-            size="sm"
-            className="lp-btn hidden md:inline-flex"
-          >
-            {copy.signIn}
-          </ButtonLink>
+          {/* Visitors: a plain sign-in link next to one filled button (sign up). Signed in: the
+              one button leads into the app, since the account screens are not for them. */}
+          {!signedIn && (
+            <Link
+              href={SIGN_IN_HREF}
+              className="lp-link hidden text-sm font-medium text-ink-muted hover:text-ink md:inline"
+            >
+              {copy.signIn}
+            </Link>
+          )}
           {/* 44px tall on touch widths (client: comfortable touch areas). */}
           <ButtonLink
-            href={SIGN_UP_HREF}
+            href={signedIn ? AFTER_AUTH_HREF : SIGN_UP_HREF}
             size="sm"
             className="lp-btn max-md:h-11"
             variant={mode === "scrolled" ? "primary" : "secondary"}
           >
-            {copy.cta}
+            {signedIn ? copy.openApp : copy.cta}
           </ButtonLink>
           <div className="flex items-center max-md:hidden">
             <LanguageMenu />
@@ -105,13 +110,17 @@ export function TopBar() {
               label={copy.menu}
               icon={<List size={24} aria-hidden />}
               items={[
-                {
-                  id: "sign-in",
-                  label: copy.signIn,
-                  onSelect: () => {
-                    window.location.href = SIGN_IN_HREF;
-                  },
-                },
+                ...(signedIn
+                  ? []
+                  : [
+                      {
+                        id: "sign-in",
+                        label: copy.signIn,
+                        onSelect: () => {
+                          window.location.href = SIGN_IN_HREF;
+                        },
+                      },
+                    ]),
                 ...sections.map(([id, label]) => ({
                   id,
                   label,

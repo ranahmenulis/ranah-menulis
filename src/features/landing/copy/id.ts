@@ -24,6 +24,8 @@ export const landing = {
     signIn: "Masuk",
     // Client (Wafiy, 24 Nov 2026): one primary call to action. It still leads to the waitlist.
     cta: "Mulai Menulis",
+    // Shown instead of Masuk and Mulai Menulis once signed in.
+    openApp: "Buka Beranda",
   },
   // Hero words from the client (Wafiy, 24 Nov 2026 & 30 Nov 2026), replacing the brief v3 headline.
   hero: {
@@ -33,7 +35,10 @@ export const landing = {
     // The client's sentence with the middle items deleted, not rewritten.
     lead: "Kembangkan kemampuan menulismu dan wujudkan tulisanmu menjadi karya nyata.",
     cta: "Mulai Perjalanan Menulis",
+    // Scrolls to the ecosystem section; the app is reached through sign-up (no guest entry).
     secondary: "Jelajahi RanahMenulis",
+    // Primary button once signed in.
+    ctaApp: "Lanjut Menulis",
   },
   // Sample manuscript shown on the hero stage.
   doc: {

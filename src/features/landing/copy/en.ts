@@ -17,6 +17,7 @@ export const landing: typeof source = {
     faq: "FAQ",
     signIn: "Sign in",
     cta: "Start Writing",
+    openApp: "Open Home",
   },
   // Translation of the client's 24 Nov 2026 & 30 Nov 2026 hero words; awaiting the user's review.
   hero: {
@@ -25,6 +26,7 @@ export const landing: typeof source = {
     lead: "Grow your writing skills and turn your writing into real work.",
     cta: "Start Your Writing Journey",
     secondary: "Explore RanahMenulis",
+    ctaApp: "Continue Writing",
   },
   doc: {
     title: "What Grandma Waited For Beneath the Water Apple Tree",

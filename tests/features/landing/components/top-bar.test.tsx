@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { TopBar } from "@/features/landing/components/top-bar";
+import { SessionProvider } from "@/lib/auth/session-context";
 
 afterEach(cleanup);
 
@@ -14,6 +15,21 @@ describe("landing top bar", () => {
   it("offers a plain sign-in link that does not compete with the call to action", () => {
     render(<TopBar />);
     expect(screen.getByRole("link", { name: "Masuk" }).getAttribute("href")).toBe("/masuk");
+  });
+
+  it("offers someone signed in one button into the app, without sign-in or sign-up", () => {
+    render(
+      <SessionProvider value={{ status: "user", userId: "u1", platformRoles: [] }}>
+        <TopBar />
+      </SessionProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Buka Beranda" }).getAttribute("href")).toBe(
+      "/beranda",
+    );
+    expect(screen.queryByRole("link", { name: "Masuk" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Mulai Menulis" })).toBeNull();
+    const menu = screen.getByRole("menu", { name: "Menu halaman", hidden: true });
+    expect(within(menu).queryByRole("menuitem", { name: "Masuk", hidden: true })).toBeNull();
   });
 
   it("puts sections, theme, and language in the one narrow-screen menu", () => {

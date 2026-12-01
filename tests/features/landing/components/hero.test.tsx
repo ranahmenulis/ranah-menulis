@@ -1,5 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { SessionProvider } from "@/lib/auth/session-context";
 import { Hero } from "@/features/landing/components/hero";
 import { landing } from "@/features/landing/copy/id";
 import { MOTION_CLASS } from "@/features/landing/motion/motion-env";
@@ -22,7 +23,7 @@ describe("hero", () => {
     expect(title.innerHTML).not.toContain("lp-hero-serif");
   });
 
-  it("shows Writers Development Platform plainly, one filled button and an app link", () => {
+  it("shows Writers Development Platform plainly, one filled button and a link to the sections", () => {
     renderHero();
     expect(screen.getByText("Writers Development Platform")).toBeTruthy();
     expect(screen.queryByText(/Indonesia · Malaysia/)).toBeNull();
@@ -30,8 +31,21 @@ describe("hero", () => {
       screen.getByRole("link", { name: "Mulai Perjalanan Menulis" }).getAttribute("href"),
     ).toBe("/daftar");
     expect(screen.getByRole("link", { name: "Jelajahi RanahMenulis" }).getAttribute("href")).toBe(
+      "#ekosistem",
+    );
+  });
+
+  it("leads someone signed in straight into the app with one button", () => {
+    render(
+      <SessionProvider value={{ status: "user", userId: "u1", platformRoles: [] }}>
+        <Hero copy={landing.hero} studio={landing.studio} />
+      </SessionProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Lanjut Menulis" }).getAttribute("href")).toBe(
       "/beranda",
     );
+    expect(screen.queryByRole("link", { name: "Mulai Perjalanan Menulis" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Jelajahi RanahMenulis" })).toBeNull();
   });
 
   it("stands the editor at rest without landing motion", () => {
