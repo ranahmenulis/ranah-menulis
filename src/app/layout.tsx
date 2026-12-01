@@ -42,9 +42,22 @@ const times = Tinos({
   display: "swap",
 });
 
+const DESCRIPTION = "Ekosistem digital untuk menulis, komunitas literasi, dan penerbitan buku.";
+
 export const metadata: Metadata = {
+  // Absolute base so the link preview image (opengraph-image.png) resolves to a full address.
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://ranah-menulis.vercel.app",
+  ),
   title: "RanahMenulis",
-  description: "Ekosistem digital untuk menulis, komunitas literasi, dan penerbitan buku.",
+  description: DESCRIPTION,
+  openGraph: {
+    siteName: "RanahMenulis",
+    title: "RanahMenulis",
+    description: DESCRIPTION,
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: "RanahMenulis", description: DESCRIPTION },
 };
 
 // cover lets the page draw under the notch; the bars pad themselves with --safe-top. The status

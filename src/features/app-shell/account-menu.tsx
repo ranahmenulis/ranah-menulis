@@ -1,22 +1,31 @@
 "use client";
 
-import { BookmarkSimple, Bug, GearSix, ShieldCheck, User } from "@phosphor-icons/react/dist/ssr";
+import {
+  BookmarkSimple,
+  Bug,
+  GearSix,
+  ShieldCheck,
+  SignOut,
+  User,
+} from "@phosphor-icons/react/dist/ssr";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
+import { useOptionalToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
 import { useAccount } from "@/features/account/account-store";
 import { KELOLA_HREF, areasFor } from "@/features/kelola/access";
 import { useEffectiveRoles } from "@/features/kelola/use-effective-roles";
-import { SETTINGS_HREF } from "@/features/account/redirect";
+import { useAuthGateway } from "@/features/account/auth-gateway-context";
+import { SETTINGS_HREF, SIGN_IN_HREF } from "@/features/account/redirect";
 import { useOwnProfileHref } from "@/features/account/use-own-profile-href";
 import { ReportProblemDialog } from "@/features/support/components/report-problem-dialog";
 import { DUMMY_USER, SAVED_HREF } from "./nav";
 
 /**
- * The avatar in the top bar opens a menu: own profile, Tersimpan, account settings, report a problem, and (phones only, for role holders) Kelola. Phones have
+ * The avatar in the top bar opens a menu: own profile, Tersimpan, account settings, report a problem, sign out, and (phones only, for role holders) Kelola. Phones have
  * no Profil tab in the bottom bar (client, 22 November 2026), so this is how they reach all three.
  */
 export function AccountMenu({ className }: { className?: string }) {
@@ -27,6 +36,18 @@ export function AccountMenu({ className }: { className?: string }) {
   const account = useAccount();
   const ownProfile = useOwnProfileHref();
   const router = useRouter();
+  const toast = useOptionalToast();
+  const gateway = useAuthGateway();
+  const settings = useT().account.settings;
+
+  async function signOut() {
+    await gateway.signOut();
+    // The server reads the (now empty) session again, so every screen shows the signed-out view.
+    router.refresh();
+    toast?.({ message: settings.signedOut, key: "signed-out" });
+    router.push(SIGN_IN_HREF);
+  }
+
   return (
     <>
       <Menu
@@ -75,6 +96,13 @@ export function AccountMenu({ className }: { className?: string }) {
             label: report,
             icon: <Bug aria-hidden />,
             onSelect: () => setReporting(true),
+          },
+          { type: "separator" as const, id: "sign-out-sep" },
+          {
+            id: "sign-out",
+            label: settings.signOut,
+            icon: <SignOut aria-hidden />,
+            onSelect: () => void signOut(),
           },
         ]}
       />

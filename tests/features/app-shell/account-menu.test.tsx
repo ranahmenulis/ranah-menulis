@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountMenu } from "@/features/app-shell/account-menu";
 import { installDialogShim } from "@/test/dialog-shim";
@@ -6,11 +6,16 @@ import { installDialogShim } from "@/test/dialog-shim";
 installDialogShim();
 
 const push = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/beranda" }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, refresh }),
+  usePathname: () => "/beranda",
+}));
 
 afterEach(() => {
   cleanup();
   push.mockClear();
+  refresh.mockClear();
 });
 
 describe("AccountMenu", () => {
@@ -18,7 +23,13 @@ describe("AccountMenu", () => {
     render(<AccountMenu />);
     fireEvent.click(screen.getByRole("button", { name: "Menu akun" }));
     const items = screen.getAllByRole("menuitem").map((n) => n.textContent);
-    expect(items).toEqual(["Profil saya", "Tersimpan", "Pengaturan akun", "Laporkan masalah"]);
+    expect(items).toEqual([
+      "Profil saya",
+      "Tersimpan",
+      "Pengaturan akun",
+      "Laporkan masalah",
+      "Keluar",
+    ]);
   });
 
   it("adds Kelola for role holders only", () => {
@@ -45,5 +56,13 @@ describe("AccountMenu", () => {
     expect(push).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Batal" }));
     expect(screen.queryByRole("dialog", { name: "Laporkan masalah" })).toBeNull();
+  });
+
+  it("signs out, refreshes the session, and leaves for the sign-in screen", async () => {
+    render(<AccountMenu />);
+    fireEvent.click(screen.getByRole("button", { name: "Menu akun" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Keluar" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/masuk"));
+    expect(refresh).toHaveBeenCalled();
   });
 });
