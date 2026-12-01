@@ -50,13 +50,12 @@ function Actions({
   onAppreciate,
   onSave,
   onShare,
-  compact,
-}: Props & { compact: boolean }): ReactNode {
+}: Props): ReactNode {
   const t = useT().post.bar;
   // Bumped only when the heart is switched on, so it pops for that moment and never on load.
   const [pops, setPops] = useState(0);
   const count = (n: number) => <span className="tabular-nums">{n.toLocaleString("id-ID")}</span>;
-  const text = (label: string) => (compact ? null : label);
+  const desktopText = (label: string) => <span className="max-md:hidden">{label}</span>;
   return (
     <>
       <Button
@@ -76,7 +75,7 @@ function Actions({
           aria-hidden
           className={cn(pressIcon, appreciated && pops > 0 && "rm-heart-pop")}
         />
-        {text(`${t.appreciate} `)}
+        {desktopText(`${t.appreciate} `)}
         {count(appreciations)}
       </Button>
       <a
@@ -85,25 +84,23 @@ function Actions({
         className="inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-sm text-ink-muted no-underline hover:text-ink"
       >
         <ChatCircle size={20} aria-hidden />
-        {text(`${t.comments} `)}
+        {desktopText(`${t.comments} `)}
         {count(comments)}
       </a>
-      {/* On phones Bagikan and Simpan are icons only, like Apresiasi and Komentar, so the bar fits
-          a 375px screen; the accessible name stays the same. */}
       <Button
         variant="text"
         onClick={onShare}
-        aria-label={compact ? t.share : undefined}
+        aria-label={t.share}
         className="gap-1.5! px-2.5! font-normal!"
       >
         <ShareNetwork size={20} aria-hidden />
-        {text(t.share)}
+        {desktopText(t.share)}
       </Button>
       <Button
         variant="text"
         aria-pressed={saved}
         onClick={onSave}
-        aria-label={compact ? (saved ? t.saved : t.save) : undefined}
+        aria-label={saved ? t.saved : t.save}
         className={cn("group ml-auto gap-1.5! px-2.5! font-normal!", saved && "text-ink!")}
       >
         <BookmarkSimple
@@ -112,37 +109,25 @@ function Actions({
           aria-hidden
           className={pressIcon}
         />
-        {text(saved ? t.saved : t.save)}
+        {desktopText(saved ? t.saved : t.save)}
       </Button>
     </>
   );
 }
 
-/** Desktop and tablet action bar under the text (DESIGN.md 6.9 #1). */
+/**
+ * Inline action bar placed directly beneath the post body on both mobile and desktop,
+ * above Comments (Substack Note style, client Wafiy 1 Dec 2026 / FB-0112-04).
+ */
 export function PostActionBar(props: Props) {
   const t = useT().post.bar;
   return (
     <div
       role="toolbar"
       aria-label={t.label}
-      className="mt-8 flex items-center gap-1 border-y border-line py-2 max-md:hidden"
+      className="mt-5 flex items-center gap-0.5 border-y border-line py-1.5 md:mt-6 md:gap-1 md:py-2"
     >
-      <Actions {...props} compact={false} />
-      <Menu label={t.more} items={postMenu(props, t)} />
-    </div>
-  );
-}
-
-/** Phones: sticky at the bottom in place of the navigation bar [usulan]. */
-export function PostMobileBar(props: Props) {
-  const t = useT().post.bar;
-  return (
-    <div
-      role="toolbar"
-      aria-label={t.label}
-      className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-bottom))] items-center gap-0.5 border-t border-line bg-canvas px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
-    >
-      <Actions {...props} compact />
+      <Actions {...props} />
       <Menu label={t.more} items={postMenu(props, t)} />
     </div>
   );

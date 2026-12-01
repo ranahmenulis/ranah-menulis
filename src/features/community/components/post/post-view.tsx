@@ -11,7 +11,7 @@ import { authorOf, relatedPosts } from "../../post-model";
 import { mark } from "../../storage/post-store";
 import { postStore } from "../../storage/store";
 import { CommentsSection } from "./comments-section";
-import { PostActionBar, PostMobileBar } from "./post-action-bar";
+import { PostActionBar } from "./post-action-bar";
 import { PostArticle } from "./post-article";
 import { GuestAside, PostError, PostGone, PostSkeleton } from "./post-states";
 import { RelatedPosts } from "./related-posts";
@@ -120,7 +120,6 @@ export function PostView({ postId }: { postId: string }) {
       </div>
 
       {guest && <GuestAside authorName={author.name} />}
-      <PostMobileBar {...bar} />
 
       <ReportDialog
         subject={reportingPost ? t.report.subjectPost : null}

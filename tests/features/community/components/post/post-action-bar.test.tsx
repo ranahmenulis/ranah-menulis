@@ -37,4 +37,11 @@ describe("PostActionBar appreciation", () => {
     fireEvent.click(screen.getByRole("button", { name: /Apresiasi/ }));
     expect(heart()?.getAttribute("class")).not.toContain("rm-heart-pop");
   });
+
+  it("stays inline below the post on mobile as well as desktop (FB-0112-04)", () => {
+    render(<Bar initial={false} />);
+    const toolbar = screen.getByRole("toolbar");
+    expect(toolbar.className).not.toContain("max-md:hidden");
+    expect(toolbar.className).not.toContain("fixed");
+  });
 });
