@@ -17,6 +17,7 @@ export function useCircleSync(
   since: string | undefined,
   linkedWork: LinkedWork | undefined,
   store: DocumentStore = studioStore,
+  today?: string,
 ) {
   const workKey = linkedWork ? `${linkedWork.kind}:${linkedWork.id}` : "";
   useEffect(() => {
@@ -24,7 +25,7 @@ export function useCircleSync(
     let live = true;
     Promise.all([store.history(), store.listSummaries()])
       .then(([history, docs]) => {
-        if (live) syncOwnWords(groupId, history, docs);
+        if (live) syncOwnWords(groupId, history, docs, today);
       })
       .catch(() => {
         // A failed read leaves the earlier counts as they were.
@@ -32,5 +33,5 @@ export function useCircleSync(
     return () => {
       live = false;
     };
-  }, [groupId, joined, since, workKey, store]);
+  }, [groupId, joined, since, workKey, store, today]);
 }

@@ -114,11 +114,13 @@ export function PostArticle({ post, now, showFollow, following, onFollow }: Prop
         )}
       </div>
 
-      <h1 className="mt-5 font-serif text-[24px] leading-8 font-semibold text-ink-read md:text-[28px] md:leading-9">
-        {post.title}
-      </h1>
+      {post.title.trim() && (
+        <h1 className="mt-5 font-serif text-[24px] leading-8 font-semibold text-ink-read md:text-[28px] md:leading-9">
+          {post.title}
+        </h1>
+      )}
 
-      <div className="mt-4">
+      <div className={post.title.trim() ? "mt-4" : "mt-5"}>
         <PostText blocks={post.blocks} />
       </div>
 

@@ -64,10 +64,9 @@ export const publicBlocks = (state: ComposeState): PostBlock[] => state.directBl
 
 export type Missing = "title" | "text" | "imageAlt";
 
-/** What still stands between this form and "Terbitkan". Too long is separate (see `isTooLong`). */
+/** What still stands between this form and "Terbitkan" (title is no longer required, FB-0112-02). */
 export function missingFor(state: ComposeState): Missing[] {
   const missing: Missing[] = [];
-  if (!state.title.trim()) missing.push("title");
   if (publicBlocks(state).length === 0) missing.push("text");
   if (state.image && !state.image.alt.trim()) missing.push("imageAlt");
   return missing;
@@ -75,8 +74,8 @@ export function missingFor(state: ComposeState): Missing[] {
 
 export const isTooLong = (state: ComposeState) => wordsOf(publicBlocks(state)) > MAX_POST_WORDS;
 
-export const canPublish = (state: ComposeState) =>
-  missingFor(state).length === 0 && !isTooLong(state);
+/** Publishing requires body text (and image alt text if attached); no 500-word cap (FB-0112-02). */
+export const canPublish = (state: ComposeState) => missingFor(state).length === 0;
 
 type HintCopy = { missingHint: string; missing: Record<Missing, string> };
 

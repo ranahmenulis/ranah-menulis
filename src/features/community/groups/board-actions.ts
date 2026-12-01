@@ -1,8 +1,8 @@
 import type { DailyLog } from "@/features/studio/daily-progress";
 import type { DocumentSummary } from "@/features/studio/storage/document-store";
 import { personById } from "@/features/kelola/admin/people";
-import { challengeState, freezeBoard, isDay } from "./board-model";
-import { linkedDays, linkedDocIdsFor, mergeOwnWords } from "./board-sync";
+import { challengeState, freezeBoard, isDay, periodOf } from "./board-model";
+import { linkedActiveWords, linkedDays, linkedDocIdsFor, mergeOwnWords } from "./board-sync";
 import {
   changeGroup,
   doneGroup,
@@ -96,23 +96,36 @@ export function setLinkedWork(id: string, work: LinkedWork | null, today: string
 
 /**
  * Copies daily word counts strictly for the member's linked Studio document or book (all active
- * chapters) into the circle, from `boardSince` onward. Unlinked notes are excluded.
+ * chapters) into the circle for the active period (with fallback to the linked work's current
+ * active word count when no daily logs exist in the period, FB-3011-28).
  */
 export function syncOwnWords(
   id: string,
   history: readonly DailyLog[],
   docs?: readonly DocumentSummary[],
+  today?: string,
 ): GroupResult {
   return changeGroup(id, (group, groups, { authorId }) => {
     const member = memberOf(group, authorId);
     if (!member || member.board !== true || !member.boardSince) return refuseGroup("blocked");
     const docIds = linkedDocIdsFor(member.linkedWork, docs);
+    const referenceDay = today && isDay(today) ? today : member.boardSince;
+    const period = periodOf(group, referenceDay);
+    const since = member.linkedWork ? period.from : member.boardSince;
+    const fallbackWords = linkedActiveWords(member.linkedWork, docs);
+    const fallbackDay =
+      referenceDay >= period.from && referenceDay <= period.to ? referenceDay : period.from;
     const existing = group.words ?? [];
     const words = mergeOwnWords(
       existing,
       member.authorId,
       member.membershipId,
-      linkedDays(history, docIds, member.boardSince),
+      linkedDays(
+        history,
+        docIds,
+        since,
+        fallbackWords > 0 ? { day: fallbackDay, words: fallbackWords } : undefined,
+      ),
     );
     if (words === existing) return doneGroup("boardOn");
     saveGroupChange(groups, { ...group, words: [...words] }, authorId);

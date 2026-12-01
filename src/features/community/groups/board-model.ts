@@ -65,10 +65,15 @@ export function periodOf(
 
 export type BoardRow = { authorId: string; words: number; rank: number };
 
-/** Counts a member's words inside the period and from their own opt-in day. */
+/**
+ * Counts a member's words inside the period. Members with a linked work count all words of that
+ * work within the active period (FB-3011-28); legacy non-linked entries start from `boardSince`.
+ */
 function wordsOf(member: GroupMember, entries: readonly CircleWords[], period: Period): number {
   const from =
-    member.boardSince && member.boardSince > period.from ? member.boardSince : period.from;
+    !member.linkedWork && member.boardSince && member.boardSince > period.from
+      ? member.boardSince
+      : period.from;
   return entries
     .filter(
       (e) =>

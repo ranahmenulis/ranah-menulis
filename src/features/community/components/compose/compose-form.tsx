@@ -2,26 +2,20 @@
 
 import { Info } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
-import type { Dispatch } from "react";
+import { useState, type Dispatch } from "react";
 import { Button } from "@/components/ui/button";
+import { iconButtonClass } from "@/components/ui/icon-button";
 import { ErrorBanner } from "@/components/ui/states";
 import { useAccount } from "@/features/account/account-store";
 import { ownAuthor } from "@/features/account/own-identity";
 import { NEW_POST_HREF } from "@/features/app-shell/nav";
-import { format, useLocale, useT } from "@/lib/i18n/provider";
-import {
-  canSaveDraft,
-  missingHint,
-  publicBlocks,
-  type ComposeAction,
-  type ComposeState,
-} from "../../compose-state";
-import { MAX_POST_WORDS, wordsOf } from "../../post-model";
+import { cn } from "@/lib/cn";
+import { useLocale, useT } from "@/lib/i18n/provider";
+import { canSaveDraft, type ComposeAction, type ComposeState } from "../../compose-state";
 import type { StoredPost } from "../../storage/post-store";
 import { AuthorAvatar } from "../author-avatar";
 import { CoverImageField } from "./cover-image-field";
 import { DirectEditor } from "./direct-editor";
-import { WordCounter } from "./word-counter";
 
 type Props = {
   state: ComposeState;
@@ -69,11 +63,10 @@ function DraftLinks({ drafts }: { drafts: StoredPost[] }) {
   );
 }
 
-function PhoneFooter(p: { words: number; draftDisabled: boolean; onSaveDraft: () => void }) {
+function PhoneFooter(p: { draftDisabled: boolean; onSaveDraft: () => void }) {
   const t = useT().compose.form;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center gap-3 border-t border-line bg-surface px-4 pb-[env(safe-area-inset-bottom)] md:hidden">
-      <WordCounter words={p.words} compact className="min-w-0 flex-1" />
+    <div className="fixed inset-x-0 bottom-0 z-30 flex min-h-14 transform-gpu items-center justify-end gap-3 border-t border-line bg-surface px-4 pb-[env(safe-area-inset-bottom)] [backface-visibility:hidden] md:hidden">
       <Button
         variant="text"
         disabled={p.draftDisabled}
@@ -87,19 +80,15 @@ function PhoneFooter(p: { words: number; draftDisabled: boolean; onSaveDraft: ()
 }
 
 /**
- * Lightweight single-column composer (Substack Notes / Threads style, client Wafiy 30 Nov 2026):
- * author row, title + body, inline image picker & word counter, and a quiet public notice. No preview panel.
+ * Lightweight single-column composer (Substack Notes / Threads style, FB-0112-02):
+ * author row, plain body (no title field, no 500-word cap), inline image picker & clickable info tip.
  */
 export function ComposeForm(props: Props) {
   const { state, dispatch } = props;
   const dict = useT().compose;
-  const t = dict.form;
-  const s = dict.settings;
   const locale = useLocale();
   const author = ownAuthor(useAccount());
-  const blocks = publicBlocks(state);
-  const words = wordsOf(blocks);
-  const hint = missingHint(state, t, locale);
+  const [showHint, setShowHint] = useState(false);
 
   return (
     <>
@@ -119,45 +108,45 @@ export function ComposeForm(props: Props) {
 
             <DirectEditor
               key={`${state.draftId ?? "new"}-${locale}`}
-              title={state.title}
               initialBlocks={state.directBlocks}
-              onTitleChange={(value) => dispatch({ type: "title", value })}
               onBlocksChange={(next) => dispatch({ type: "direct", blocks: next })}
             />
 
-            {/* One quiet row of tools, as in Substack and Threads: image, format tip, count. */}
-            <div className="flex flex-wrap items-start gap-1 text-ink-muted">
-              <CoverImageField image={state.image} dispatch={dispatch} />
-              <span
-                title={dict.direct.hint}
-                aria-label={dict.direct.hint}
-                role="img"
-                className="grid size-9 shrink-0 place-items-center"
-              >
-                <Info size={22} aria-hidden />
-              </span>
-              <WordCounter words={words} compact className="ml-auto h-9 max-md:hidden" />
+            {/* One quiet row of tools: image picker and clickable format info button (FB-0112-02). */}
+            <div className="grid gap-2">
+              <div className="flex flex-wrap items-start gap-1 text-ink-muted">
+                <CoverImageField image={state.image} dispatch={dispatch} />
+                <button
+                  type="button"
+                  aria-label={dict.direct.hintLabel}
+                  aria-expanded={showHint}
+                  aria-controls="compose-format-hint"
+                  title={dict.direct.hintLabel}
+                  onClick={() => setShowHint((open) => !open)}
+                  className={cn(
+                    iconButtonClass,
+                    "size-9! text-ink-muted hover:text-ink",
+                    showHint && "bg-accent-subtle text-accent-ink",
+                  )}
+                >
+                  <Info size={22} aria-hidden />
+                </button>
+              </div>
+              {showHint && (
+                <p
+                  id="compose-format-hint"
+                  role="note"
+                  className="rounded-xl border border-line bg-subtle/60 px-3.5 py-2.5 text-xs leading-5 text-ink-soft"
+                >
+                  {dict.direct.hint}
+                </p>
+              )}
             </div>
-          </div>
-
-          <div className="mt-6 grid gap-1 text-xs text-ink-muted">
-            {words > MAX_POST_WORDS && (
-              <p className="text-sm text-danger">
-                {format(dict.counter.overFull, {
-                  by: String(words - MAX_POST_WORDS),
-                  max: String(MAX_POST_WORDS),
-                })}
-              </p>
-            )}
-            <p className="sr-only">{dict.direct.hint}</p>
-            <p>{state.image ? s.noticeImage : s.noticeText}</p>
-            {hint && <p>{hint}</p>}
           </div>
         </div>
       </main>
 
       <PhoneFooter
-        words={words}
         draftDisabled={!canSaveDraft(state) || props.busy}
         onSaveDraft={props.onSaveDraft}
       />

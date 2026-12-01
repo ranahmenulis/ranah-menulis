@@ -66,8 +66,9 @@ function Text({ post, form, href }: { post: Post; form: TileForm; href: string }
   const t = useT().discover;
   const label = usePostLabel()();
   const linkClass = "text-ink no-underline after:absolute after:inset-0 hover:underline";
+  const hasTitle = post.title.trim().length > 0;
   if (form === "note" || form === "inset") {
-    return (
+    return hasTitle ? (
       <>
         <p
           className={cn(
@@ -85,26 +86,47 @@ function Text({ post, form, href }: { post: Post; form: TileForm; href: string }
           ”
         </p>
       </>
+    ) : (
+      <p
+        className={cn(
+          "font-serif text-base leading-[26px] whitespace-pre-line text-ink-read",
+          form === "inset" ? "line-clamp-5" : "line-clamp-8",
+        )}
+      >
+        <Link href={href} className={linkClass}>
+          {post.blocks.map((b) => b.text).join("\n\n")}
+        </Link>
+      </p>
     );
   }
   return (
     <>
       <p className="text-[13px] leading-[18px] text-ink-muted">{label}</p>
-      <h2
-        className={cn(
-          "feed-title @max-xl:text-[18px] @max-xl:leading-6",
-          form === "cover"
-            ? "text-[20px] leading-[26px] @4xl:text-[26px] @4xl:leading-[34px]"
-            : "text-[20px] leading-[26px]",
-        )}
-      >
-        <Link href={href} className={linkClass}>
-          {post.title}
-        </Link>
-      </h2>
-      <p className="line-clamp-3 feed-excerpt whitespace-pre-line @max-xl:line-clamp-2">
-        {excerptOf(post)}
-      </p>
+      {hasTitle ? (
+        <>
+          <h2
+            className={cn(
+              "feed-title @max-xl:text-[18px] @max-xl:leading-6",
+              form === "cover"
+                ? "text-[20px] leading-[26px] @4xl:text-[26px] @4xl:leading-[34px]"
+                : "text-[20px] leading-[26px]",
+            )}
+          >
+            <Link href={href} className={linkClass}>
+              {post.title}
+            </Link>
+          </h2>
+          <p className="line-clamp-3 feed-excerpt whitespace-pre-line @max-xl:line-clamp-2">
+            {excerptOf(post)}
+          </p>
+        </>
+      ) : (
+        <p className="line-clamp-4 font-serif text-base leading-[26px] whitespace-pre-line text-ink-read">
+          <Link href={href} className={linkClass}>
+            {excerptOf(post)}
+          </Link>
+        </p>
+      )}
     </>
   );
 }

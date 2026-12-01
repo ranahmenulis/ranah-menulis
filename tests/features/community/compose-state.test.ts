@@ -25,19 +25,19 @@ const complete = run([
 ]);
 
 describe("publishing rules", () => {
-  it("needs only a title and some text: no genre, no kind, no audience", () => {
-    expect(missingFor(initialCompose)).toEqual(["title", "text"]);
+  it("needs only text: no title, no genre, no kind, no audience (FB-0112-02)", () => {
+    expect(missingFor(initialCompose)).toEqual(["text"]);
     expect(canPublish(initialCompose)).toBe(false);
+    expect(canPublish(run([{ type: "direct", blocks: [para("Teks tanpa judul.")] }]))).toBe(true);
     expect(canPublish(complete)).toBe(true);
-    expect(missingHint(initialCompose)).toBe("Untuk menerbitkan, lengkapi judul dan teks.");
+    expect(missingHint(initialCompose)).toBe("Untuk menerbitkan, lengkapi teks.");
   });
 
-  it("blocks publishing above 500 words but allows a draft, and cuts nothing", () => {
+  it("allows publishing above 500 words without a word cap (FB-0112-02)", () => {
     const long = run([{ type: "direct", blocks: [words(501)] }], complete);
-    expect(canPublish(long)).toBe(false);
+    expect(canPublish(long)).toBe(true);
     expect(canSaveDraft(long)).toBe(true);
     expect(publicBlocks(long)[0].text.split(" ")).toHaveLength(501);
-    expect(canPublish(run([{ type: "direct", blocks: [words(500)] }], complete))).toBe(true);
   });
 
   it("lets a draft be saved with only a title or only some text", () => {

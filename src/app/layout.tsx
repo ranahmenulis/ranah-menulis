@@ -57,12 +57,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       data-scroll-behavior="smooth"
       suppressHydrationWarning // the landing script adds lp-motion and the theme script data-theme before hydration
-      className={`${sans.variable} ${serif.variable} ${times.variable} ${mono.variable} h-full antialiased`}
+      className={`${sans.variable} ${serif.variable} ${times.variable} ${mono.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-dvh flex-col">
         {/* The language and the session come from cookies (runtime data), so pages render inside this boundary. */}
         <Suspense fallback={null}>
           <I18nRoot>

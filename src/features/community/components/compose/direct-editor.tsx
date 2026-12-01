@@ -3,7 +3,7 @@
 import Placeholder from "@tiptap/extension-placeholder";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { useT } from "@/lib/i18n/provider";
 import "@/features/studio/components/editor.css";
 import { blocksFromDocument, blocksToDocument } from "../../doc-blocks";
@@ -30,22 +30,17 @@ const BASE_EXTENSIONS = [
 ];
 
 type Props = {
-  title: string;
   initialBlocks: PostBlock[];
-  onTitleChange: (title: string) => void;
   onBlocksChange: (blocks: PostBlock[]) => void;
 };
 
 /**
- * "Tulis langsung": a title and a plain body. Only paragraphs and quotes exist (a line starting
- * with ">" becomes a quote, Shift+Enter breaks a line inside a poem); bold, lists, and links do
- * not, because the public text is just text (STD-10).
+ * "Tulis langsung": plain body without a required title (client Wafiy, 1 Dec 2026 / FB-0112-02).
+ * Only paragraphs and quotes exist (a line starting with ">" becomes a quote, Shift+Enter breaks
+ * a line inside a poem); bold, lists, and links do not, because the public text is just text.
  */
-export function DirectEditor({ title, initialBlocks, onTitleChange, onBlocksChange }: Props) {
+export function DirectEditor({ initialBlocks, onBlocksChange }: Props) {
   const t = useT().compose.direct;
-  const titleRef = useRef<HTMLTextAreaElement>(null);
-  // Stable between renders (typing in the title must not reset the editor); the parent remounts
-  // this component when the interface language changes.
   const extensions = useMemo(
     () => [...BASE_EXTENSIONS, Placeholder.configure({ placeholder: t.placeholder })],
     [t.placeholder],
@@ -63,31 +58,8 @@ export function DirectEditor({ title, initialBlocks, onTitleChange, onBlocksChan
     onUpdate: ({ editor: e }) => onBlocksChange(blocksFromDocument(e.getJSON())),
   });
 
-  // A long title wraps, so the field grows with its content.
-  useLayoutEffect(() => {
-    const el = titleRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  });
-
   return (
     <div className="flex flex-1 flex-col">
-      <textarea
-        ref={titleRef}
-        rows={1}
-        value={title}
-        placeholder={t.titlePlaceholder}
-        aria-label={t.titleLabel}
-        onChange={(e) => onTitleChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            editor?.commands.focus("start");
-          }
-        }}
-        className="mb-3 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 font-serif text-[22px] leading-8 font-semibold wrap-anywhere text-ink-read outline-none placeholder:text-ink-faint md:text-[26px] md:leading-9"
-      />
       <EditorContent editor={editor} className="min-h-36 grow" />
     </div>
   );

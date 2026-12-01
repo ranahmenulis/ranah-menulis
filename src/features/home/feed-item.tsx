@@ -122,26 +122,44 @@ export function FeedItem({ post, now, comments, appreciated, saved, onAppreciate
       >
         <div className="grid min-w-0 gap-2.5">
           {note ? (
-            <>
+            post.title.trim() ? (
+              <>
+                <p className="line-clamp-[8] font-serif text-base leading-[26px] whitespace-pre-line text-ink-read">
+                  {post.blocks.map((b) => b.text).join("\n\n")}
+                </p>
+                <p className="text-[13px] leading-[18px] text-ink-muted md:text-xs md:leading-4">
+                  {postLabel()} {t.from} “
+                  <Link href={href} className={link}>
+                    {post.title}
+                  </Link>
+                  ”
+                </p>
+              </>
+            ) : (
               <p className="line-clamp-[8] font-serif text-base leading-[26px] whitespace-pre-line text-ink-read">
-                {post.blocks.map((b) => b.text).join("\n\n")}
-              </p>
-              <p className="text-[13px] leading-[18px] text-ink-muted md:text-xs md:leading-4">
-                {postLabel()} {t.from} “
                 <Link href={href} className={link}>
-                  {post.title}
+                  {post.blocks.map((b) => b.text).join("\n\n")}
                 </Link>
-                ”
               </p>
-            </>
+            )
           ) : (
             <>
-              <h3 className="feed-title">
-                <Link href={href} className={link}>
-                  {post.title}
-                </Link>
-              </h3>
-              <p className="line-clamp-2 feed-excerpt whitespace-pre-line">{excerptOf(post)}</p>
+              {post.title.trim() ? (
+                <>
+                  <h3 className="feed-title">
+                    <Link href={href} className={link}>
+                      {post.title}
+                    </Link>
+                  </h3>
+                  <p className="line-clamp-2 feed-excerpt whitespace-pre-line">{excerptOf(post)}</p>
+                </>
+              ) : (
+                <p className="line-clamp-4 font-serif text-base leading-[26px] whitespace-pre-line text-ink-read">
+                  <Link href={href} className={link}>
+                    {excerptOf(post)}
+                  </Link>
+                </p>
+              )}
               <p className="text-[13px] leading-[18px] text-ink-muted md:text-xs md:leading-4">
                 {postLabel()}
               </p>

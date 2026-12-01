@@ -40,6 +40,8 @@ export const groups = {
     publicGroup: "Lingkar publik",
     privateGroup: "Lingkar privat",
     official: "Official",
+    joined: "Sudah bergabung",
+    notJoined: "Belum bergabung",
     members: "anggota",
     kinds: { permanent: "Lingkar tetap", challenge: "Tantangan 45 Hari" },
   },
@@ -98,8 +100,9 @@ export const groups = {
     untitled: "Tanpa judul",
   },
   view: {
-    joinBody: "Gabung untuk membaca tulisan dan progres yang dibagikan anggota.",
-    join: "Gabung",
+    joinBody:
+      "Gabung terlebih dahulu untuk melihat daftar anggota, papan peringkat, dan progres lingkar ini.",
+    join: "Gabung lingkar",
     needAccount: "Akun aktif diperlukan untuk bergabung.",
     signIn: "Masuk",
     leave: "Keluar dari lingkar",

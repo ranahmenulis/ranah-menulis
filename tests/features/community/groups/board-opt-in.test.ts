@@ -93,11 +93,30 @@ describe("syncOwnWords", () => {
     expect(mine()).toEqual([]);
   });
 
-  it("writes only the linked document's words from the opt-in day", () => {
+  it("writes the linked document's words across the active period and ignores unlinked notes (FB-3011-28)", () => {
     setLinkedWork(COASTAL_GROUP_ID, { kind: "document", id: "d0", title: "Satu" }, "2026-11-25");
-    syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-24", 900), log("2026-11-25", 120, 700)]);
+    syncOwnWords(
+      COASTAL_GROUP_ID,
+      [log("2026-10-31", 500), log("2026-11-24", 900), log("2026-11-25", 120, 700)],
+      undefined,
+      "2026-11-25",
+    );
     expect(mine()).toEqual([
+      { authorId: ME_ID, membershipId: me().membershipId, day: "2026-11-24", words: 900 },
       { authorId: ME_ID, membershipId: me().membershipId, day: "2026-11-25", words: 120 },
+    ]);
+  });
+
+  it("falls back to the linked document's active wordCount when no daily log exists in the current period (FB-3011-28)", () => {
+    setLinkedWork(COASTAL_GROUP_ID, { kind: "document", id: "d0", title: "Satu" }, "2026-12-01");
+    syncOwnWords(
+      COASTAL_GROUP_ID,
+      [log("2026-11-29", 137)],
+      [summary("d0", null, { wordCount: 137 })],
+      "2026-12-01",
+    );
+    expect(mine()).toEqual([
+      { authorId: ME_ID, membershipId: me().membershipId, day: "2026-12-01", words: 137 },
     ]);
   });
 });

@@ -42,47 +42,12 @@ export function GroupLoading() {
   return <FeedItemSkeleton />;
 }
 
-function JoinPublicGroup({
-  id,
-  reader,
-  onResult,
-}: {
-  id: string;
-  reader: string | null;
-  onResult: OnResult;
-}) {
+function JoinPublicGroup({ reader }: { reader: string | null }) {
   const t = useT().groups.view;
-  const guest = useViewer() === "tamu";
   if (reader) {
-    return (
-      <Notice
-        action={
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => onResult(joinGroup(id, { type: "public" }), true)}
-          >
-            {t.join}
-          </Button>
-        }
-      >
-        {t.joinBody}
-      </Notice>
-    );
+    return <Notice>{t.joinBody}</Notice>;
   }
-  return (
-    <Notice
-      action={
-        guest ? (
-          <SignInButton variant="secondary" size="sm">
-            {t.signIn}
-          </SignInButton>
-        ) : undefined
-      }
-    >
-      {t.needAccount}
-    </Notice>
-  );
+  return <Notice>{t.needAccount}</Notice>;
 }
 
 function LeaveGroup({ id, reader, onResult }: { id: string; reader: string; onResult: OnResult }) {
@@ -165,12 +130,25 @@ function GroupDetail({
   onResult: OnResult;
   onDeleted: (result: GroupResult) => void;
 }) {
+  const t = useT().groups.view;
+  const guest = useViewer() === "tamu";
   const member = memberOf(group, reader);
   const manager = canManageGroup(group, reader, platform);
+  const membership = admin ? undefined : member && reader ? "member" : "guest";
+  const joinAction =
+    membership === "guest" ? (
+      reader ? (
+        <Button onClick={() => onResult(joinGroup(group.id, { type: "public" }), true)}>
+          {t.join}
+        </Button>
+      ) : guest ? (
+        <SignInButton>{t.signIn}</SignInButton>
+      ) : undefined
+    ) : undefined;
 
   return (
     <>
-      <GroupHero group={group} />
+      <GroupHero group={group} membership={membership} action={joinAction} />
       {admin && reader && (
         <GroupManagement
           group={group}
@@ -226,7 +204,7 @@ function GroupDetail({
             </div>
           </div>
         ) : (
-          <JoinPublicGroup id={group.id} reader={reader} onResult={onResult} />
+          <JoinPublicGroup reader={reader} />
         ))}
     </>
   );

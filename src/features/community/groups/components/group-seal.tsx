@@ -1,7 +1,7 @@
 "use client";
 
-import { SealCheck } from "@phosphor-icons/react/dist/ssr";
-import type { CSSProperties } from "react";
+import { CheckCircle, SealCheck } from "@phosphor-icons/react/dist/ssr";
+import type { CSSProperties, ReactNode } from "react";
 import { Campfire } from "@/components/illustrations/community-art";
 import { heroCardClass, heroSceneClass } from "@/components/ui/card";
 import { CountUp } from "@/components/ui/count-up";
@@ -91,8 +91,17 @@ export function OfficialGroupBadge({ label, className }: { label: string; classN
  * The anchor of a group page: a hero card with the campfire as a band on top (DESIGN.md 7.10), the
  * seal, the name, the visibility as a pill and the member count as the one large number.
  */
-export function GroupHero({ group }: { group: WritingGroup }) {
+export function GroupHero({
+  group,
+  membership,
+  action,
+}: {
+  group: WritingGroup;
+  membership?: "member" | "guest";
+  action?: ReactNode;
+}) {
   const t = useT().groups.hero;
+  const locked = membership === "guest";
   return (
     <header
       className={cn(
@@ -107,6 +116,17 @@ export function GroupHero({ group }: { group: WritingGroup }) {
       <div className="grid min-w-0 content-start gap-3">
         <span className="flex flex-wrap gap-2">
           {group.official && <OfficialGroupBadge label={t.official} />}
+          {membership === "member" && (
+            <span className="inline-flex h-6 w-fit items-center gap-1 rounded-full bg-accent-subtle px-2.5 text-xs font-medium text-accent-ink">
+              <CheckCircle size={14} weight="fill" aria-hidden />
+              {t.joined}
+            </span>
+          )}
+          {membership === "guest" && (
+            <span className="inline-flex h-6 w-fit items-center rounded-full border border-line px-2.5 text-xs font-medium text-ink-soft">
+              {t.notJoined}
+            </span>
+          )}
           <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent-subtle px-2.5 text-xs font-medium text-accent-ink">
             {group.visibility === "publik" ? t.publicGroup : t.privateGroup}
           </span>
@@ -117,23 +137,26 @@ export function GroupHero({ group }: { group: WritingGroup }) {
         <h1 className="rm-rise-in text-[28px] leading-9 font-bold tracking-[-0.02em] wrap-anywhere md:text-[40px] md:leading-[48px]">
           {group.name}
         </h1>
-        <p className="flex flex-wrap items-baseline gap-x-3">
-          <span
-            aria-hidden
-            className="text-[56px] leading-[0.95] font-bold tracking-tight tabular-nums md:text-[64px]"
-          >
-            <CountUp value={group.members.length} />
-          </span>
-          <span className="text-sm text-ink-soft">
-            <span className="sr-only">{group.members.length} </span>
-            {t.members}
-          </span>
-        </p>
+        {!locked && (
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span
+              aria-hidden
+              className="text-[56px] leading-[0.95] font-bold tracking-tight tabular-nums md:text-[64px]"
+            >
+              <CountUp value={group.members.length} />
+            </span>
+            <span className="text-sm text-ink-soft">
+              <span className="sr-only">{group.members.length} </span>
+              {t.members}
+            </span>
+          </p>
+        )}
         {group.description && (
           <p className="max-w-130 text-sm wrap-anywhere text-ink-soft md:text-base">
             {group.description}
           </p>
         )}
+        {action && <div className="mt-1 flex flex-wrap gap-2">{action}</div>}
       </div>
     </header>
   );

@@ -70,10 +70,11 @@ export const compose: typeof source = {
       "{by} words over the limit of {max}. Shorten the text or the chosen parts, or save as a draft; no text is deleted.",
   },
   direct: {
-    placeholder: "Write here, up to 500 words.",
+    placeholder: "What's on your mind?",
     bodyLabel: "Post body",
     titlePlaceholder: "Title",
     titleLabel: "Post title",
+    hintLabel: "Formatting tips",
     hint: "Start a line with > for a quote. Press Shift+Enter to break a line inside one part, for example in a poem.",
   },
   preview: {

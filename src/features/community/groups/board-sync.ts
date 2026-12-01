@@ -24,16 +24,39 @@ export function linkedDocIdsFor(
 }
 
 /**
+ * Sums the current active word count of the member's linked document or book (all active chapters).
+ * Used as a fallback when a linked work already has words written before the current period or
+ * imported from a file without daily log entries (FB-3011-28).
+ */
+export function linkedActiveWords(
+  work: LinkedWork | undefined,
+  docs?: readonly DocumentSummary[],
+): number {
+  if (!work || !docs) return 0;
+  if (work.kind === "document") {
+    const doc = docs.find((d) => d.id === work.id && isActiveDocument(d));
+    return doc?.wordCount ?? 0;
+  }
+  return docs
+    .filter((d) => d.folderId === work.id && isActiveDocument(d))
+    .reduce((sum, d) => sum + d.wordCount, 0);
+}
+
+/**
  * Sums daily word counts from `history` starting at `since`, strictly for `docIds` linked to
  * this circle. Unlinked Studio notes are ignored; days with zero linked words are omitted.
+ * When no daily log entries exist from `since` onward but the linked work already has active
+ * words (`fallback`), emits that total on `fallback.day` so newly linked existing works appear
+ * on the leaderboard immediately (FB-3011-28).
  */
 export function linkedDays(
   history: readonly DailyLog[],
   docIds: ReadonlySet<string>,
   since: string,
+  fallback?: { day: string; words: number },
 ): { day: string; words: number }[] {
   if (docIds.size === 0) return [];
-  return history
+  const days = history
     .filter((log) => log.day >= since)
     .map((log) => {
       let words = 0;
@@ -44,6 +67,10 @@ export function linkedDays(
     })
     .filter((entry) => entry.words > 0)
     .sort((a, b) => a.day.localeCompare(b.day));
+  if (days.length === 0 && fallback && fallback.words > 0 && fallback.day >= since) {
+    return [{ day: fallback.day, words: fallback.words }];
+  }
+  return days;
 }
 
 /** Legacy helper summing all Studio documents for a day (kept for compatibility). */

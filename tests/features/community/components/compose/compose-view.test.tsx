@@ -56,9 +56,12 @@ function renderCompose(draftId: string | null = null) {
 const publish = () => screen.getByRole("button", { name: "Terbitkan" }) as HTMLButtonElement;
 
 describe("ComposeView, the simple form", () => {
-  it("has no tabs, kind, genre or audience choice, and always says the text becomes public", async () => {
+  it("has no title input, no 500-word counter/notices, and toggles format tips on info click (FB-0112-02)", async () => {
     renderCompose();
-    expect(await screen.findByText(/Yang menjadi publik hanya teks ini\./)).toBeTruthy();
+    const infoBtn = await screen.findByRole("button", { name: "Panduan format penulisan" });
+    expect(screen.queryByLabelText("Judul postingan")).toBeNull();
+    expect(screen.queryByText(/\/ 500 kata/)).toBeNull();
+    expect(screen.queryByText(/Yang menjadi publik hanya teks ini\./)).toBeNull();
     expect(screen.queryByRole("tab")).toBeNull();
     expect(screen.queryByText("Dari dokumen Studio")).toBeNull();
     expect(screen.queryByLabelText("Genre")).toBeNull();
@@ -68,10 +71,16 @@ describe("ComposeView, the simple form", () => {
     expect(screen.queryByText("Pratinjau untuk pembaca")).toBeNull();
     expect(screen.getByRole("button", { name: /Tambah gambar/ })).toBeTruthy();
     expect(publish().disabled).toBe(true);
+
+    expect(screen.queryByRole("note")).toBeNull();
+    fireEvent.click(infoBtn);
+    expect(screen.getByRole("note").textContent).toContain("Awali baris dengan >");
+    fireEvent.click(infoBtn);
+    expect(screen.queryByRole("note")).toBeNull();
   });
 
   it("publishes a reopened draft as a plain public post and shows the success page", async () => {
-    await holder.store.putPost(draft());
+    await holder.store.putPost(draft({ title: "" }));
     renderCompose("draf-1");
     await waitFor(() => expect(publish().disabled).toBe(false));
     fireEvent.click(publish());
@@ -101,9 +110,10 @@ describe("ComposeView, the simple form", () => {
     expect(stored.groupId).toBeUndefined();
   });
 
-  it("turns the counter red above 500 words, keeps all the text, and blocks Terbitkan", async () => {
+  it("allows publishing above 500 words without blocking Terbitkan (FB-0112-02)", async () => {
     await holder.store.putPost(
       draft({
+        title: "",
         blocks: [
           { type: "paragraph", text: longText },
           { type: "paragraph", text: longText },
@@ -112,10 +122,8 @@ describe("ComposeView, the simple form", () => {
     );
     renderCompose("draf-1");
 
-    await waitFor(() =>
-      expect(screen.getAllByText(/Lebih 100 kata dari batas 500/).length).toBeGreaterThan(0),
-    );
-    expect(publish().disabled).toBe(true);
+    await waitFor(() => expect(publish().disabled).toBe(false));
+    expect(screen.queryByText(/Lebih 100 kata dari batas 500/)).toBeNull();
     const save = screen.getByRole("button", { name: "Simpan sebagai draf" }) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     fireEvent.click(save);

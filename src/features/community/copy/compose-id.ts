@@ -68,10 +68,11 @@ export const compose = {
       "Lebih {by} kata dari batas {max}. Kurangi teks atau bagian yang dipilih, atau simpan sebagai draf; tidak ada teks yang terhapus.",
   },
   direct: {
-    placeholder: "Tulis di sini, paling banyak 500 kata.",
+    placeholder: "Apa yang ingin kamu tulis?",
     bodyLabel: "Isi postingan",
     titlePlaceholder: "Judul",
     titleLabel: "Judul postingan",
+    hintLabel: "Panduan format penulisan",
     hint: "Awali baris dengan > untuk kutipan. Tekan Shift+Enter untuk pindah baris di dalam satu bagian, misalnya pada puisi.",
   },
   preview: {

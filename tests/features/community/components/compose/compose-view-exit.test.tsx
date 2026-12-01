@@ -15,6 +15,20 @@ vi.mock("@/features/community/storage/store", () => ({
 
 const nav = vi.hoisted(() => ({ back: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => nav }));
+vi.mock("@/features/community/components/compose/direct-editor", () => ({
+  DirectEditor: ({
+    onBlocksChange,
+  }: {
+    onBlocksChange: (blocks: { type: "paragraph"; text: string }[]) => void;
+  }) => (
+    <textarea
+      aria-label="Isi postingan"
+      onChange={(e) =>
+        onBlocksChange(e.target.value ? [{ type: "paragraph", text: e.target.value }] : [])
+      }
+    />
+  ),
+}));
 
 installDialogShim();
 configure({ asyncUtilTimeout: 5000 });
@@ -40,18 +54,18 @@ function renderCompose(draftId: string | null = null) {
 }
 
 describe("ComposeView, ways out", () => {
-  /** Writing a title is enough to have something that would be lost on closing. */
-  async function typeTitle() {
+  /** Writing body text is enough to have something that would be lost on closing. */
+  async function typeBody() {
     renderCompose();
-    fireEvent.change(await screen.findByLabelText("Judul postingan"), {
-      target: { value: "Judul uji" },
+    fireEvent.change(await screen.findByLabelText("Isi postingan"), {
+      target: { value: "Isi uji" },
     });
   }
 
   it("shows a labelled 'Tutup' button that closes straight away when nothing was changed", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(3);
     renderCompose();
-    await screen.findByLabelText("Judul postingan");
+    await screen.findByLabelText("Isi postingan");
     const close = screen.getByRole("button", { name: "Tutup tanpa menerbitkan" });
     expect(close.textContent).toBe("Batal");
 
@@ -61,7 +75,7 @@ describe("ComposeView, ways out", () => {
   });
 
   it("asks before closing a post with unsaved text", async () => {
-    await typeTitle();
+    await typeBody();
     fireEvent.click(screen.getByRole("button", { name: "Tutup tanpa menerbitkan" }));
     expect(screen.getByRole("dialog", { name: "Tutup tanpa menerbitkan?" })).toBeTruthy();
     expect(nav.back).not.toHaveBeenCalled();
@@ -69,7 +83,7 @@ describe("ComposeView, ways out", () => {
 
   it("saves the draft and then leaves to where the author came from", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(3);
-    await typeTitle();
+    await typeBody();
     fireEvent.click(screen.getByRole("button", { name: "Simpan sebagai draf" }));
 
     await waitFor(() => expect(nav.back).toHaveBeenCalledTimes(1));
@@ -80,7 +94,7 @@ describe("ComposeView, ways out", () => {
 
   it("falls back to Jelajahi when there is no page to go back to", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(1);
-    await typeTitle();
+    await typeBody();
     fireEvent.click(screen.getByRole("button", { name: "Simpan sebagai draf" }));
 
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/jelajahi"));
@@ -88,7 +102,7 @@ describe("ComposeView, ways out", () => {
   });
 
   it("stays on the page with an error when the draft could not be saved", async () => {
-    await typeTitle();
+    await typeBody();
     vi.spyOn(holder.store, "putPost").mockRejectedValue(new Error("full"));
     fireEvent.click(screen.getByRole("button", { name: "Simpan sebagai draf" }));
 
@@ -125,7 +139,7 @@ describe("ComposeView, ways out", () => {
 
   it("closes the leave dialog before leaving, so coming back does not reopen it", async () => {
     vi.spyOn(window.history, "length", "get").mockReturnValue(3);
-    await typeTitle();
+    await typeBody();
     fireEvent.click(screen.getByRole("button", { name: "Tutup tanpa menerbitkan" }));
     fireEvent.click(screen.getByRole("button", { name: "Buang" }));
 

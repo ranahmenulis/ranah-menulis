@@ -47,8 +47,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     entry.id === "profil" ? { ...entry, href: ownProfile } : entry,
   );
   const onPost = isPostPage(pathname);
-  // One read for both navigations (sidebar and rail are both in the DOM).
-  const lastDocument = useLastDocument(studioStore, pathname);
+  // One read for both navigations (sidebar and rail are both in the DOM). Re-read on Studio
+  // routes only; other tabs stay fresh via `onDocumentListChanged` without extra queries (FB-3011-29).
+  const lastDocument = useLastDocument(
+    studioStore,
+    pathname.startsWith("/studio") ? pathname : "app",
+  );
 
   if (viewer === "tamu") {
     return <GuestFrame back={onPost}>{children}</GuestFrame>;
@@ -129,7 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!onPost && (
         <nav
           aria-label={nav.label}
-          className="fixed inset-x-0 bottom-0 z-30 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid min-h-14 transform-gpu grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] [backface-visibility:hidden] md:hidden"
         >
           {bottomNav.map((entry) => (
             <NavLink key={entry.id} entry={entry} variant="tab" active={active === entry.id} />

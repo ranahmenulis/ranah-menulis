@@ -50,7 +50,7 @@ export function NavLink({
     );
   }
   return (
-    <Link href={href} className={cls} aria-current={active ? "page" : undefined}>
+    <Link href={href} prefetch className={cls} aria-current={active ? "page" : undefined}>
       {content}
     </Link>
   );
