@@ -43,13 +43,26 @@ export function LanguageSection() {
 }
 
 /** Privacy and email preferences. Each switch saves at once; there is no button to press. */
-export function PreferenceSections({ prefs }: { prefs: Account["prefs"] }) {
+export function PreferenceSections({
+  prefs,
+  isPrivate,
+}: {
+  prefs: Account["prefs"];
+  isPrivate: boolean;
+}) {
   const { settings } = useT().account;
   const set = (patch: Partial<AccountPrefs>) => saveAccount({ prefs: patch });
   return (
     <>
       <SettingsSection id="privacy" icon={Eye} title={settings.privacy.title}>
         <SettingRows>
+          <SettingRow label={settings.privacy.privateLabel} hint={settings.privacy.privateHint}>
+            <Switch
+              label={settings.privacy.privateLabel}
+              checked={isPrivate}
+              onChange={(checked) => saveAccount({ profile: { isPrivate: checked } })}
+            />
+          </SettingRow>
           <SettingRow label={settings.privacy.streakLabel} hint={settings.privacy.streakHint}>
             <Switch
               label={settings.privacy.streakLabel}

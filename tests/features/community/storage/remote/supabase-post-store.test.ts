@@ -82,7 +82,7 @@ describe("createSupabasePostStore", () => {
             }),
           };
         }
-        if (table === "profiles") {
+        if (table === "public_profiles") {
           return {
             select: () => ({
               in: async () => ({

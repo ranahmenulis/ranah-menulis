@@ -4,9 +4,17 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **1 Desember 2026** (paling akhir: **Tahap 10 (`FB-0112-08`..`13`) selesai di lokal, migrasi `0016`/`0017` live**; sebelumnya: **Tahap 9 selesai & di-push** (`ebc8dbb`, `f64db18`); **11 catatan feedback baru (`FB-0112-08`..`FB-0112-18`)** dari WhatsApp `RanahMenulisAPP` pukul `16.19–17.07` sudah dicatat ke Google Sheets & `docs/monitoring-feedback.csv` beserta screenshot di `docs/referensi/feedback-wa-2026-12-01/`, menunggu Implementation Plan & persetujuan di sesi berikutnya).
+Terakhir diperbarui: **1 Desember 2026** (paling akhir: **Tahap 11 (`FB-0112-14`..`18`) selesai di lokal, migrasi `0018` live**; sebelumnya: **Tahap 10 (`FB-0112-08`..`13`) selesai di lokal, migrasi `0016`/`0017` live**; sebelumnya: **Tahap 9 selesai & di-push** (`ebc8dbb`, `f64db18`); **11 catatan feedback baru (`FB-0112-08`..`FB-0112-18`)** dari WhatsApp `RanahMenulisAPP` pukul `16.19–17.07` sudah dicatat ke Google Sheets & `docs/monitoring-feedback.csv` beserta screenshot di `docs/referensi/feedback-wa-2026-12-01/`, menunggu Implementation Plan & persetujuan di sesi berikutnya).
 
 ## 1. Posisi sekarang
+
+- **Tahap 11 feedback 1 Desember 2026 (`FB-0112-14`..`FB-0112-18`) selesai di lokal, belum di-commit dan belum di-push; migrasi `0018` sudah diterapkan ke production.**
+  1. `FB-0112-16`: `createLocalListStore` punya `isSettled`/`useSettled` (benar bila tanpa sinkron server atau muat pertama selesai, berhasil atau gagal). `GroupView` menampilkan skeleton selama lingkar belum ditemukan dan store belum settled, baru "tidak tersedia" bila memang tidak ada.
+  2. `FB-0112-15`: label "Contoh"/"Example" dihapus dari leaderboard (kata anggota lain kini dari `group_board_words`); benih kata contoh Pesisir hanya aktif saat tes (`showsSampleContent`).
+  3. `FB-0112-17`: bagian Progres / Bagikan progres dihapus (`group-progress.tsx`, `shareProgress`, kamus `progress`); bidang `progress` di data dibiarkan tanpa migrasi; urutan kolom ponsel dirapikan.
+  4. `FB-0112-18`: `DocumentLayout.titleAlign` (kiri/tengah/kanan, tanpa migrasi, disimpan di layout dokumen), variabel `--doc-title-align`; `format/use-title-target.ts` mencatat fokus terakhir di judul atau isi sehingga tombol rata di bilah format menyetel judul, rata kiri-kanan nonaktif saat di judul; ikut Page Preview, PDF, dan DOCX (juga halaman judul).
+  5. `FB-0112-14`: `Account.profile.isPrivate`, saklar "Profil privat" di Pengaturan → Privasi (simpan seketika). Orang lain melihat `PrivateProfile` (avatar berinisial username, @username, gembok "Profil ini privat"); pemilik melihat profil penuh + `PrivateBadge`. **Baca profil orang lain hanya lewat view `public_profiles`** (`PROFILE_SUMMARY_COLUMNS`). `authorByHandle` kini mencari penulis terdaftar, dan `use-author-lookup.ts` mencari username di `public_profiles` bila penulisnya belum termuat (sebelumnya profil penulis sungguhan tanpa tulisan tidak bisa dibuka lewat alamat langsung).
+  - **Gate Tahap 11:** `format:check`, `typecheck`, `lint` (0 error, 10 peringatan kompleksitas lama), Vitest terkait berkas berubah 330 berkas 2.497 tes (tes baru: `local-list-store`, `private-profile`, `title align` di format bar, PDF, DOCX, layout, pemetaan profil, saklar Pengaturan; tes PDF/DOCX/skeleton gagal tanpa perbaikannya), `npm run test:rls` 10 berkas 85 tes, `npm run build` berhasil, Chrome CDP `next start` port 4000 dengan akun seed 22 dari 22 (klik mouse, Spasi, 1280 dan 390, nol error JS, data uji dibersihkan dan dicek ulang). **Belum:** tes penuh, ponsel fisik, Google Sheets (`gsheets` tidak terpasang di mesin ini; CSV sudah diperbarui, sheet dikerjakan Antigravity).
 
 - **Tahap 10 feedback 1 Desember 2026 (`FB-0112-08`..`FB-0112-13`) selesai di lokal, belum di-commit dan belum di-push; migrasi `0016` dan `0017` sudah diterapkan ke production.**
   1. `FB-0112-08`: menu ⋯ buku punya "Pindah ke sampah" (buku dan semua babnya, satu cap waktu, toast Urungkan). Di Sampah buku tampil satu baris (Pulihkan, ⋯ Hapus permanen dengan konfirmasi; bab yang ikut tidak tampil terpisah, bab yang diarsipkan kembali ke Arsip).
@@ -18,7 +26,7 @@ Terakhir diperbarui: **1 Desember 2026** (paling akhir: **Tahap 10 (`FB-0112-08`
   - **Gate Tahap 10:** `format:check`, `typecheck`, `lint` (0 error, 10 peringatan kompleksitas lama), Vitest terarah 188 berkas 1.330 tes (2 tes basi diperbarui lalu lulus) plus tes baru (`folder-trash`, `folder-removal`, `sample-content`, `compose-view-reset` yang gagal tanpa perbaikan, tes tombol Tulis di `app-shell`), `npm run test:rls` 10 berkas 82 tes (tes RLS baru menemukan bug cek di `0016`, diperbaiki `0017`; satu tes Community basi sejak `0015` diperbarui), `npm run build` berhasil, Chrome CDP port 4000 dengan akun seed penulis 25 dari 25 langkah (klik mouse, Escape mengembalikan fokus, 1280 dan 390, data uji dibersihkan, nol error JS). **Belum:** tes penuh, Google Sheets (`gsheets` belum login di mesin ini; berkas batch siap), ponsel fisik.
   - Catatan: buku "Uji Buku" (dibuat 29 November) masih ada di akun seed penulis; bukan dari run ini, dibiarkan.
 
-- **Antrean feedback baru (`FB-0112-08`..`FB-0112-18`, 1 Desember 2026 pukul `16.19–17.07`, status `Belum`):**
+- **Antrean feedback `FB-0112-08`..`FB-0112-18` (1 Desember 2026 pukul `16.19–17.07`): semua selesai di lokal (08..13 Tahap 10, 14..18 Tahap 11).** Daftar asli:
   1. `FB-0112-08`: Menu `⋯` pada baris **Buku** di Studio belum memiliki tombol hapus / pindah ke sampah.
   2. `FB-0112-09`: Tombol **`Tulis`** di bilah atas desktop dihapus atau alurnya disamakan seperti *"Naskah baru"* (memilih *Dokumen/Impor/Buku*), bukan langsung masuk editor.
   3. `FB-0112-10`: UI/UX tampilan setelah membuat folder baru (*"Folder ini masih kosong."*) perlu diperbaiki agar lebih rapi.
@@ -221,6 +229,12 @@ Isi pekerjaannya (urutan belum diputuskan):
 - Hal yang "perlu dibahas" client tidak boleh dibangun (lihat CLAUDE.md, Keputusan Lembar Novlr).
 
 ## 6. Log sesi
+
+### 1 Desember 2026 (Tahap 11: FB-0112-14..18)
+- Rencana disetujui lengkap, termasuk perbaikan kebocoran profil. Urutan: 16, 15, 17, 18, 14. Migrasi `0018` di-dry-run (BEGIN/ROLLBACK) lalu diterapkan ke production.
+- Temuan: `profiles_select` `using (true)` membuat `prefs`, `timezone`, `bio` semua orang terbaca tamu lewat API, sehingga profil privat hanya bisa jujur bila itu ditutup; view `public_profiles` perlu `revoke all ... from anon, authenticated` dulu karena Supabase memberi ALL bawaan pada view baru. Tes RLS baru ikut menjaga ini.
+- Pelajaran: skrip CDP harus memaksa cookie `locale=id` (Chrome headless berbahasa Inggris membuat pemilih berlabel Indonesia gagal); modul `@supabase/supabase-js` dari skrip di scratchpad dimuat lewat `createRequire` ke package.json repo; heredoc Python lewat Bash merusak `\n`, tulis skrip lewat Write.
+- Berikutnya: commit dan push atas persetujuan user, sheet `Feedback` untuk 14..18 (Antigravity), tes penuh, ponsel fisik.
 
 ### 30 November 2026 (Tahap 1 uji Vercel & Tahap 2 perbaikan 6 bug prioritas tinggi)
 - Push `003cb7d` ke `origin/main` dan uji alur pengguna baru di produksi Vercel lewat Chrome CDP profil kosong (desktop 1280 & ponsel 390, tanpa menulis data uji): 0 error JS/hidrasi, tanpa overflow.

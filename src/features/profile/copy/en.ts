@@ -15,6 +15,7 @@ export const profile: typeof source = {
   goneTitle: "This writer could not be found.",
   goneBody: "The username may be misspelled, or the account is no longer active.",
   backHome: "Back to Home",
+  private: { title: "This profile is private", badge: "Private profile" },
   about: {
     username: "Username",
     origin: "From",

@@ -8,6 +8,7 @@ import {
   marksFromRows,
   postFromRow,
   postToRow,
+  PROFILE_SUMMARY_COLUMNS,
   type CommentRow,
   type PostCountsRow,
   type PostRow,
@@ -23,8 +24,8 @@ async function syncAuthors(client: SupabaseClient, ids: readonly string[]): Prom
   const unique = [...new Set(ids.filter(isUuid))];
   if (unique.length === 0) return;
   const { data } = await client
-    .from("profiles")
-    .select("id,display_name,username,country")
+    .from("public_profiles")
+    .select(PROFILE_SUMMARY_COLUMNS)
     .in("id", unique);
   if (data) registerAuthors((data as ProfileSummaryRow[]).map(authorFromProfile));
 }

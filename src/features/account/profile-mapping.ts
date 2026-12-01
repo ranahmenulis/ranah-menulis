@@ -12,6 +12,8 @@ export type ProfileRow = {
   genres: string[] | null;
   prefs: unknown;
   onboarded_at: string | null;
+  /** Migration 0018; read as false when an older row has no value. */
+  is_private?: boolean | null;
   created_at: string;
   updated_at: string;
 };
@@ -25,6 +27,7 @@ export type ProfileUpdate = {
   timezone: string;
   genres: string[];
   prefs: Record<string, unknown>;
+  is_private: boolean;
   /** Set when the profile is finished (Mulai); a stored time, never cleared. */
   onboarded_at: string;
   /** The photo's path in the avatars bucket, or null once it is removed. */
@@ -66,6 +69,7 @@ export function rowToAccount(
         timeZone: row.timezone ?? undefined,
         genres: row.genres ?? [],
         avatar: avatarUrl(context.supabaseUrl, row.avatar_path, row.updated_at),
+        isPrivate: row.is_private === true,
       },
       prefs,
     }),
@@ -106,5 +110,6 @@ export function accountToUpdate(
     timezone: profile.timeZone,
     genres: profile.genres,
     prefs: JSON.parse(JSON.stringify(prefs)) as Record<string, unknown>,
+    is_private: profile.isPrivate,
   };
 }

@@ -13,6 +13,7 @@ export const profile = {
   goneTitle: "Penulis ini tidak ditemukan.",
   goneBody: "Nama penggunanya mungkin salah ketik, atau akunnya sudah tidak aktif.",
   backHome: "Kembali ke Beranda",
+  private: { title: "Profil ini privat", badge: "Profil privat" },
   about: {
     username: "Nama pengguna",
     origin: "Asal",

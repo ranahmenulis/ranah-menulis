@@ -113,6 +113,16 @@ describe("SettingsView", () => {
     expect(streak.checked).toBe(true);
   });
 
+  it("keeps the profile public by default and makes it private at once", () => {
+    wrap(<SettingsView />);
+    const toggle = screen.getByRole("checkbox", { name: "Profil privat" }) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    expect(screen.getByText(/Tulisan publikmu tetap muncul di Community/)).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(saved().profile.isPrivate).toBe(true);
+    expect(toggle.checked).toBe(true);
+  });
+
   it("saves a notification choice at once, per event and channel", () => {
     wrap(<SettingsView />);
     const group = screen.getByRole("group", { name: "Komentar dan balasan baru" });

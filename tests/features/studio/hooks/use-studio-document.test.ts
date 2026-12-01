@@ -400,7 +400,13 @@ describe("useStudioDocument: document targets", () => {
 });
 
 describe("useStudioDocument: page layout", () => {
-  const layout = { font: "sans", sizePt: 14, lineSpacing: 2, marginMm: 25 } as const;
+  const layout = {
+    font: "sans",
+    sizePt: 14,
+    lineSpacing: 2,
+    marginMm: 25,
+    titleAlign: "left",
+  } as const;
 
   it("uses the defaults and leaves the layout out of the save until it is changed", async () => {
     const { store, save } = makeStore();

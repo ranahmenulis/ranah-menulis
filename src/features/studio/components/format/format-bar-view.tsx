@@ -55,6 +55,7 @@ export function FormatBarView({
   onCommand,
   trailing,
   compact = false,
+  justifyDisabled = false,
 }: {
   active: FormatState;
   layout?: DocumentLayout;
@@ -62,6 +63,8 @@ export function FormatBarView({
   onCommand: (command: FormatCommand) => void;
   trailing?: ReactNode;
   compact?: boolean;
+  /** The caret is in the title, which can be left, centered, or right but not justified. */
+  justifyDisabled?: boolean;
 }) {
   const t = useT().studioLayout;
 
@@ -125,6 +128,7 @@ export function FormatBarView({
                 key={value}
                 label={label}
                 pressed={active.align === value}
+                disabled={justifyDisabled && value === "justify"}
                 onClick={() => onCommand({ type: "align", value })}
               >
                 <Icon size={18} aria-hidden />

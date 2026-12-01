@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { DEFAULT_LAYOUT, type DocumentLayout } from "../document-layout";
 import { FormatBarView, type FormatCommand, type FormatState } from "./format/format-bar-view";
 import { runFormat } from "./format/run-format";
+import { useTitleTarget } from "./format/use-title-target";
 
 /**
  * Format toolbar: a hairline pill under the editor bar, centered over the writing column. Minimal
@@ -47,7 +48,15 @@ export function FormatBar({
     }),
   });
 
+  // In the title the alignment buttons align the title, which is part of the document layout.
+  const inTitle = useTitleTarget();
+  const shown = inTitle ? { ...active, align: layout.titleAlign } : active;
+
   const run = (command: FormatCommand) => {
+    if (inTitle && command.type === "align") {
+      if (command.value !== "justify") onLayoutChange?.({ ...layout, titleAlign: command.value });
+      return;
+    }
     const chain = runFormat(editor);
     switch (command.type) {
       case "style":
@@ -71,12 +80,13 @@ export function FormatBar({
 
   return (
     <FormatBarView
-      active={active}
+      active={shown}
       layout={layout}
       onLayoutChange={onLayoutChange}
       onCommand={run}
       trailing={trailing}
       compact={compact}
+      justifyDisabled={inTitle}
     />
   );
 }

@@ -70,6 +70,13 @@ function labelOf(block: ExportBlock): string {
  * margin, font, size and line spacing of the document. Characters outside the standard fonts may
  * not draw. Returns the file.
  */
+/** Where a title line is anchored on the page for its alignment. */
+function titleX(layout: DocumentLayout): number {
+  if (layout.titleAlign === "center") return PAGE_MM.width / 2;
+  if (layout.titleAlign === "right") return PAGE_MM.width - layout.marginMm;
+  return layout.marginMm;
+}
+
 export async function buildPdf(
   title: string,
   content: JSONContent,
@@ -88,13 +95,15 @@ export async function buildPdf(
   if (options.titlePage && heading) {
     pdf.setFont(family, "bold").setFontSize(28);
     const lines = pdf.splitTextToSize(heading, textWidth) as string[];
-    pdf.text(lines, PAGE_MM.width / 2, PAGE_MM.height / 2 - 20, { align: "center" });
+    pdf.text(lines, titleX(layout), PAGE_MM.height / 2 - 20, { align: layout.titleAlign });
     pdf.addPage();
   } else if (heading) {
     pdf.setFont(family, "bold").setFontSize(TITLE_PT);
     const lines = pdf.splitTextToSize(heading, textWidth) as string[];
     const lineHeight = TITLE_PT * MM_PER_PT * 1.3;
-    lines.forEach((line, i) => pdf.text(line, margin, y + lineHeight * (i + 0.8)));
+    lines.forEach((line, i) =>
+      pdf.text(line, titleX(layout), y + lineHeight * (i + 0.8), { align: layout.titleAlign }),
+    );
     y += lines.length * lineHeight + TITLE_PT * MM_PER_PT;
   }
 

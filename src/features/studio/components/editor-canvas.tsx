@@ -155,6 +155,7 @@ function HydratedEditorCanvas({
         {...(title === undefined ? { defaultValue: initialTitle } : { value: title })}
         placeholder={t.titlePlaceholder}
         aria-label={t.titleLabel}
+        data-studio-title
         onChange={(e) => onTitleChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") {

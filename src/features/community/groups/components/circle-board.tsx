@@ -19,7 +19,6 @@ type Line = {
   name: string;
   words: number;
   self: boolean;
-  sample: boolean;
 };
 
 function liveLines(
@@ -35,8 +34,6 @@ function liveLines(
     name: personById(row.authorId, account)?.name ?? writer,
     words: row.words,
     self: row.authorId === reader,
-    // Without a server only the reader's own words are real; everyone else is sample data.
-    sample: row.authorId !== reader,
   }));
 }
 
@@ -48,7 +45,6 @@ function archivedLines(group: WritingGroup, reader: string, leftMember: string):
     name: row.authorId === null || !row.name ? leftMember : row.name,
     words: row.words,
     self: row.authorId === reader,
-    sample: row.authorId !== null && row.authorId !== reader,
   }));
 }
 
@@ -121,11 +117,6 @@ export function CircleBoard({ group, reader }: { group: WritingGroup; reader: st
                 <span className="min-w-0 flex-1 wrap-anywhere">
                   <span className="font-medium">{line.name}</span>
                   {line.self && <span className="ml-2 text-xs text-accent-ink">{t.you}</span>}
-                  {line.sample && (
-                    <span className="ml-2 rounded-full bg-subtle px-2 py-0.5 text-xs text-ink-muted">
-                      {t.sample}
-                    </span>
-                  )}
                 </span>
                 <span className="shrink-0 font-medium tabular-nums">
                   {format(t.words, { count: number(line.words) })}

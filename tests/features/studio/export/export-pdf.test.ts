@@ -1,3 +1,4 @@
+import { unzlibSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LAYOUT } from "@/features/studio/document-layout";
 import { buildPdf, DEFAULT_PDF_OPTIONS } from "@/features/studio/export/export-pdf";
@@ -9,7 +10,44 @@ async function pageCount(blob: Blob): Promise<number> {
   return (text.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
 }
 
+/** The x position (points) the title text starts at, read from the deflated page streams. */
+async function titleX(blob: Blob): Promise<number> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const raw = new TextDecoder("latin1").decode(bytes);
+  for (const match of raw.matchAll(/stream\r?\n/g)) {
+    const start = match.index + match[0].length;
+    const end = raw.indexOf("endstream", start);
+    let text: string;
+    try {
+      text = new TextDecoder("latin1").decode(unzlibSync(bytes.slice(start, end)));
+    } catch {
+      continue;
+    }
+    const found = /([\d.]+) [\d.]+ Td\s*\(Arutala\) Tj/.exec(text);
+    if (found) return Number(found[1]);
+  }
+  throw new Error("title not found");
+}
+
 describe("buildPdf", () => {
+  it("places the title left, centered, or right, on its own page too", async () => {
+    const body = { type: "doc", content: [paragraph("Isi")] };
+    for (const titlePage of [false, true]) {
+      const xs = [];
+      for (const titleAlign of ["left", "center", "right"] as const) {
+        const blob = await buildPdf(
+          "Arutala",
+          body,
+          { ...DEFAULT_PDF_OPTIONS, titlePage },
+          { ...DEFAULT_LAYOUT, titleAlign },
+        );
+        xs.push(await titleX(blob));
+      }
+      expect(xs[0]).toBeLessThan(xs[1]);
+      expect(xs[1]).toBeLessThan(xs[2]);
+    }
+  });
+
   it("makes a real PDF file", async () => {
     const blob = await buildPdf(
       "Arutala",

@@ -46,7 +46,12 @@ export type ProfileSummaryRow = {
   display_name: string | null;
   username: string | null;
   country: string | null;
+  /** From `public_profiles` (migration 0018). */
+  is_private?: boolean | null;
 };
+
+/** The columns read about other writers; they come from the public view, never `profiles`. */
+export const PROFILE_SUMMARY_COLUMNS = "id,display_name,username,country,is_private";
 
 export type PostCountsRow = {
   post_id: string;
@@ -81,6 +86,7 @@ export function authorFromProfile(row: ProfileSummaryRow): Author {
     name,
     handle,
     country: row.country === "MY" ? "MY" : "ID",
+    ...(row.is_private ? { private: true } : {}),
   };
 }
 

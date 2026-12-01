@@ -36,7 +36,6 @@ import { useGroupReader } from "../group-viewer";
 import { CircleBoard } from "./circle-board";
 import { CircleStats } from "./circle-stats";
 import { GroupHero } from "./group-seal";
-import { GroupProgressSection } from "./group-progress";
 
 type OnResult = (result: GroupResult, focus?: boolean) => void;
 
@@ -190,33 +189,24 @@ function GroupDetail({
       )}
       {!admin &&
         (member && reader ? (
-          // From lg the left column carries the board, progress and members, so both columns end
-          // together instead of leaving a hole under the progress card. On phones the two columns
-          // melt into one list (`contents`) and `order` keeps the old reading order: the ring and
-          // the leaderboard switch come before the member list.
+          // From lg the left column carries the board and members, the right column the stats and
+          // controls. On phones the two columns melt into one list (`contents`) and `order` keeps
+          // the reading order: the board, then the stats, then the member list.
           <div className="grid items-start gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="contents lg:grid lg:min-w-0 lg:gap-6">
               <div className="order-1 empty:hidden lg:order-none">
                 <CircleBoard group={group} reader={reader} />
               </div>
-              <div className="order-2 empty:hidden lg:order-none">
-                <GroupProgressSection
-                  group={group}
-                  reader={reader}
-                  store={documents}
-                  onResult={onResult}
-                />
-              </div>
-              <div className="order-4 empty:hidden lg:order-none">
+              <div className="order-3 empty:hidden lg:order-none">
                 <MemberList group={group} />
               </div>
             </div>
             <div className="contents lg:grid lg:min-w-0 lg:gap-6">
-              <div className="order-3 empty:hidden lg:order-none">
+              <div className="order-2 empty:hidden lg:order-none">
                 <CircleStats group={group} reader={reader} store={documents} onResult={onResult} />
               </div>
               {manager && (
-                <div className="order-5 lg:order-none">
+                <div className="order-4 lg:order-none">
                   <GroupManagement
                     group={group}
                     reader={reader}
@@ -227,7 +217,7 @@ function GroupDetail({
                   />
                 </div>
               )}
-              <div className="order-6 lg:order-none">
+              <div className="order-5 lg:order-none">
                 <LeaveGroup id={group.id} reader={reader} onResult={onResult} />
               </div>
             </div>
@@ -254,6 +244,7 @@ export function GroupView({
   const router = useRouter();
   const toast = useOptionalToast();
   const groups = writingGroups.use();
+  const settled = writingGroups.useSettled();
   const reader = useGroupReader();
   const ready = useHydrated();
   const platform = isPlatformAdmin(useEffectiveRoles());
@@ -293,7 +284,7 @@ export function GroupView({
       >
         {message}
       </p>
-      {!ready ? (
+      {!ready || (!allowed && !settled) ? (
         <GroupLoading />
       ) : !allowed ? (
         <EmptyState>{admin && !platform ? t.view.adminOnlyPage : t.view.notAvailable}</EmptyState>

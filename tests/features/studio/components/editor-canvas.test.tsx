@@ -68,7 +68,13 @@ describe("Studio editor writing preferences", () => {
 
   it("applies the layout given by the document", async () => {
     const props = canvasProps();
-    const layout = { font: "serif", sizePt: 14, lineSpacing: 2, marginMm: 10 } as const;
+    const layout = {
+      font: "serif",
+      sizePt: 14,
+      lineSpacing: 2,
+      marginMm: 10,
+      titleAlign: "left",
+    } as const;
     const { container } = render(
       <main>
         <EditorCanvas {...props} layout={layout} />

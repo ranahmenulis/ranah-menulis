@@ -8,6 +8,8 @@
 export const LAYOUT_FONTS = ["times", "sans", "serif"] as const;
 export const LAYOUT_SIZES_PT = [10, 11, 12, 13, 14, 16] as const;
 export const LAYOUT_LINE_SPACINGS = [1, 1.15, 1.5, 2] as const;
+/** The title is aligned on its own (FB-0112-18); justify makes no sense for one line. */
+export const TITLE_ALIGNS = ["left", "center", "right"] as const;
 
 export const MARGIN_MIN_MM = 10;
 export const MARGIN_MAX_MM = 40;
@@ -20,12 +22,14 @@ export const TITLE_PT = 20;
 export const MM_PER_PT = 25.4 / 72;
 
 export type LayoutFont = (typeof LAYOUT_FONTS)[number];
+export type TitleAlign = (typeof TITLE_ALIGNS)[number];
 
 export type DocumentLayout = {
   font: LayoutFont;
   sizePt: (typeof LAYOUT_SIZES_PT)[number];
   lineSpacing: (typeof LAYOUT_LINE_SPACINGS)[number];
   marginMm: number;
+  titleAlign: TitleAlign;
 };
 
 export const DEFAULT_LAYOUT: DocumentLayout = {
@@ -33,6 +37,7 @@ export const DEFAULT_LAYOUT: DocumentLayout = {
   sizePt: 12,
   lineSpacing: 1.5,
   marginMm: 20,
+  titleAlign: "left",
 };
 
 /** Reads a stored layout field by field, so a hand-edited or older record never breaks the editor. */
@@ -51,6 +56,7 @@ export function sanitizeLayout(value: unknown): DocumentLayout {
     sizePt: LAYOUT_SIZES_PT.find((s) => s === input.sizePt) ?? defaults.sizePt,
     lineSpacing: LAYOUT_LINE_SPACINGS.find((s) => s === input.lineSpacing) ?? defaults.lineSpacing,
     marginMm: marginOk ? margin : defaults.marginMm,
+    titleAlign: TITLE_ALIGNS.find((a) => a === input.titleAlign) ?? defaults.titleAlign,
   };
 }
 
@@ -59,7 +65,8 @@ export function sameLayout(a: DocumentLayout, b: DocumentLayout): boolean {
     a.font === b.font &&
     a.sizePt === b.sizePt &&
     a.lineSpacing === b.lineSpacing &&
-    a.marginMm === b.marginMm
+    a.marginMm === b.marginMm &&
+    a.titleAlign === b.titleAlign
   );
 }
 
@@ -88,5 +95,6 @@ export function layoutVars(layout: DocumentLayout): Record<string, string> {
     "--doc-margin": `${layout.marginMm}mm`,
     "--doc-text-width": `${textWidthMm(layout)}mm`,
     "--doc-title-size": `${TITLE_PT}pt`,
+    "--doc-title-align": layout.titleAlign,
   };
 }

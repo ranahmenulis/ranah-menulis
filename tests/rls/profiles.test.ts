@@ -18,10 +18,66 @@ describe("RLS: profiles", () => {
     expect(roles.data).toHaveLength(0);
   });
 
-  it("lets anyone read profiles (public profile)", async () => {
-    const seen = await anonClient().from("profiles").select("id").eq("id", b.id);
+  it("keeps the full profile row from visitors and other users", async () => {
+    await admin
+      .from("profiles")
+      .update({ timezone: "Asia/Jakarta", prefs: { showStreak: true } })
+      .eq("id", b.id);
+    const guest = await anonClient().from("profiles").select("prefs, timezone").eq("id", b.id);
+    expect(guest.data ?? []).toHaveLength(0);
+    const other = await a.client.from("profiles").select("prefs, timezone").eq("id", b.id);
+    expect(other.data ?? []).toHaveLength(0);
+    const own = await b.client.from("profiles").select("prefs, timezone").eq("id", b.id);
+    expect(own.data).toHaveLength(1);
+    expect(own.data?.[0]?.timezone).toBe("Asia/Jakarta");
+    expect(own.data?.[0]?.prefs).toEqual({ showStreak: true });
+    // Later tests expect B to start with no preferences.
+    await admin.from("profiles").update({ prefs: {} }).eq("id", b.id);
+  });
+
+  it("shows anyone the public columns of a profile, never its preferences", async () => {
+    await admin
+      .from("profiles")
+      .update({ username: `rls${b.id.slice(0, 8)}`, bio: "bio B", is_private: false })
+      .eq("id", b.id);
+    const seen = await anonClient().from("public_profiles").select("*").eq("id", b.id);
     expect(seen.error).toBeNull();
     expect(seen.data).toHaveLength(1);
+    const row = seen.data?.[0] ?? {};
+    expect(row.bio).toBe("bio B");
+    expect(row.is_private).toBe(false);
+    expect(Object.keys(row).sort()).toEqual(
+      ["avatar_path", "bio", "country", "display_name", "id", "is_private", "username"].sort(),
+    );
+  });
+
+  it("withholds the bio of a private profile from everyone reading the public view", async () => {
+    const res = await b.client
+      .from("profiles")
+      .update({ is_private: true })
+      .eq("id", b.id)
+      .select();
+    expect(res.error).toBeNull();
+    for (const client of [anonClient(), a.client, b.client]) {
+      const seen = await client
+        .from("public_profiles")
+        .select("username, bio, is_private")
+        .eq("id", b.id);
+      expect(seen.data?.[0]).toMatchObject({ bio: null, is_private: true });
+      expect(seen.data?.[0]?.username).toBeTruthy();
+    }
+    const own = await b.client.from("profiles").select("bio, is_private").eq("id", b.id).single();
+    expect(own.data).toMatchObject({ bio: "bio B", is_private: true });
+    await b.client.from("profiles").update({ is_private: false }).eq("id", b.id);
+  });
+
+  it("does not let anyone write through the public view", async () => {
+    for (const client of [anonClient(), a.client]) {
+      const res = await client.from("public_profiles").update({ display_name: "x" }).eq("id", b.id);
+      expect(res.error).not.toBeNull();
+    }
+    const after = await admin.from("profiles").select("display_name").eq("id", b.id).single();
+    expect(after.data?.display_name).not.toBe("x");
   });
 
   it("lets a user edit their own profile", async () => {

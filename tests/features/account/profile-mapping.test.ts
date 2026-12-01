@@ -100,6 +100,15 @@ describe("accountToUpdate", () => {
   });
 });
 
+describe("private profile", () => {
+  it("reads is_private, treats a missing value as public, and writes it back", () => {
+    expect(rowToAccount(row, context).profile.isPrivate).toBe(false);
+    const closed = rowToAccount({ ...row, is_private: true }, context);
+    expect(closed.profile.isPrivate).toBe(true);
+    expect(accountToUpdate(closed).is_private).toBe(true);
+  });
+});
+
 describe("avatarUrl", () => {
   it("is null without a base address or a path", () => {
     expect(avatarUrl(null, "a/b.webp", row.updated_at)).toBeNull();

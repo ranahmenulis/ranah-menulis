@@ -19,6 +19,8 @@ export type Author = {
   country: Country;
   /** City shown next to the name, e.g. "Kuala Lumpur". */
   place?: string;
+  /** The writer made their profile private: others see only the photo, username, and a lock. */
+  private?: boolean;
 };
 
 export type PostImage = { src: string; width: number; height: number; alt: string };

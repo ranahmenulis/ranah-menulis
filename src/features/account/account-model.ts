@@ -28,6 +28,11 @@ export type AccountProfile = {
   genres: Genre[];
   /** A small data URL made from the chosen photo; null shows the initials. */
   avatar: string | null;
+  /**
+   * A private profile shows others only the photo, the username, and a lock (FB-0112-14). Public
+   * posts still appear in Community. Off by default.
+   */
+  isPrivate: boolean;
 };
 
 export type AccountPrefs = {
@@ -83,6 +88,7 @@ export const DEFAULT_ACCOUNT: Account = {
     timeZone: DEFAULT_TIME_ZONE,
     genres: ["Cerpen", "Esai"],
     avatar: null,
+    isPrivate: false,
   },
   prefs: {
     notifications: DEFAULT_NOTIFICATION_PREFS,
@@ -132,6 +138,7 @@ export function parseAccount(raw: string | null): Account {
         (p.avatar.startsWith("data:image/") || p.avatar.startsWith("https://"))
           ? p.avatar
           : null,
+      isPrivate: flag(p.isPrivate, false),
     },
     prefs: {
       notifications: parseNotificationPrefs(f.notifications, f),

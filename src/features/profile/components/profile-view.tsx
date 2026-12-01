@@ -17,7 +17,9 @@ import { FeedList, feedCardClass } from "@/features/home/feed-card";
 import { FeedItem } from "@/features/home/feed-item";
 import { followerCount, followingCount, profileOf, publicWorks } from "../profile-model";
 import { ProfileHero } from "./profile-hero";
+import { useAuthorLookup } from "../use-author-lookup";
 import { ProfileIdentity } from "./profile-identity";
+import { PrivateProfile } from "./private-profile";
 import { ProfileError, ProfileGone, ProfileSkeleton } from "./profile-states";
 import { AboutTab, ProjectsTab, WorksEmpty } from "./profile-tabs-content";
 
@@ -34,6 +36,7 @@ export function ProfileView({ handle }: { handle: string }) {
 
   // Usernames are lowercase, so /penulis/HafizRahman reaches the same profile.
   const account = useAccount();
+  const lookup = useAuthorLookup(handle.toLowerCase(), data.status === "ready");
   const author = authorByHandle(handle.toLowerCase(), account);
   const works = useMemo(
     () => (author ? publicWorks(data.posts, author.id) : []),
@@ -41,11 +44,14 @@ export function ProfileView({ handle }: { handle: string }) {
   );
   const counts = useMemo(() => commentCounts(data.comments), [data.comments]);
 
+  // Real writers are known once posts load (or after a lookup), so wait before saying "not found".
+  if (data.status === "loading" || (!author && lookup === "looking")) return <ProfileSkeleton />;
   if (!author) return <ProfileGone />;
-  if (data.status === "loading") return <ProfileSkeleton />;
   if (data.status === "error") return <ProfileError onRetry={data.reload} />;
 
   const own = author.id === ME_ID;
+  // Others see only the photo, username, and a lock; the owner keeps the whole page (FB-0112-14).
+  if (author.private && !own) return <PrivateProfile author={author} />;
   // A registered account has the bio it wrote and no followers yet, not the dummy reader's.
   const fresh = own && !showsSampleWorld(account);
   const profile = fresh

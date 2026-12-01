@@ -61,7 +61,7 @@ export function SettingsView() {
             <PersonalSection account={account} />
             <LanguageSection />
             <WritingSection prefs={account.prefs.writing} />
-            <PreferenceSections prefs={account.prefs} />
+            <PreferenceSections prefs={account.prefs} isPrivate={account.profile.isPrivate} />
             <SecuritySection account={account} />
             <DangerSection />
             {/* Phones and tablets have no section menu, so Keluar sits at the end. */}

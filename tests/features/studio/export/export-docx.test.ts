@@ -1,4 +1,5 @@
 import type { JSONContent } from "@tiptap/react";
+import JSZip from "jszip";
 import mammoth from "mammoth";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LAYOUT } from "@/features/studio/document-layout";
@@ -94,5 +95,23 @@ describe("buildDocx", () => {
     const { value: html } = await mammoth.convertToHtml({ buffer: Buffer.from(buf) });
     expect(html).toContain("Halaman Depan");
     expect(html).toContain("Bab Pertama");
+  });
+
+  it("aligns the title as the document layout says", async () => {
+    for (const titlePage of [false, true]) {
+      const blob = await buildDocx(
+        "Rata Tengah",
+        sampleDoc,
+        { titlePage, pageNumbers: false },
+        { ...DEFAULT_LAYOUT, titleAlign: "right" },
+      );
+      const zip = await JSZip.loadAsync(await toArrayBuffer(blob));
+      const xml = await zip.file("word/document.xml")!.async("string");
+      const title = xml.slice(0, xml.indexOf("Rata Tengah"));
+      const paragraph = title.slice(
+        title.lastIndexOf("<w:p>") >= 0 ? title.lastIndexOf("<w:p>") : title.lastIndexOf("<w:p "),
+      );
+      expect(paragraph).toContain('<w:jc w:val="right"/>');
+    }
   });
 });

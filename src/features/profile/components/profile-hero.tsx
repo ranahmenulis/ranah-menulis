@@ -11,6 +11,7 @@ import { SETTINGS_HREF } from "@/features/account/redirect";
 import { SAVED_HREF } from "@/features/app-shell/nav";
 import { AuthorAvatar } from "@/features/community/components/author-avatar";
 import type { Author } from "@/features/community/types";
+import { PrivateBadge } from "./private-profile";
 
 type Props = {
   author: Author;
@@ -95,6 +96,7 @@ export function ProfileHero(p: Props) {
             {p.isFollowing ? t.following : t.follow}
           </Button>
         )}
+        {p.own && p.author.private && <PrivateBadge />}
         {p.streak !== undefined && (
           <p className="inline-flex items-center gap-1.5 rounded-full bg-accent-subtle px-3 py-1 text-sm text-accent-ink tabular-nums">
             <Flame size={16} weight="fill" aria-hidden />

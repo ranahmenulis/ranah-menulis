@@ -51,7 +51,7 @@ describe("the circle leaderboard", () => {
     expect(screen.queryByRole("list", { name: "Peringkat leaderboard" })).toBeNull();
   });
 
-  it("ranks opted-in members, shares a rank on a tie, and labels everyone but the reader as sample", async () => {
+  it("ranks opted-in members, shares a rank on a tie, and labels no member as an example", async () => {
     const group = circle({
       members: [
         member(ME_ID, { board: true, boardSince: "2026-11-01" }),
@@ -70,7 +70,7 @@ describe("the circle leaderboard", () => {
       .getAllByLabelText(/^Peringkat \d+$/)
       .map((el) => el.getAttribute("aria-label"));
     expect(ranks).toEqual(["Peringkat 1", "Peringkat 1", "Peringkat 3"]);
-    expect(within(list).getAllByText("Contoh")).toHaveLength(2);
+    expect(within(list).queryByText("Contoh")).toBeNull();
     expect(within(list).getAllByText("Kamu")).toHaveLength(1);
   });
 

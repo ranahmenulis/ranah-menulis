@@ -14,6 +14,7 @@ const saved: AccountProfile = {
   timeZone: "Asia/Jakarta",
   genres: [],
   avatar: null,
+  isPrivate: false,
 };
 
 function Harness({ profile = saved }: { profile?: AccountProfile }) {

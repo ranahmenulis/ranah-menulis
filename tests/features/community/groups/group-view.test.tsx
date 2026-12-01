@@ -38,6 +38,17 @@ afterEach(() => {
 });
 
 describe("group screens", () => {
+  it("shows a skeleton, not 'not available', while the server copy of the circles loads", () => {
+    const settled = vi.spyOn(writingGroups, "useSettled").mockReturnValue(false);
+    render(<GroupView id="lingkar-yang-belum-dimuat" />);
+    expect(screen.queryByText("Lingkar ini tidak tersedia.")).toBeNull();
+    settled.mockReturnValue(true);
+    cleanup();
+    render(<GroupView id="lingkar-yang-belum-dimuat" />);
+    expect(screen.getByText("Lingkar ini tidak tersedia.")).toBeTruthy();
+    settled.mockRestore();
+  });
+
   it("submits to the visible group form when the previous route still has a hidden dialog", () => {
     const hiddenSaved = vi.fn();
     const visibleSaved = vi.fn();

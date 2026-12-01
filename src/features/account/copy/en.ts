@@ -214,6 +214,9 @@ export const account: typeof source = {
     },
     privacy: {
       title: "Privacy",
+      privateLabel: "Private profile",
+      privateHint:
+        "Others see only your photo, username, and a lock on your profile. Your public posts still appear in Community.",
       streakLabel: "Show my streak on my public profile",
       streakHint: "Off by default. Studio documents are always private, whatever this says.",
     },

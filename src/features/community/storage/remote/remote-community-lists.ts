@@ -11,7 +11,12 @@ import {
   syncGroupRow,
   syncOwnBoardWords,
 } from "./group-sync-helpers";
-import { authorFromProfile, isUuid, type ProfileSummaryRow } from "./row-mapping";
+import {
+  authorFromProfile,
+  isUuid,
+  PROFILE_SUMMARY_COLUMNS,
+  type ProfileSummaryRow,
+} from "./row-mapping";
 
 export const picksRemoteSync: RemoteListSync<EditorPick> = {
   async load() {
@@ -164,8 +169,8 @@ export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
     ];
     if (profileIds.length > 0) {
       const { data: profileRows } = await session.client
-        .from("profiles")
-        .select("id,display_name,username,country")
+        .from("public_profiles")
+        .select(PROFILE_SUMMARY_COLUMNS)
         .in("id", profileIds);
       if (profileRows) {
         registerAuthors((profileRows as ProfileSummaryRow[]).map(authorFromProfile));

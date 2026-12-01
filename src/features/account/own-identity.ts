@@ -24,6 +24,7 @@ export function ownAuthor(account: Account): Author {
     name: account.profile.name.trim() || "Penulis",
     handle: account.profile.username.trim() || ME_ID,
     country: account.profile.country,
+    ...(account.profile.isPrivate ? { private: true } : {}),
   };
 }
 

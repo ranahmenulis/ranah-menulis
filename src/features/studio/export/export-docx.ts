@@ -215,7 +215,7 @@ export async function buildDocx(
   if (options.titlePage && heading) {
     children.push(
       new Paragraph({
-        alignment: AlignmentType.CENTER,
+        alignment: alignmentOf(layout.titleAlign),
         spacing: { before: convertMillimetersToTwip(60), after: convertMillimetersToTwip(12) },
         children: [new TextRun({ text: heading, font, size: 56, bold: true })],
       }),
@@ -227,6 +227,7 @@ export async function buildDocx(
     children.push(
       new Paragraph({
         heading: HeadingLevel.TITLE,
+        alignment: alignmentOf(layout.titleAlign),
         spacing: { after: Math.round(TITLE_PT * 18), line: Math.round(1.3 * 240) },
         children: [new TextRun({ text: heading, font, size: TITLE_PT * 2, bold: true })],
       }),

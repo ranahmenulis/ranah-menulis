@@ -79,7 +79,11 @@ export function authorOf(id: string, account: Account = readAccount()): Author {
 export function authorByHandle(handle: string, account: Account = readAccount()) {
   const me = ownAuthor(account);
   if (me.handle === handle) return me;
-  return authors.find((a) => a.id !== ME_ID && a.handle === handle);
+  // Sample authors and writers loaded from the database (posts, circles, profile lookups).
+  for (const author of authorIndex.values()) {
+    if (author.id !== ME_ID && author.handle === handle) return author;
+  }
+  return undefined;
 }
 
 /** Fixture posts with "how long ago" turned into timestamps at the moment of `now`. */

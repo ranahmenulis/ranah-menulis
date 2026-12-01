@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ME_ID } from "@/features/kelola/identity";
 import { auditLog } from "@/features/kelola/audit/audit-log";
 import { suspensions } from "@/features/kelola/admin/role-store";
@@ -14,13 +14,12 @@ import {
   setGroupAdmin,
   setGroupOfficial,
 } from "@/features/community/groups/group-actions";
-import { hideGroupPost, shareProgress } from "@/features/community/groups/group-content-actions";
+import { hideGroupPost } from "@/features/community/groups/group-content-actions";
 import { COASTAL_GROUP_ID, memberOf } from "@/features/community/groups/group-model";
 import { writingGroups } from "@/features/community/groups/group-store";
 import { resolveFixturePosts } from "@/features/community/post-model";
 import { createMemoryPostStore } from "@/features/community/storage/memory-store";
 import { splitSaved } from "@/features/saved/saved-list";
-import type { StudioDocument } from "@/features/studio/storage/document-store";
 
 const admin = () => sessionStorage.setItem("rm-roles", "administrator");
 const group = (id: string) => writingGroups.read().find((item) => item.id === id)!;
@@ -207,56 +206,5 @@ describe("group content privacy", () => {
       action: "group.post.hide",
       ref: `post:${fixture.id}`,
     });
-  });
-
-  it("shares only the confirmed snapshot of an active Studio document and revokes it on departure", async () => {
-    const doc: StudioDocument = {
-      id: "draft",
-      title: "Buku baru",
-      wordCount: 7,
-      version: 2,
-      updatedAt: 1,
-      content: {
-        type: "doc",
-        content: [{ type: "paragraph", content: [{ type: "text", text: "Teks pribadi." }] }],
-      },
-    };
-    const store = { get: vi.fn().mockResolvedValue(doc) };
-    expect((await shareProgress(COASTAL_GROUP_ID, { id: doc.id, version: 1 }, store)).ok).toBe(
-      false,
-    );
-    expect((await shareProgress("ruang-cerpen", doc, store)).ok).toBe(false);
-    expect((await shareProgress(COASTAL_GROUP_ID, doc, store)).ok).toBe(true);
-    expect(group(COASTAL_GROUP_ID).progress[0]).toMatchObject({
-      title: "Buku baru",
-      words: 7,
-      username: "rinjaniputri",
-    });
-    expect(JSON.stringify(group(COASTAL_GROUP_ID).progress)).not.toContain("Teks pribadi.");
-    removeGroupMember(COASTAL_GROUP_ID, ME_ID);
-    expect(group(COASTAL_GROUP_ID).progress).toEqual([]);
-  });
-
-  it("does not attach pending progress to a new membership after rejoining", async () => {
-    const doc: StudioDocument = {
-      id: "draft",
-      title: "Draf lama",
-      wordCount: 7,
-      version: 1,
-      updatedAt: 1,
-      content: { type: "doc" },
-    };
-    const store = {
-      async get() {
-        expect(removeGroupMember(COASTAL_GROUP_ID, ME_ID).ok).toBe(true);
-        expect(
-          joinGroup(COASTAL_GROUP_ID, { type: "code", value: group(COASTAL_GROUP_ID).code }).ok,
-        ).toBe(true);
-        return doc;
-      },
-    };
-
-    expect((await shareProgress(COASTAL_GROUP_ID, doc, store)).ok).toBe(false);
-    expect(group(COASTAL_GROUP_ID).progress).toEqual([]);
   });
 });

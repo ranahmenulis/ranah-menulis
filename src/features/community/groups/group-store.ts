@@ -2,6 +2,7 @@
 
 import { createLocalListStore } from "@/lib/local-list-store";
 import { ME_ID } from "../fixtures/authors";
+import { showsSampleContent } from "../sample-content";
 import { groupsRemoteSync } from "../storage/remote/remote-community-lists";
 import {
   COASTAL_GROUP_ID,
@@ -17,8 +18,8 @@ const coastalMember = (authorId: string, admin = false): GroupMember => ({
   admin,
 });
 
-// Sample leaderboard rows for the first member, so the ranking can be seen on one device. They only
-// count inside November 2026 and are labelled as examples on screen.
+// Sample leaderboard rows for the first member, used only by tests (FB-0112-15: the app shows no
+// invented word counts). They only count inside November 2026.
 const sampleDays = [3, 7, 12, 18, 24].map((day, i) => ({
   authorId: "hafiz-rahman",
   membershipId: initialMembership("hafiz-rahman"),
@@ -40,7 +41,7 @@ export const groupSeeds: readonly WritingGroup[] = [
     invites: [],
     progress: [],
     hiddenPosts: [],
-    words: sampleDays,
+    words: showsSampleContent() ? sampleDays : [],
   },
   {
     id: "ruang-cerpen",

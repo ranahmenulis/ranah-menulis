@@ -27,6 +27,14 @@ export function createLocalListStore<T>(
   let cached: { raw: string | null; items: readonly T[] } | null = null;
   let remoteItems: readonly T[] | null = null;
   let loadedRemote = false;
+  /** True once the list no longer waits on the server: no remote, or its first load finished. */
+  let settled = !remote;
+
+  function settle() {
+    if (settled) return;
+    settled = true;
+    listeners.forEach((l) => l());
+  }
 
   function snapshot(): string | null {
     try {
@@ -62,12 +70,13 @@ export function createLocalListStore<T>(
     void remote
       .load()
       .then((items) => {
-        if (items === null) return;
-        remoteItems = items;
+        if (items !== null) remoteItems = items;
+        settled = true;
         listeners.forEach((l) => l());
       })
       .catch(() => {
         loadedRemote = false;
+        settle();
       });
   }
 
@@ -105,11 +114,12 @@ export function createLocalListStore<T>(
     loadedRemote = true;
     try {
       const items = await remote.load();
-      if (items === null) return;
-      remoteItems = items;
+      if (items !== null) remoteItems = items;
+      settled = true;
       listeners.forEach((l) => l());
     } catch {
       loadedRemote = false;
+      settle();
     }
   }
 
@@ -119,12 +129,22 @@ export function createLocalListStore<T>(
     write,
     refresh,
     use: () => useSyncExternalStore(subscribe, read, () => (initial.length === 0 ? NONE : initial)),
+    /** Whether the server copy has been read (or there is none), outside React. */
+    isSettled: () => settled,
+    /** Whether the server copy has been read, so "not found" can be told apart from "still loading". */
+    useSettled: () =>
+      useSyncExternalStore(
+        subscribe,
+        () => settled,
+        () => !remote,
+      ),
     /** Forget everything, including the in-memory copy (tests). */
     reset() {
       fallback = null;
       cached = null;
       remoteItems = null;
       loadedRemote = false;
+      settled = !remote;
       try {
         window.localStorage.removeItem(key);
       } catch {}

@@ -213,6 +213,9 @@ export const account = {
     },
     privacy: {
       title: "Privasi",
+      privateLabel: "Profil privat",
+      privateHint:
+        "Orang lain hanya melihat foto, nama pengguna, dan tanda gembok di profilmu. Tulisan publikmu tetap muncul di Community.",
       streakLabel: "Tampilkan streak di profil publik",
       streakHint: "Bawaannya mati. Dokumen Studio selalu pribadi, apa pun pengaturan ini.",
     },

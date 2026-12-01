@@ -9,7 +9,7 @@ import type { LinkedWork } from "./group-model";
 /**
  * Copies the reader's word counts from Studio for their linked work (document or book) into the
  * circle when its page is open. Runs in an effect, never while rendering. Words of other members
- * are not touched: without a server they stay sample data.
+ * are not touched: each member syncs their own from their device.
  */
 export function useCircleSync(
   groupId: string,

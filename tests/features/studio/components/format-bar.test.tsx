@@ -168,4 +168,44 @@ describe("FormatBar", () => {
       expect(editor.getHTML()).not.toContain("<strong>");
     });
   });
+
+  it("aligns the title, not the body, after the writer worked in the title", () => {
+    const onLayoutChange = vi.fn();
+    render(
+      <>
+        <textarea aria-label="Judul" data-studio-title />
+        <FormatBar editor={editor} layout={DEFAULT_LAYOUT} onLayoutChange={onLayoutChange} />
+      </>,
+    );
+    act(() => screen.getByLabelText("Judul").focus());
+
+    expect(button("Rata kiri").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Rata kiri-kanan").disabled).toBe(true);
+    fireEvent.click(button("Rata tengah"));
+    expect(onLayoutChange).toHaveBeenCalledWith({ ...DEFAULT_LAYOUT, titleAlign: "center" });
+    expect(editor.isActive({ textAlign: "center" })).toBe(false);
+  });
+
+  it("shows the stored title alignment and goes back to the body once the body has focus", () => {
+    const onLayoutChange = vi.fn();
+    render(
+      <>
+        <textarea aria-label="Judul" data-studio-title />
+        <div className="ProseMirror" tabIndex={0} aria-label="Isi" />
+        <FormatBar
+          editor={editor}
+          layout={{ ...DEFAULT_LAYOUT, titleAlign: "right" }}
+          onLayoutChange={onLayoutChange}
+        />
+      </>,
+    );
+    act(() => screen.getByLabelText("Judul").focus());
+    expect(button("Rata kanan").getAttribute("aria-pressed")).toBe("true");
+
+    act(() => screen.getByLabelText("Isi").focus());
+    expect(button("Rata kiri-kanan").disabled).toBe(false);
+    fireEvent.click(button("Rata tengah"));
+    expect(onLayoutChange).not.toHaveBeenCalled();
+    expect(editor.isActive({ textAlign: "center" })).toBe(true);
+  });
 });

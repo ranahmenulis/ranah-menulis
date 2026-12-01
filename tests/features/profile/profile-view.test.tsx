@@ -143,9 +143,9 @@ describe("ProfileView, states", () => {
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Hafiz Rahman");
   });
 
-  it("says the author is not found for an unknown username", () => {
+  it("says the author is not found for an unknown username", async () => {
     renderProfile("tidak-ada");
-    expect(screen.getByText("Penulis ini tidak ditemukan.")).toBeTruthy();
+    expect(await screen.findByText("Penulis ini tidak ditemukan.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Kembali ke Beranda" }).getAttribute("href")).toBe(
       "/beranda",
     );

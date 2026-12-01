@@ -28,6 +28,7 @@
   font-size: var(--doc-title-size, 20pt);
   font-weight: 700;
   line-height: 1.3;
+  text-align: var(--doc-title-align, left);
   text-wrap: balance;
 }
 
