@@ -37,6 +37,15 @@ export const post = {
     more: "Lainnya",
     copyLink: "Salin tautan",
     report: "Laporkan tulisan",
+    delete: "Hapus tulisan",
+  },
+  deletePost: {
+    title: "Hapus tulisan ini?",
+    body: "Tulisan dan seluruh komentarnya akan dihapus permanen dan tidak bisa dikembalikan.",
+    cancel: "Batal",
+    confirm: "Hapus tulisan",
+    deleted: "Tulisan dihapus.",
+    failed: "Tulisan belum bisa dihapus. Coba lagi.",
   },
   related: { title: "Tulisan terkait", moreFrom: "Lainnya dari {name}" },
   comments: {

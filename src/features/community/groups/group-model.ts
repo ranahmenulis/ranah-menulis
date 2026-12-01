@@ -1,21 +1,45 @@
 export const GROUPS_HREF = "/grup";
 export const ADMIN_GROUPS_HREF = "/kelola/admin/grup";
 export const groupHref = (id: string) => `${GROUPS_HREF}/${encodeURIComponent(id)}`;
+export const groupInviteHref = (token: string) =>
+  `${GROUPS_HREF}/undangan/${encodeURIComponent(token)}`;
 export const adminGroupHref = (id: string) => `${ADMIN_GROUPS_HREF}/${encodeURIComponent(id)}`;
 
 export const COASTAL_GROUP_ID = "penulis-pesisir";
 export const COASTAL_GROUP_NAME = "Grup Penulis Pesisir";
 export const initialMembership = (authorId: string) => `pesisir:${authorId}`;
 
-export type GroupVisibility = "publik" | "privat";
+/**
+ * Three Writing Circle visibility modes (FB-0112-06):
+ * - `publik`: Public Circle (Explore + instant join)
+ * - `privat`: Private – Discoverable (Explore basic info + join request approval)
+ * - `unlisted`: Private – Unlisted (hidden from Explore/search, Admin RM only, join via Access Code or Invitation Link)
+ */
+export type GroupVisibility = "publik" | "privat" | "unlisted";
+export const isDiscoverableVisibility = (visibility: GroupVisibility) =>
+  visibility === "publik" || visibility === "privat";
+
 export type GroupInput = {
   name: string;
   description: string;
   visibility: GroupVisibility;
+  /** Optional logo image URL (uploaded to community-images or local data URL). */
+  logoUrl?: string;
   /** Chosen when a circle is created and never changed after. */
   kind?: CircleKind;
   /** A challenge only: the first day, as yyyy-mm-dd. */
   startsOn?: string;
+};
+export type GroupPreview = {
+  id: string;
+  name: string;
+  description: string;
+  visibility: GroupVisibility;
+  kind: CircleKind;
+  official?: boolean;
+  logoUrl?: string;
+  alreadyMember: boolean;
+  requestPending: boolean;
 };
 export type LinkedWork = {
   kind: "document" | "book";
@@ -66,6 +90,12 @@ export type WritingGroup = GroupInput & {
   finalBoard?: FinalRow[];
   /** Official RanahMenulis circle badge; can only be toggled by RM Platform Admins (FB-3011-25). */
   official?: boolean;
+  /** Whether the Access Code is currently active (defaults to true when omitted). */
+  codeEnabled?: boolean;
+  /** Secret token for Invitation Link (/grup/undangan/[token]). */
+  inviteToken?: string;
+  /** Whether the Invitation Link is currently active (defaults to true when omitted). */
+  inviteLinkEnabled?: boolean;
 };
 
 // [usulan] Form limits for the slice. No membership or group-count quota (Q-57).
@@ -87,7 +117,9 @@ export function groupErrors(input: GroupInput): {
     description:
       input.description.trim().length > GROUP_DESCRIPTION_LIMIT ? "descriptionTooLong" : undefined,
     visibility:
-      input.visibility !== "publik" && input.visibility !== "privat"
+      input.visibility !== "publik" &&
+      input.visibility !== "privat" &&
+      input.visibility !== "unlisted"
         ? "visibilityRequired"
         : undefined,
   };

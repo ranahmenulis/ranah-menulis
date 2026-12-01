@@ -21,11 +21,13 @@ import { isPlatformAdmin } from "@/lib/roles";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { useViewer } from "@/lib/viewer";
 import { joinGroup, removeGroupMember, type GroupResult } from "../group-actions";
+import { requestToJoinGroup } from "../group-invite-actions";
 import { groupMessage } from "../group-messages";
 import {
   ADMIN_GROUPS_HREF,
   GROUPS_HREF,
   canManageGroup,
+  isDiscoverableVisibility,
   memberOf,
   type WritingGroup,
 } from "../group-model";
@@ -42,12 +44,20 @@ export function GroupLoading() {
   return <FeedItemSkeleton />;
 }
 
-function JoinPublicGroup({ reader }: { reader: string | null }) {
+function JoinGateNotice({
+  group,
+  reader,
+  pending,
+}: {
+  group: WritingGroup;
+  reader: string | null;
+  pending: boolean;
+}) {
   const t = useT().groups.view;
-  if (reader) {
-    return <Notice>{t.joinBody}</Notice>;
-  }
-  return <Notice>{t.needAccount}</Notice>;
+  if (!reader) return <Notice>{t.needAccount}</Notice>;
+  if (pending) return <Notice>{t.joinPendingBody}</Notice>;
+  if (group.visibility === "privat") return <Notice>{t.joinPrivateBody}</Notice>;
+  return <Notice>{t.joinBody}</Notice>;
 }
 
 function LeaveGroup({ id, reader, onResult }: { id: string; reader: string; onResult: OnResult }) {
@@ -133,17 +143,36 @@ function GroupDetail({
   const t = useT().groups.view;
   const guest = useViewer() === "tamu";
   const member = memberOf(group, reader);
+  const pending = Boolean(
+    reader && !member && (group.requests ?? []).some((request) => request.authorId === reader),
+  );
   const manager = canManageGroup(group, reader, platform);
-  const membership = admin ? undefined : member && reader ? "member" : "guest";
+  const membership = admin
+    ? undefined
+    : member && reader
+      ? "member"
+      : pending
+        ? "pending"
+        : "guest";
   const joinAction =
     membership === "guest" ? (
       reader ? (
-        <Button onClick={() => onResult(joinGroup(group.id, { type: "public" }), true)}>
-          {t.join}
-        </Button>
+        group.visibility === "privat" ? (
+          <Button onClick={() => onResult(requestToJoinGroup(group.id), true)}>
+            {t.requestJoin}
+          </Button>
+        ) : (
+          <Button onClick={() => onResult(joinGroup(group.id, { type: "public" }), true)}>
+            {t.join}
+          </Button>
+        )
       ) : guest ? (
         <SignInButton>{t.signIn}</SignInButton>
       ) : undefined
+    ) : membership === "pending" ? (
+      <Button variant="secondary" disabled>
+        {t.pendingButton}
+      </Button>
     ) : undefined;
 
   return (
@@ -204,7 +233,7 @@ function GroupDetail({
             </div>
           </div>
         ) : (
-          <JoinPublicGroup reader={reader} />
+          <JoinGateNotice group={group} reader={reader} pending={pending} />
         ))}
     </>
   );
@@ -232,7 +261,10 @@ export function GroupView({
   const [failed, setFailed] = useState(false);
   const group = groups.find((item) => item.id === id);
   const allowed =
-    group && (admin ? platform : Boolean(memberOf(group, reader)) || group.visibility === "publik");
+    group &&
+    (admin
+      ? platform
+      : Boolean(memberOf(group, reader)) || isDiscoverableVisibility(group.visibility));
 
   function report(result: GroupResult, focus = false) {
     setFailed(!result.ok);

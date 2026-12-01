@@ -1,13 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
+import { DISCOVER_HREF } from "@/features/app-shell/nav";
 import { useViewer } from "@/lib/viewer";
 import { format, useT } from "@/lib/i18n/provider";
 import { ME_ID } from "../../fixtures/authors";
 import { useCommunity } from "../../hooks/use-community";
 import { usePostActions } from "../../hooks/use-post-actions";
-import { authorOf, relatedPosts } from "../../post-model";
+import { authorOf, isSamplePost, relatedPosts } from "../../post-model";
 import { mark } from "../../storage/post-store";
 import { postStore } from "../../storage/store";
 import { CommentsSection } from "./comments-section";
@@ -24,11 +28,14 @@ import { ReportDialog } from "./report-dialog";
  */
 export function PostView({ postId }: { postId: string }) {
   const t = useT().post;
+  const router = useRouter();
   const data = useCommunity(postStore);
   const guest = useViewer() === "tamu";
   const actions = usePostActions(data, guest);
   const toast = useToast();
   const [reportingPost, setReportingPost] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const post = data.posts.find((p) => p.id === postId) ?? null;
   const commentCount = data.comments.filter((c) => c.postId === postId).length;
@@ -84,6 +91,22 @@ export function PostView({ postId }: { postId: string }) {
     await copyLink();
   }
 
+  const isOwnPost = !guest && post.authorId === ME_ID && !isSamplePost(post.id);
+
+  async function handleDelete() {
+    if (deleting) return;
+    setDeleting(true);
+    const ok = await data.deletePost(post!.id);
+    setDeleting(false);
+    setConfirmDelete(false);
+    if (ok) {
+      toast({ message: t.deletePost.deleted });
+      router.push(DISCOVER_HREF);
+    } else {
+      toast({ message: t.deletePost.failed, tone: "error" });
+    }
+  }
+
   const bar = {
     appreciations: post.appreciations,
     comments: commentCount,
@@ -96,6 +119,7 @@ export function PostView({ postId }: { postId: string }) {
     onReport: () => {
       if (!actions.requireAccount(t.comments.askReport)) setReportingPost(true);
     },
+    ...(isOwnPost ? { onDelete: () => setConfirmDelete(true) } : {}),
   };
 
   return (
@@ -127,6 +151,24 @@ export function PostView({ postId }: { postId: string }) {
           setReportingPost(false);
           toast({ message: t.comments.reportSent });
         }}
+      />
+      <Dialog
+        open={confirmDelete}
+        role="alertdialog"
+        dismissible={!deleting}
+        onClose={() => !deleting && setConfirmDelete(false)}
+        title={t.deletePost.title}
+        description={t.deletePost.body}
+        actions={
+          <>
+            <Button variant="secondary" disabled={deleting} onClick={() => setConfirmDelete(false)}>
+              {t.deletePost.cancel}
+            </Button>
+            <Button variant="danger" loading={deleting} onClick={() => void handleDelete()}>
+              {t.deletePost.confirm}
+            </Button>
+          </>
+        }
       />
       {actions.guestDialog}
     </div>

@@ -37,6 +37,10 @@ export async function syncGroupRow(
       description: g.description,
       visibility: g.visibility,
       code: g.code,
+      logo_url: g.logoUrl ?? null,
+      code_enabled: g.codeEnabled ?? true,
+      ...(g.inviteToken ? { invite_token: g.inviteToken } : {}),
+      invite_link_enabled: g.inviteLinkEnabled ?? true,
       kind: g.kind ?? null,
       starts_on: g.startsOn ?? null,
       ends_on: g.endsOn ?? null,
@@ -47,13 +51,21 @@ export async function syncGroupRow(
     return;
   }
   const officialChanged = Boolean(old.official) !== Boolean(g.official);
+  const logoChanged = (old.logoUrl ?? null) !== (g.logoUrl ?? null);
+  const codeEnabledChanged = (old.codeEnabled ?? true) !== (g.codeEnabled ?? true);
+  const tokenChanged = (old.inviteToken ?? null) !== (g.inviteToken ?? null);
+  const linkEnabledChanged = (old.inviteLinkEnabled ?? true) !== (g.inviteLinkEnabled ?? true);
   const changed =
     old.name !== g.name ||
     old.description !== g.description ||
     old.visibility !== g.visibility ||
     old.code !== g.code ||
     old.finalBoard !== g.finalBoard ||
-    officialChanged;
+    officialChanged ||
+    logoChanged ||
+    codeEnabledChanged ||
+    tokenChanged ||
+    linkEnabledChanged;
   if (!changed) return;
   await session.client
     .from("writing_groups")
@@ -63,6 +75,10 @@ export async function syncGroupRow(
       visibility: g.visibility,
       code: g.code,
       final_board: g.finalBoard ?? null,
+      ...(logoChanged ? { logo_url: g.logoUrl ?? null } : {}),
+      ...(codeEnabledChanged ? { code_enabled: g.codeEnabled ?? true } : {}),
+      ...(tokenChanged && g.inviteToken ? { invite_token: g.inviteToken } : {}),
+      ...(linkEnabledChanged ? { invite_link_enabled: g.inviteLinkEnabled ?? true } : {}),
       ...(officialChanged ? { official: Boolean(g.official) } : {}),
     })
     .eq("id", g.id);

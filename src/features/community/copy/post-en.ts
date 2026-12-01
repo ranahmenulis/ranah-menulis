@@ -38,6 +38,15 @@ export const post: typeof source = {
     more: "More",
     copyLink: "Copy link",
     report: "Report post",
+    delete: "Delete post",
+  },
+  deletePost: {
+    title: "Delete this post?",
+    body: "This post and its comments will be permanently deleted and cannot be restored.",
+    cancel: "Cancel",
+    confirm: "Delete post",
+    deleted: "Post deleted.",
+    failed: "The post could not be deleted. Try again.",
   },
   related: { title: "Related writing", moreFrom: "More from {name}" },
   comments: {

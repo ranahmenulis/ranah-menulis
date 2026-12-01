@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PostActionBar } from "@/features/community/components/post/post-action-bar";
 
 afterEach(cleanup);
 
-function Bar({ initial }: { initial: boolean }) {
+function Bar({ initial, onDelete }: { initial: boolean; onDelete?: () => void }) {
   const [appreciated, setAppreciated] = useState(initial);
   return (
     <PostActionBar
@@ -18,6 +18,7 @@ function Bar({ initial }: { initial: boolean }) {
       onShare={() => {}}
       onCopyLink={() => {}}
       onReport={() => {}}
+      onDelete={onDelete}
     />
   );
 }
@@ -43,5 +44,14 @@ describe("PostActionBar appreciation", () => {
     const toolbar = screen.getByRole("toolbar");
     expect(toolbar.className).not.toContain("max-md:hidden");
     expect(toolbar.className).not.toContain("fixed");
+  });
+
+  it("shows Hapus tulisan instead of Laporkan tulisan for own posts (FB-0112-07)", () => {
+    const onDelete = vi.fn();
+    render(<Bar initial={false} onDelete={onDelete} />);
+    fireEvent.click(screen.getByRole("button", { name: "Lainnya" }));
+    expect(screen.queryByRole("menuitem", { name: "Laporkan tulisan" })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Hapus tulisan" }));
+    expect(onDelete).toHaveBeenCalledOnce();
   });
 });

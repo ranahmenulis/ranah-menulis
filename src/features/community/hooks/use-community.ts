@@ -31,6 +31,8 @@ export type CommunityData = {
   addComment: (
     input: Pick<Comment, "postId" | "parentId" | "text" | "mention">,
   ) => Promise<boolean>;
+  /** Permanently deletes a post authored by the current user (FB-0112-07). */
+  deletePost: (postId: string) => Promise<boolean>;
 };
 
 function applyMarks(posts: Post[], marks: Marks): Post[] {
@@ -146,6 +148,19 @@ export function useCommunity(
     [store],
   );
 
+  const deletePost = useCallback<CommunityData["deletePost"]>(
+    async (postId) => {
+      try {
+        await store.deletePost(postId);
+        setStored((list) => list.filter((p) => p.id !== postId));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [store],
+  );
+
   return {
     status,
     now,
@@ -160,5 +175,6 @@ export function useCommunity(
     following: (authorId) => isFollowing(marks, authorId),
     toggle,
     addComment,
+    deletePost,
   };
 }

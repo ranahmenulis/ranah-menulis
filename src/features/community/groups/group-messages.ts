@@ -59,6 +59,14 @@ export const GROUP_MESSAGES = {
   officialGranted: "Badge Official disematkan pada lingkar ini.",
   officialRevoked: "Badge Official dilepas dari lingkar ini.",
   deleted: "Lingkar berhasil dihapus.",
+  unlistedAdminOnly: "Hanya Admin RM yang dapat membuat atau mengatur lingkar Unlisted.",
+  codeDisabled: "Kode akses ini sedang dinonaktifkan oleh admin.",
+  codeEnabled: "Kode akses diaktifkan.",
+  codeDisabledDone: "Kode akses dinonaktifkan.",
+  inviteLinkRotated: "Tautan undangan diganti. Tautan lama tidak berlaku.",
+  inviteLinkEnabled: "Tautan undangan diaktifkan.",
+  inviteLinkDisabled: "Tautan undangan ini sedang dinonaktifkan atau telah dicabut.",
+  inviteLinkDisabledDone: "Tautan undangan dicabut dan dinonaktifkan.",
 } as const;
 
 export type GroupCode = keyof typeof GROUP_MESSAGES;

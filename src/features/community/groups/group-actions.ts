@@ -1,4 +1,3 @@
-import { accountSession } from "@/features/studio/storage/store";
 import { appendAudit, type NewAuditEntry } from "@/features/kelola/audit/audit-log";
 import { personById } from "@/features/kelola/admin/people";
 import { suspensions } from "@/features/kelola/admin/role-store";
@@ -35,6 +34,7 @@ const unavailable = () => refuseGroup("unavailable");
 const reasonCode = (issue: "kosong" | "terlalu-panjang"): GroupCode =>
   issue === "kosong" ? "reasonEmpty" : "reasonTooLong";
 const newCode = () => crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
+const newInviteToken = () => crypto.randomUUID().replaceAll("-", "");
 
 function groupActor() {
   return { authorId: readGroupReader(), platform: isPlatformAdmin(readEffectiveRoles()) };
@@ -102,15 +102,24 @@ export function saveGroup(
     name: input.name.trim(),
     description: input.description.trim(),
     visibility: input.visibility,
+    ...(input.logoUrl?.trim() ? { logoUrl: input.logoUrl.trim() } : { logoUrl: undefined }),
   };
 
   if (original) {
     return changeGroup(original.id, (group, groups, { authorId, platform }) => {
       if ((fromAdmin && !platform) || !canManageGroup(group, authorId, platform)) return blocked();
       if (
+        (group.visibility === "unlisted" || input.visibility === "unlisted") &&
+        group.visibility !== input.visibility &&
+        !platform
+      ) {
+        return refuseGroup("unlistedAdminOnly");
+      }
+      if (
         group.name !== original.name ||
         group.description !== original.description ||
-        group.visibility !== original.visibility
+        group.visibility !== original.visibility ||
+        (group.logoUrl ?? "") !== (original.logoUrl ?? "")
       ) {
         return refuseGroup("groupChanged");
       }
@@ -121,12 +130,16 @@ export function saveGroup(
 
   const { authorId, platform } = groupActor();
   if (!authorId || (fromAdmin && !platform)) return blocked();
+  if (input.visibility === "unlisted" && !platform) return refuseGroup("unlistedAdminOnly");
   const circle = circleKindFields(input, today);
   if (circle.problem) return refuseGroup(circle.problem);
   const group: WritingGroup = {
     ...fields,
     id: crypto.randomUUID(),
     code: newCode(),
+    codeEnabled: true,
+    inviteToken: newInviteToken(),
+    inviteLinkEnabled: true,
     members: [{ authorId, membershipId: crypto.randomUUID(), admin: true }],
     invites: [],
     progress: [],
@@ -170,28 +183,16 @@ export function joinByCode(raw: string): GroupResult & { id?: string } {
   const reader = readGroupReader();
   if (!reader) return blocked();
   const value = raw.trim().toUpperCase();
-  const group = value && writingGroups.read().find((item) => item.code === value);
+  const group = value && writingGroups.read().find((item) => item.code.toUpperCase() === value);
   if (!group) return refuseGroup("invalidCode");
+  if (group.codeEnabled === false) return refuseGroup("codeDisabled");
   if (memberOf(group, reader)) return { ...done("alreadyMember"), id: group.id };
-  // All code joins require Circle Admin approval before entering (FB-3011-05).
-  return requestToJoin(group.id);
-}
-
-/**
- * Fallback for private circles hidden by RLS before membership: asks the database RPC to
- * match the invitation code and insert a pending join request.
- */
-export async function requestJoinByCodeRemote(raw: string): Promise<GroupResult & { id?: string }> {
-  const session = await accountSession();
-  if (!session) return refuseGroup("invalidCode");
-  const { data, error } = await session.client.rpc("request_join_group_by_code", { p_code: raw });
-  if (error || !data || typeof data !== "object") return refuseGroup("invalidCode");
-  const res = data as { ok?: boolean; code?: GroupCode; id?: string };
-  if (res.ok && res.code === "alreadyMember" && res.id) {
-    return { ...done("alreadyMember"), id: res.id };
+  if (group.visibility === "unlisted") {
+    const joined = joinGroup(group.id, { type: "code", value: group.code });
+    return joined.ok ? { ...joined, id: group.id } : joined;
   }
-  if (res.ok && res.code === "requestSent") return done("requestSent");
-  return refuseGroup(res.code === "blocked" ? "blocked" : "invalidCode");
+  // Private-Discoverable code joins still require Circle Admin approval (FB-3011-05).
+  return requestToJoin(group.id);
 }
 
 /** A valid code on a private circle only asks to join; the Circle Admin answers. */
@@ -239,7 +240,9 @@ export function inviteToGroup(id: string, targetId: string) {
 
 export function rotateGroupCode(id: string) {
   return changeGroup(id, (group, groups, { authorId, platform }) => {
-    if (!canManageGroup(group, authorId, platform)) return blocked();
+    const allowed =
+      group.visibility === "unlisted" ? platform : canManageGroup(group, authorId, platform);
+    if (!allowed) return blocked();
     saveGroupChange(groups, { ...group, code: newCode() }, authorId, { action: "group.code" });
     return done("codeRotated");
   });

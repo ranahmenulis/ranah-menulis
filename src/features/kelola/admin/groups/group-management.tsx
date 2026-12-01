@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/states";
-import { useOptionalToast } from "@/components/ui/toast";
 import { useAccount } from "@/features/account/account-store";
 import { personLabel } from "@/features/kelola/admin/people";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
@@ -12,17 +11,17 @@ import { ReasonDialog } from "@/features/kelola/components/reason-dialog";
 import {
   deleteGroup,
   removeGroupMember,
-  rotateGroupCode,
   setGroupAdmin,
   setGroupOfficial,
   type GroupResult,
 } from "@/features/community/groups/group-actions";
 import { type GroupMember, type WritingGroup } from "@/features/community/groups/group-model";
+import { GroupAccessPanel } from "./group-access-panel";
 import { JoinRequestList } from "./join-request-list";
 import { GroupSettingsDialog } from "@/features/community/groups/components/group-dialogs";
 
 type ManagementAction =
-  { type: "edit" | "code" | "delete" } | { type: "remove" | "revoke"; member: GroupMember };
+  { type: "edit" | "delete" } | { type: "remove" | "revoke"; member: GroupMember };
 
 export function GroupManagement({
   group,
@@ -42,26 +41,13 @@ export function GroupManagement({
   const t = useT().groups.manage;
   const locale = useLocale();
   const account = useAccount();
-  const toast = useOptionalToast();
   const reasonEmpty = useT().groups.messages.reasonEmpty;
   const [ask, setAsk] = useState<ManagementAction | null>(null);
-  const [copied, setCopied] = useState(false);
   const close = () => setAsk(null);
 
   function complete(result: GroupResult, focus = false) {
     close();
     onResult(result, focus);
-  }
-
-  async function copyCode() {
-    try {
-      await navigator.clipboard?.writeText(group.code);
-      setCopied(true);
-      toast?.({ message: t.codeCopied });
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable in restricted browser context; user can still select code text.
-    }
   }
 
   return (
@@ -86,20 +72,7 @@ export function GroupManagement({
           {t.delete}
         </Button>
       </div>
-      <div className="grid gap-1.5">
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <p>
-            {t.code} <code className="font-medium">{group.code}</code>
-          </p>
-          <Button variant="secondary" size="sm" onClick={() => void copyCode()}>
-            {copied ? t.codeCopied : t.copyCode}
-          </Button>
-          <Button variant="text" size="sm" onClick={() => setAsk({ type: "code" })}>
-            {t.rotate}
-          </Button>
-        </div>
-        <p className="text-xs text-ink-muted">{t.codeHint}</p>
-      </div>
+      <GroupAccessPanel group={group} platform={platform} onResult={onResult} />
       {group.invites.length > 0 && (
         <p className="text-sm wrap-anywhere text-ink-muted">
           {format(t.waiting, {
@@ -170,22 +143,6 @@ export function GroupManagement({
           admin={admin}
           onClose={close}
           onSaved={(_id, result) => complete(result)}
-        />
-      )}
-      {ask?.type === "code" && (
-        <Dialog
-          open
-          onClose={close}
-          title={t.rotateTitle}
-          description={t.rotateBody}
-          actions={
-            <>
-              <Button variant="secondary" onClick={close}>
-                {t.cancel}
-              </Button>
-              <Button onClick={() => complete(rotateGroupCode(group.id))}>{t.rotate}</Button>
-            </>
-          }
         />
       )}
       {ask?.type === "delete" && (

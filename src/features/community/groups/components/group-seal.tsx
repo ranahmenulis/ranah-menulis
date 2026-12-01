@@ -24,10 +24,24 @@ export function GroupSeal({
   size = "sm",
   className,
 }: {
-  group: Pick<WritingGroup, "id" | "name" | "members">;
+  group: Pick<WritingGroup, "id" | "name" | "members" | "logoUrl">;
   size?: "sm" | "lg";
   className?: string;
 }) {
+  if (group.logoUrl) {
+    return (
+      <span
+        className={cn(
+          "relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-surface",
+          size === "lg" ? "size-32 md:size-36" : "size-12",
+          className,
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={group.logoUrl} alt={group.name} className="size-full object-cover" />
+      </span>
+    );
+  }
   const hash = slugHash(group.id);
   const ink = hash % 2 === 0;
   const dots = Math.min(SEAL_DOTS, group.members.length);
@@ -97,11 +111,17 @@ export function GroupHero({
   action,
 }: {
   group: WritingGroup;
-  membership?: "member" | "guest";
+  membership?: "member" | "guest" | "pending";
   action?: ReactNode;
 }) {
   const t = useT().groups.hero;
-  const locked = membership === "guest";
+  const locked = membership === "guest" || membership === "pending";
+  const visibilityLabel =
+    group.visibility === "publik"
+      ? t.publicGroup
+      : group.visibility === "unlisted"
+        ? t.unlistedGroup
+        : t.privateGroup;
   return (
     <header
       className={cn(
@@ -122,13 +142,18 @@ export function GroupHero({
               {t.joined}
             </span>
           )}
+          {membership === "pending" && (
+            <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent-subtle px-2.5 text-xs font-medium text-accent-ink">
+              {t.pendingRequest}
+            </span>
+          )}
           {membership === "guest" && (
             <span className="inline-flex h-6 w-fit items-center rounded-full border border-line px-2.5 text-xs font-medium text-ink-soft">
               {t.notJoined}
             </span>
           )}
           <span className="inline-flex h-6 w-fit items-center rounded-full bg-accent-subtle px-2.5 text-xs font-medium text-accent-ink">
-            {group.visibility === "publik" ? t.publicGroup : t.privateGroup}
+            {visibilityLabel}
           </span>
           <span className="inline-flex h-6 w-fit items-center rounded-full border border-line px-2.5 text-xs font-medium text-ink-soft">
             {t.kinds[kindOf(group)]}

@@ -103,7 +103,13 @@ function hasValidBoard(value: Record<string, unknown>) {
 function isGroup(value: unknown): value is WritingGroup {
   if (!record(value) || !strings(value, ["id", "name", "description", "code"])) return false;
   return (
-    (value.visibility === "publik" || value.visibility === "privat") &&
+    (value.visibility === "publik" ||
+      value.visibility === "privat" ||
+      value.visibility === "unlisted") &&
+    optional(value.logoUrl, (v) => typeof v === "string") &&
+    optional(value.codeEnabled, (v) => typeof v === "boolean") &&
+    optional(value.inviteToken, (v) => typeof v === "string") &&
+    optional(value.inviteLinkEnabled, (v) => typeof v === "boolean") &&
     Array.isArray(value.members) &&
     value.members.every(
       (row) =>

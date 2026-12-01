@@ -7,6 +7,7 @@ import {
   Heart,
   Link as LinkIcon,
   ShareNetwork,
+  Trash,
 } from "@phosphor-icons/react/dist/ssr";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -25,20 +26,30 @@ type Props = {
   onShare: () => void;
   onCopyLink: () => void;
   onReport: () => void;
+  /** Shown in place of Report when the current user owns the post (FB-0112-07). */
+  onDelete?: () => void;
 };
 
 /** Press feedback on the icon only; the button keeps its opacity press state [usulan]. */
 const pressIcon = "transition-transform duration-120 ease-(--ease-out) group-active:scale-90";
 
-/** "Salin tautan" and "Laporkan tulisan" (COM-04). There is no reshare (Fase 2). */
+/** "Salin tautan" + "Hapus tulisan" (owner) or "Laporkan tulisan" (others). */
 function postMenu(
-  { onCopyLink, onReport }: Pick<Props, "onCopyLink" | "onReport">,
+  { onCopyLink, onReport, onDelete }: Pick<Props, "onCopyLink" | "onReport" | "onDelete">,
   t: Dictionary["post"]["bar"],
 ): MenuEntry[] {
   return [
     { id: "copy", label: t.copyLink, icon: <LinkIcon aria-hidden />, onSelect: onCopyLink },
     { id: "sep", type: "separator" },
-    { id: "report", label: t.report, icon: <Flag aria-hidden />, onSelect: onReport },
+    onDelete
+      ? {
+          id: "delete",
+          label: t.delete,
+          icon: <Trash aria-hidden />,
+          danger: true,
+          onSelect: onDelete,
+        }
+      : { id: "report", label: t.report, icon: <Flag aria-hidden />, onSelect: onReport },
   ];
 }
 

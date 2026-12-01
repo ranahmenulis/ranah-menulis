@@ -100,10 +100,24 @@ export function createLocalListStore<T>(
     listeners.forEach((l) => l());
   }
 
+  async function refresh() {
+    if (!remote) return;
+    loadedRemote = true;
+    try {
+      const items = await remote.load();
+      if (items === null) return;
+      remoteItems = items;
+      listeners.forEach((l) => l());
+    } catch {
+      loadedRemote = false;
+    }
+  }
+
   return {
     /** The list now, outside React (button handlers and tests). */
     read,
     write,
+    refresh,
     use: () => useSyncExternalStore(subscribe, read, () => (initial.length === 0 ? NONE : initial)),
     /** Forget everything, including the in-memory copy (tests). */
     reset() {

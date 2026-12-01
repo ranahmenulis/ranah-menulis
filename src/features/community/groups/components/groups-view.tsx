@@ -20,7 +20,13 @@ import { useViewer } from "@/lib/viewer";
 import { CommunityEmpty } from "../../components/community-empty";
 import { CommunityFrame } from "../../components/community-frame";
 import { PageHero } from "@/components/ui/page-hero";
-import { adminGroupHref, groupHref, groupsFor, type WritingGroup } from "../group-model";
+import {
+  adminGroupHref,
+  groupHref,
+  groupsFor,
+  isDiscoverableVisibility,
+  type WritingGroup,
+} from "../group-model";
 import { writingGroups } from "../group-store";
 import { useGroupReader } from "../group-viewer";
 import { GroupSettingsDialog, JoinCodeDialog } from "./group-dialogs";
@@ -59,8 +65,14 @@ function GroupList({
               {group.official && <OfficialGroupBadge label={dict.hero.official} />}
             </div>
             <p className="text-sm text-ink-muted">
-              {group.visibility === "publik" ? t.public : t.private} ·{" "}
-              {format(t.members, { count: String(group.members.length) })}
+              {group.visibility === "publik"
+                ? t.public
+                : group.visibility === "unlisted"
+                  ? t.unlisted
+                  : t.private}
+              {group.visibility === "publik" || admin
+                ? ` · ${format(t.members, { count: String(group.members.length) })}`
+                : ""}
               {admin && !group.members.some((member) => member.admin) && ` · ${t.noAdmin}`}
             </p>
             {group.description && <p className="text-sm wrap-anywhere">{group.description}</p>}
@@ -84,7 +96,7 @@ function PublicDirectory({
   const guest = useViewer() === "tamu";
   const mine = groupsFor(groups, reader);
   const discoverable = groups.filter(
-    (group) => group.visibility === "publik" && !mine.includes(group),
+    (group) => isDiscoverableVisibility(group.visibility) && !mine.includes(group),
   );
   // From a wide container My groups and Public groups stand side by side.
   return (
@@ -194,7 +206,7 @@ export function GroupsView({ admin = false }: { admin?: boolean }) {
   const invitations = groups.filter((group) =>
     group.invites.some((invite) => invite.authorId === reader),
   ).length;
-  const publicCount = groups.filter((group) => group.visibility === "publik").length;
+  const publicCount = groups.filter((group) => isDiscoverableVisibility(group.visibility)).length;
   return (
     <CommunityFrame>
       <PageHero

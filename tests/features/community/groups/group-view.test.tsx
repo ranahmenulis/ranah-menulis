@@ -70,17 +70,19 @@ describe("group screens", () => {
     expect(screen.queryByRole("button", { name: "Buat lingkar" })).toBeNull();
   });
 
-  it("validates the code, keeps its input, and closes the dialog before opening the group", async () => {
+  it("validates the code, previews the circle, and closes the dialog before opening the group", async () => {
     render(<GroupsView />);
-    fireEvent.click(screen.getByRole("button", { name: "Masukkan kode" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gabung dengan kode" }));
     const dialog = screen.getByRole("dialog", { name: "Gabung dengan kode" });
-    const code = within(dialog).getByRole("textbox", { name: "Kode undangan" });
+    const code = within(dialog).getByRole("textbox", { name: "Access Code" });
     fireEvent.change(code, { target: { value: "kode salah" } });
     fireEvent.submit(code.closest("form")!);
     expect(within(dialog).getByText(/Kode undangan tidak berlaku/)).toBeTruthy();
     expect((code as HTMLInputElement).value).toBe("kode salah");
     fireEvent.change(code, { target: { value: "pesisir26" } });
     fireEvent.submit(code.closest("form")!);
+    expect(within(dialog).getByText("Grup Penulis Pesisir")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Buka lingkar" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(push).toHaveBeenCalledWith("/grup/penulis-pesisir");
   });
@@ -99,14 +101,40 @@ describe("group screens", () => {
     );
   });
 
-  it("removes the private group, its post, and its member names from the open route when access changes", async () => {
+  it("hides member names and internal details of a Private-Discoverable group after leaving", async () => {
     render(<GroupView id={COASTAL_GROUP_ID} />);
     expect(await screen.findByText(/Hafiz Rahman · @hafizrahman/)).toBeTruthy();
     act(() => {
       removeGroupMember(COASTAL_GROUP_ID, ME_ID);
     });
-    expect(screen.getByText("Lingkar ini tidak tersedia.")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Grup Penulis Pesisir" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Grup Penulis Pesisir" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Minta bergabung" })).toBeTruthy();
+    expect(screen.queryByText(/Hafiz Rahman/)).toBeNull();
+  });
+
+  it("blocks non-members from viewing an Unlisted circle directly by URL", async () => {
+    const unlistedId = "b2b-unlisted";
+    writingGroups.write([
+      ...writingGroups.read(),
+      {
+        id: unlistedId,
+        name: "Lingkar Kampus Eksklusif",
+        description: "Khusus mitra universitas",
+        visibility: "unlisted",
+        code: "KAMPUS26",
+        codeEnabled: true,
+        inviteToken: "tokenkampus123456",
+        inviteLinkEnabled: true,
+        members: [{ authorId: "hafiz-rahman", membershipId: "m-1", admin: true }],
+        invites: [],
+        requests: [],
+        progress: [],
+        hiddenPosts: [],
+      },
+    ]);
+    render(<GroupView id={unlistedId} />);
+    expect(await screen.findByText("Lingkar ini tidak tersedia.")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Lingkar Kampus Eksklusif" })).toBeNull();
     expect(screen.queryByText(/Hafiz Rahman/)).toBeNull();
   });
 

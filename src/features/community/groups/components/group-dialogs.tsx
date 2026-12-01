@@ -5,18 +5,24 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea, describedBy } from "@/components/ui/field";
 import { Notice } from "@/components/ui/states";
+import { useEffectiveRoles } from "@/features/kelola/use-effective-roles";
 import { useToday } from "@/features/studio/hooks/use-today";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
+import { isPlatformAdmin } from "@/lib/roles";
+import { GroupLogoField } from "./group-logo-field";
 import { KindFields } from "./kind-fields";
-import { joinByCode, requestJoinByCodeRemote, saveGroup, type GroupResult } from "../group-actions";
+import { saveGroup, type GroupResult } from "../group-actions";
 import { groupMessage } from "../group-messages";
 import {
   GROUP_DESCRIPTION_LIMIT,
   GROUP_NAME_LIMIT,
   groupErrors,
   type GroupInput,
+  type GroupVisibility,
   type WritingGroup,
 } from "../group-model";
+
+export { JoinCodeDialog } from "./join-code-dialog";
 
 const isStartCode = (code: string) =>
   code === "startRequired" || code === "startInvalid" || code === "startInPast";
@@ -44,6 +50,8 @@ export function GroupSettingsDialog({
   const dict = useT().groups;
   const t = dict.dialogs;
   const locale = useLocale();
+  const platform = isPlatformAdmin(useEffectiveRoles());
+  const allowUnlisted = admin || platform;
   const [original] = useState(() =>
     group
       ? {
@@ -51,6 +59,7 @@ export function GroupSettingsDialog({
           name: group.name,
           description: group.description,
           visibility: group.visibility,
+          logoUrl: group.logoUrl,
         }
       : undefined,
   );
@@ -58,6 +67,7 @@ export function GroupSettingsDialog({
     name: original?.name ?? "",
     description: original?.description ?? "",
     visibility: original?.visibility ?? "privat",
+    logoUrl: original?.logoUrl,
     kind: group?.kind ?? "permanent",
     startsOn: group?.startsOn ?? "",
   }));
@@ -70,6 +80,7 @@ export function GroupSettingsDialog({
   const nameId = `${formId}-name`;
   const descriptionId = `${formId}-description`;
   const visibilityId = `${formId}-visibility`;
+  const logoId = `${formId}-logo`;
   const [attempted, setAttempted] = useState(false);
   const [failure, setFailure] = useState("");
   const [startCode, setStartCode] = useState<
@@ -153,17 +164,27 @@ export function GroupSettingsDialog({
           <Select
             id={visibilityId}
             value={input.visibility}
-            onChange={(event) =>
-              setInput({
-                ...input,
-                visibility: event.target.value === "publik" ? "publik" : "privat",
-              })
-            }
+            onChange={(event) => {
+              const v = event.target.value;
+              const visibility: GroupVisibility =
+                v === "publik"
+                  ? "publik"
+                  : v === "unlisted" && allowUnlisted
+                    ? "unlisted"
+                    : "privat";
+              setInput({ ...input, visibility });
+            }}
           >
             <option value="privat">{t.privateOption}</option>
             <option value="publik">{t.publicOption}</option>
+            {allowUnlisted && <option value="unlisted">{t.unlistedOption}</option>}
           </Select>
         </Field>
+        <GroupLogoField
+          id={logoId}
+          logoUrl={input.logoUrl}
+          onChange={(logoUrl) => setInput({ ...input, logoUrl })}
+        />
         <KindFields
           group={group}
           input={input}
@@ -178,92 +199,6 @@ export function GroupSettingsDialog({
             {failure}
           </p>
         )}
-      </form>
-    </Dialog>
-  );
-}
-
-const hasRemoteSupabase = () =>
-  Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
-
-export function JoinCodeDialog({
-  onJoined,
-  onClose,
-}: {
-  onJoined: (id: string) => void;
-  onClose: () => void;
-}) {
-  const dict = useT().groups;
-  const t = dict.dialogs;
-  const locale = useLocale();
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
-  const [sent, setSent] = useState("");
-  const [busy, setBusy] = useState(false);
-  const formId = useId();
-  const codeId = `${formId}-code`;
-  const field = useRef<HTMLInputElement>(null);
-
-  function applyResult(result: GroupResult & { id?: string }) {
-    if (result.ok && result.id) onJoined(result.id);
-    else if (result.ok) setSent(groupMessage(result.code, dict.messages, locale));
-    else {
-      setError(groupMessage(result.code, dict.messages, locale));
-      field.current?.focus();
-    }
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    const result = joinByCode(code);
-    if (!result.ok && result.code === "invalidCode" && hasRemoteSupabase()) {
-      setBusy(true);
-      void requestJoinByCodeRemote(code).then((remoteResult) => {
-        setBusy(false);
-        applyResult(remoteResult);
-      });
-      return;
-    }
-    applyResult(result);
-  }
-
-  return (
-    <Dialog
-      open
-      onClose={busy ? () => {} : onClose}
-      dismissible={!busy}
-      title={t.codeTitle}
-      description={t.codeBody}
-      actions={
-        <>
-          <Cancel onClose={onClose} />
-          {!sent && (
-            <Button type="submit" form={formId} loading={busy}>
-              {t.join}
-            </Button>
-          )}
-        </>
-      }
-    >
-      {sent && <Notice>{sent}</Notice>}
-      <form id={formId} onSubmit={submit} noValidate hidden={Boolean(sent)}>
-        <Field id={codeId} label={t.codeLabel} error={error || undefined}>
-          <Input
-            id={codeId}
-            ref={field}
-            value={code}
-            disabled={busy}
-            onChange={(event) => {
-              setCode(event.target.value);
-              setError("");
-            }}
-            autoComplete="off"
-            spellCheck={false}
-            aria-invalid={Boolean(error)}
-            aria-describedby={describedBy(codeId, { error })}
-          />
-        </Field>
       </form>
     </Dialog>
   );
