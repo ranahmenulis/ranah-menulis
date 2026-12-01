@@ -20,6 +20,7 @@ import {
   type VersionRow,
 } from "./row-mapping";
 import { needsPreviousText, planRemoteSave } from "./save-plan";
+import { createSupabaseFolderTrash } from "./supabase-folder-trash";
 
 const PAGE = 500;
 
@@ -65,6 +66,7 @@ export function createSupabaseStore(client: SupabaseClient, timeZone: () => stri
   }
 
   return {
+    ...createSupabaseFolderTrash(client),
     get: fullDocument,
 
     async save(input, baseVersion, options) {

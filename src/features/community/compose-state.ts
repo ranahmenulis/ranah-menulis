@@ -28,7 +28,8 @@ export type ComposeAction =
   | { type: "direct"; blocks: PostBlock[] }
   | { type: "image"; image: PostImage | null }
   | { type: "saved"; draftId: string }
-  | { type: "load"; post: StoredPost };
+  | { type: "load"; post: StoredPost }
+  | { type: "reset" };
 
 export function composeReducer(state: ComposeState, action: ComposeAction): ComposeState {
   switch (action.type) {
@@ -42,6 +43,8 @@ export function composeReducer(state: ComposeState, action: ComposeAction): Comp
       return { ...state, draftId: action.draftId };
     case "load":
       return loadDraft(action.post);
+    case "reset":
+      return initialCompose;
   }
 }
 

@@ -72,6 +72,10 @@ function listOf(docs: StudioDocument[]): DocumentList {
     createFolder: vi.fn(),
     renameFolder: vi.fn(),
     updateFolder: vi.fn(),
+    trashedBooks: [],
+    trashBook: vi.fn(async () => true),
+    restoreBook: vi.fn(),
+    deleteFolder: vi.fn(async () => true),
   };
 }
 
@@ -188,11 +192,13 @@ describe("Dokumen list, Kirim ke proyek", () => {
   it("shows the project picker for a pending send, and closing clears it", async () => {
     const onClose = vi.fn();
     render(
-      <PendingDialogs
-        pending={{ kind: "sendToProject", doc: doc("a", "Yang Ditunggu Nenek") }}
-        list={listOf([])}
-        onClose={onClose}
-      />,
+      <ToastProvider>
+        <PendingDialogs
+          pending={{ kind: "sendToProject", doc: doc("a", "Yang Ditunggu Nenek") }}
+          list={listOf([])}
+          onClose={onClose}
+        />
+      </ToastProvider>,
     );
     expect(screen.getByRole("dialog", { name: "Kirim ke proyek" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Batal" }));

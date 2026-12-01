@@ -113,6 +113,13 @@ describe("AppShell", () => {
     expect(screen.getByRole("heading", { name: "Mau menulis apa?" })).toBeTruthy();
   });
 
+  it("opens the same choice from the desktop Tulis button, on any page (FB-0112-09)", () => {
+    renderAt("/beranda");
+    fireEvent.click(screen.getByRole("button", { name: "Tulis" }));
+    expect(screen.getByRole("heading", { name: "Mau menulis apa?" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Tulis" })).toBeNull();
+  });
+
   it("links Projects to its catalog and marks it current there", () => {
     renderAt("/beranda");
     const projects = screen.getAllByText("Projects");

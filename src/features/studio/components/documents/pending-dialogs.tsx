@@ -5,14 +5,17 @@ import { useRouter } from "next/navigation";
 import type { ProjectCategory } from "@/features/projects/types";
 import { bookDocId } from "../../book-source";
 import { kirimHref } from "@/features/projects/submission-model";
-import { useT } from "@/lib/i18n/provider";
+import { useToast } from "@/components/ui/toast";
+import { discardImage } from "@/lib/files/store-image";
+import { format, useT } from "@/lib/i18n/provider";
+import { coverFileStore } from "../../storage/cover-store";
 import { SendToProjectDialog } from "../send-to-project-dialog";
 import type { DocumentList } from "../../hooks/use-document-list";
 import type { StudioDocument } from "../../storage/document-store";
 import { BookDialog, bookPatch } from "../book/book-dialog";
 import { DocumentClassificationDialog } from "./document-classification-dialog";
 import { NewWritingDialog } from "./new-writing-dialog";
-import { DeleteDialog, MoveDialog, NameDialog } from "./document-dialogs";
+import { ConfirmRemoveDialog, DeleteDialog, MoveDialog, NameDialog } from "./document-dialogs";
 import { collectionsOf } from "../../works";
 import type { Pending } from "./pending";
 
@@ -54,7 +57,9 @@ export function PendingDialogs({
   onClose: () => void;
   onClassified?: (doc: StudioDocument) => void;
 }) {
-  const t = useT().studioDocuments.dialogs;
+  const docs = useT().studioDocuments;
+  const t = docs.dialogs;
+  const toast = useToast();
   if (!pending) return null;
   const run = (action: () => Promise<void>) => async () => {
     onClose();
@@ -217,6 +222,45 @@ export function PendingDialogs({
           title={pending.doc.title}
           onClose={onClose}
           onConfirm={run(() => list.deleteForever(pending.doc.id))}
+        />
+      );
+    case "deleteFolder":
+      return (
+        <ConfirmRemoveDialog
+          title={t.deleteFolder.title}
+          description={format(t.deleteFolder.description, { name: pending.folder.name })}
+          confirm={t.deleteFolder.confirm}
+          onClose={onClose}
+          onConfirm={run(async () => {
+            const removed = await list.deleteFolder(pending.folder.id).catch(() => false);
+            toast(
+              removed
+                ? { message: docs.toast.folderDeleted }
+                : { message: docs.toast.folderDeleteFailed, tone: "error" },
+            );
+          })}
+        />
+      );
+    case "deleteBook":
+      return (
+        <ConfirmRemoveDialog
+          title={t.deleteBook.title}
+          description={format(t.deleteBook.description, {
+            name: pending.folder.name,
+            count: String(pending.chapters),
+          })}
+          confirm={t.deleteBook.confirm}
+          onClose={onClose}
+          onConfirm={run(async () => {
+            const removed = await list.deleteFolder(pending.folder.id).catch(() => false);
+            if (!removed) {
+              toast({ message: docs.toast.bookDeleteFailed, tone: "error" });
+              return;
+            }
+            // The cover goes with the book; a failure only leaves an unused file behind.
+            const cover = pending.folder.cover;
+            if (cover) await discardImage(cover.fileId, coverFileStore).catch(() => {});
+          })}
         />
       );
   }

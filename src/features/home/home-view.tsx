@@ -12,7 +12,6 @@ import { writingGroups } from "@/features/community/groups/group-store";
 import { useGroupReader } from "@/features/community/groups/group-viewer";
 import { useCommunity } from "@/features/community/hooks/use-community";
 import { usePostActions } from "@/features/community/hooks/use-post-actions";
-import { SampleNotice } from "@/features/community/components/sample-notice";
 import { mark } from "@/features/community/storage/post-store";
 import { postStore } from "@/features/community/storage/store";
 import { useStreakData } from "@/features/studio/hooks/use-streak-data";
@@ -101,10 +100,6 @@ export function HomeView() {
               { id: "jelajahi", label: t.feed.community },
             ]}
           />
-
-          <SampleNotice posts={entries} hidden={isNew || !ready} className="mx-5 mt-4">
-            {t.feed.sampleNotice}
-          </SampleNotice>
 
           {isNew ? (
             <EmptyFeed nowMs={data.nowMs} />

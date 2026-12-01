@@ -4,7 +4,7 @@ import { ArrowLeft, Bell, List, PencilSimpleLine } from "@phosphor-icons/react/d
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { DisplayControls } from "@/components/ui/display-controls";
-import { ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { IconButton, iconButtonClass } from "@/components/ui/icon-button";
 import { Monogram, Wordmark } from "@/components/ui/logo";
 import { cn } from "@/lib/cn";
@@ -14,7 +14,7 @@ import { ManagerMenu } from "@/features/kelola/components/manager-menu";
 import { useUnreadCount } from "@/features/notifications/use-notifications";
 import { StudioTopBarSearch } from "@/features/studio/components/studio-top-bar-search";
 import { AccountMenu } from "./account-menu";
-import { DISCOVER_HREF, HOME_HREF, NEW_DOCUMENT_HREF, NOTIFICATIONS_HREF } from "./nav";
+import { DISCOVER_HREF, HOME_HREF, NOTIFICATIONS_HREF } from "./nav";
 
 const studioSearchPaths = new Set(["/studio", "/studio/streak", "/studio/statistik"]);
 
@@ -36,19 +36,22 @@ export function BackButton({ className }: { className?: string }) {
 /**
  * Top bar. Phones (52px): wordmark on Beranda, monogram + page title elsewhere, bell, avatar.
  * md and up (56px): wordmark, the Studio search pill (Studio pages only; FB-3011-09: no search
- * outside Studio), "Tulis", bell, avatar; the sidebar toggle appears from lg.
+ * outside Studio), "Tulis" (opens the new-writing choice), bell, avatar; the sidebar toggle appears from lg.
  */
 export function TopBar({
   title,
   notificationsActive,
   back,
   onToggleSidebar,
+  onWrite,
 }: {
   title: string | null;
   notificationsActive: boolean;
   /** Phones only: replace the logo with a back arrow (post page). */
   back: boolean;
   onToggleSidebar: () => void;
+  /** Opens the same "what to write" choice as the phone pencil (FB-0112-09). */
+  onWrite: () => void;
 }) {
   const { topBar } = useT().shell;
   const locale = useLocale();
@@ -92,10 +95,10 @@ export function TopBar({
       {title && <span className={cn("ml-2 heading-sm md:hidden", phoneOnly)}>{title}</span>}
       {studioSearch && <StudioTopBarSearch key={pathname} />}
       <span className={cn("flex-1", studioSearch && "max-md:hidden")} />
-      <ButtonLink href={NEW_DOCUMENT_HREF} variant="text" className="max-md:hidden">
+      <Button variant="text" aria-haspopup="dialog" className="max-md:hidden" onClick={onWrite}>
         <PencilSimpleLine size={20} aria-hidden />
         {topBar.write}
-      </ButtonLink>
+      </Button>
       <DisplayControls />
       <Link
         href={NOTIFICATIONS_HREF}

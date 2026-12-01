@@ -5,6 +5,7 @@ import { moderationRemoteSync, reportsRemoteSync } from "../storage/remote/remot
 import type { ReportReason } from "../types";
 import { REPORT_REASON_LABEL } from "./reasons";
 import { lastDecision } from "./removed";
+import { showsSampleContent } from "../sample-content";
 
 /**
  * Reports and moderation decisions (COM-05, PLT-06), kept in localStorage until the backend exists.
@@ -62,14 +63,17 @@ const isEntry = (value: unknown): value is ModerationEntry => {
   );
 };
 
+/**
+ * What an untouched device starts with: nothing. The sample reports pointed at sample posts, which
+ * were taken out of Community (FB-0112-12).
+ */
 const HOUR = 3_600_000;
 const seedAt = Date.UTC(2026, 10, 10);
 
 /**
- * What an untouched device starts with [contoh]: a few reports by dummy authors on fixture content,
- * so the moderation queue can be tried without reporting everything yourself.
+ * Reports by dummy authors on the sample posts; only for tests now (sample-content.ts).
  */
-export const SEED_REPORTS: readonly Report[] = [
+const SAMPLE_REPORTS: readonly Report[] = [
   {
     kind: "post",
     targetId: "toples-kerupuk",
@@ -99,6 +103,8 @@ export const SEED_REPORTS: readonly Report[] = [
     at: seedAt + 3 * HOUR,
   },
 ];
+
+export const SEED_REPORTS: readonly Report[] = showsSampleContent() ? SAMPLE_REPORTS : [];
 
 export const reports = createLocalListStore<Report>(
   "ranah.reports",

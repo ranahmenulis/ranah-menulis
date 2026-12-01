@@ -1,3 +1,4 @@
+import { showsSampleContent } from "@/features/community/sample-content";
 import type { Notification } from "./types";
 
 const MINUTE = 60_000;
@@ -5,12 +6,11 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 /**
- * Dummy notifications, newest first. Links point to Community posts and author profiles that exist
- * in its fixtures. Events about submissions are not here: they come from the stored submissions
- * (src/features/projects/submission-notifications.ts). The payment line has no destination until
- * QRIS exists (6f-6), so its href is null.
+ * Dummy notifications, newest first. Events about submissions are not here: they come from the
+ * stored submissions (src/features/projects/submission-notifications.ts). The sample posts were
+ * taken out (FB-0112-12), so outside tests only the line that links to a profile remains.
  */
-export const notificationFixtures: Notification[] = [
+const allFixtures: Notification[] = [
   {
     id: "n-balasan-nur",
     kind: "comment",
@@ -59,3 +59,7 @@ export const notificationFixtures: Notification[] = [
     seen: true,
   },
 ];
+
+export const notificationFixtures: Notification[] = showsSampleContent()
+  ? allFixtures
+  : allFixtures.filter((n) => !n.href?.startsWith("/postingan/"));

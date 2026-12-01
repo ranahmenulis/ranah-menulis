@@ -93,8 +93,11 @@ describe("RLS: Community", () => {
     });
     expect(gp.error).toBeNull();
 
-    // Non-member B cannot read the private group or its post.
-    expect((await b.client.from("writing_groups").select("id").eq("id", gId)).data).toEqual([]);
+    // Since 0015 a "privat" group is Private – Discoverable: non-member B sees that it exists
+    // (to ask to join), but never its posts. An unlisted group stays out of sight entirely.
+    expect((await b.client.from("writing_groups").select("id").eq("id", gId)).data).toEqual([
+      { id: gId },
+    ]);
     expect(
       (await b.client.from("community_posts").select("id").eq("id", groupPostId)).data,
     ).toEqual([]);

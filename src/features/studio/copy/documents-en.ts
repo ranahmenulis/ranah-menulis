@@ -83,12 +83,18 @@ export const studioDocuments: typeof source = {
     archive: "Archive",
     trash: "Move to Trash",
     trashHint: "Can be restored",
+    deleteFolder: "Delete folder",
   },
   toast: {
     statusChanged: "The document's status has changed.",
     trashed: "Document moved to the Trash.",
     undo: "Undo",
     trashFailed: "The document could not be moved. Try again.",
+    bookTrashed: "The book and its chapters were moved to the Trash.",
+    bookTrashFailed: "The book could not be moved. Try again.",
+    folderDeleted: "Folder deleted. Its contents are now in All works.",
+    folderDeleteFailed: "The folder could not be deleted. Try again.",
+    bookDeleteFailed: "The book could not be deleted. Try again.",
   },
   empty: {
     noSearchMatch: "No documents match your search.",
@@ -96,6 +102,9 @@ export const studioDocuments: typeof source = {
     noFilterMatch: "No documents match.",
     clearFilters: "Clear filters",
     folderEmpty: "This folder is still empty.",
+    folderEmptyHint:
+      "Write a new document or book here, or move an existing work in with ⋯ Move to folder.",
+    folderStart: "Write in this folder",
     none: "Nothing written here yet.",
     start: "Start writing",
   },
@@ -104,6 +113,9 @@ export const studioDocuments: typeof source = {
     restore: "Restore",
     deleteForever: "Delete permanently",
     note: "Documents in the Trash can be restored. Permanent delete is in the ⋯ menu and always asks for confirmation.",
+    bookMeta: "Book · {count} chapters · moved {time}",
+    bookMetaOne: "Book · {count} chapter · moved {time}",
+    bookMenuLabel: "Menu for book {name}",
   },
   archive: {
     empty: "The Archive is empty.",
@@ -179,6 +191,18 @@ export const studioDocuments: typeof source = {
       title: "Delete this document permanently?",
       description:
         "“{title}” and everything in it will be lost and cannot be restored. Your other writing is not affected.",
+      confirm: "Delete permanently",
+    },
+    deleteFolder: {
+      title: "Delete this folder?",
+      description:
+        "The folder “{name}” will be deleted. The works inside are not deleted: they all move to All works.",
+      confirm: "Delete folder",
+    },
+    deleteBook: {
+      title: "Delete this book permanently?",
+      description:
+        "“{name}” and the {count} chapters thrown away with it will be gone and cannot be restored.",
       confirm: "Delete permanently",
     },
   },

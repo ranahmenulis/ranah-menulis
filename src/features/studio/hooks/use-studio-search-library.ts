@@ -21,7 +21,13 @@ export function useStudioSearchLibrary(
       request = new AbortController();
       const { signal } = request;
       void Promise.all([store.listSummaries(signal), store.listFolders()]).then(
-        ([docs, folders]) => !signal.aborted && setLibrary({ status: "ready", docs, folders }),
+        ([docs, folders]) =>
+          !signal.aborted &&
+          setLibrary({
+            status: "ready",
+            docs,
+            folders: folders.filter((f) => f.deletedAt == null),
+          }),
         () => !signal.aborted && setLibrary({ status: "error" }),
       );
     }

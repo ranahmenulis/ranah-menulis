@@ -147,5 +147,8 @@ const POSTS = ["bahasa-untuk-memarahi-adik", "pasar-malam-selepas-hujan"];
 /** Two posts by other writers from the Community fixtures, as the Beranda feed shows them. */
 export function samplePosts(): Post[] {
   const all = resolveFixturePosts(SAMPLE_NOW);
-  return POSTS.map((id) => all.find((p) => p.id === id)).filter((p): p is Post => !!p);
+  // Shown the way Community posts look now: text without a title (FB-0112-02, FB-0112-12).
+  return POSTS.map((id) => all.find((p) => p.id === id))
+    .filter((p): p is Post => !!p)
+    .map((p) => ({ ...p, title: "" }));
 }

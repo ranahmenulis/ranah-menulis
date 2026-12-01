@@ -14,8 +14,6 @@ export const home = {
     emptyBody:
       "Jelajahi tulisan dari penulis di Indonesia dan Malaysia, lalu ikuti yang suaranya ingin kamu baca lagi.",
     openCommunity: "Buka Community",
-    sampleNotice:
-      "Sebagian tulisan di sini adalah contoh dari penulis fiktif, supaya kamu bisa melihat bagaimana feed akan terisi.",
   },
   aside: "Progres dan kegiatan",
   item: {

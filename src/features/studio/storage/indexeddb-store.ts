@@ -2,6 +2,7 @@ import { readAccount } from "@/features/account/account-store";
 import type { DailyLog } from "../daily-progress";
 import { changeDocumentArchive, copyActiveDocument, isArchivedDocument } from "../document-archive";
 import { notifyDocumentListChanged } from "./document-events";
+import { createIdbFolderTrash } from "./indexeddb-folder-trash";
 import { planSnapshots, versionsToPrune, visibleVersions, type DocumentVersion } from "../versions";
 import { writingTime } from "../writing-time";
 import {
@@ -28,6 +29,7 @@ const DOCS = "documents";
 const DAILY = "daily";
 const FOLDERS = "folders";
 const VERSIONS = "versions";
+const TRASH_STORES = { docs: DOCS, folders: FOLDERS, versions: VERSIONS };
 
 function request<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -137,7 +139,11 @@ export function createIndexedDbStore(): DocumentStore {
       throw error;
     }));
 
+  const folderTrash = createIdbFolderTrash({ db, request, done, stores: TRASH_STORES });
+
   return {
+    ...folderTrash,
+
     async get(id) {
       const tx = (await db()).transaction(DOCS, "readonly");
       return ((await request(tx.objectStore(DOCS).get(id))) as StudioDocument | undefined) ?? null;

@@ -61,9 +61,9 @@ describe("DiscoverView", () => {
     renderView();
     await screen.findAllByRole("article");
     expect(screen.getByRole("heading", { level: 1, name: "Community" })).toBeTruthy();
-    // The built-in example posts are admitted to, in the count and in a notice.
-    expect(screen.getByText("tulisan dalam 7 hari, sebagian contoh")).toBeTruthy();
-    expect(screen.getByText(/contoh dari penulis fiktif/)).toBeTruthy();
+    // The sample posts are gone from the app (FB-0112-12), so no notice about them.
+    expect(screen.getByText("tulisan baru dalam 7 hari")).toBeTruthy();
+    expect(screen.queryByText(/contoh dari penulis fiktif/)).toBeNull();
     expect(screen.getByRole("link", { name: /^Tersimpan: \d+$/ }).getAttribute("href")).toBe(
       "/tersimpan",
     );

@@ -65,6 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         notificationsActive={active === "notifikasi"}
         back={onPost}
         onToggleSidebar={() => setSidebar((v) => !v)}
+        onWrite={() => setChoosing(true)}
       />
 
       <div className="flex min-w-0 flex-1">

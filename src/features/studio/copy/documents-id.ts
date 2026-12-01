@@ -81,12 +81,18 @@ export const studioDocuments = {
     archive: "Arsipkan",
     trash: "Pindah ke sampah",
     trashHint: "Bisa dipulihkan",
+    deleteFolder: "Hapus folder",
   },
   toast: {
     statusChanged: "Status dokumen sudah berubah.",
     trashed: "Dokumen dipindah ke Sampah.",
     undo: "Urungkan",
     trashFailed: "Dokumen belum bisa dipindah. Coba lagi.",
+    bookTrashed: "Buku dan babnya dipindah ke Sampah.",
+    bookTrashFailed: "Buku belum bisa dipindah. Coba lagi.",
+    folderDeleted: "Folder dihapus. Isinya kini ada di Semua naskah.",
+    folderDeleteFailed: "Folder belum bisa dihapus. Coba lagi.",
+    bookDeleteFailed: "Buku belum bisa dihapus. Coba lagi.",
   },
   empty: {
     noSearchMatch: "Tidak ada dokumen yang cocok dengan pencarian.",
@@ -94,6 +100,9 @@ export const studioDocuments = {
     noFilterMatch: "Tidak ada dokumen yang cocok.",
     clearFilters: "Hapus penyaring",
     folderEmpty: "Folder ini masih kosong.",
+    folderEmptyHint:
+      "Tulis dokumen atau buku baru di sini, atau pindahkan naskah yang sudah ada lewat menu ⋯ Pindah ke folder.",
+    folderStart: "Tulis di folder ini",
     none: "Belum ada tulisan di sini.",
     start: "Mulai menulis",
   },
@@ -102,6 +111,9 @@ export const studioDocuments = {
     restore: "Pulihkan",
     deleteForever: "Hapus permanen",
     note: "Dokumen di Sampah bisa dipulihkan. Hapus permanen ada di menu ⋯ dan selalu meminta konfirmasi.",
+    bookMeta: "Buku · {count} bab · dipindahkan {time}",
+    bookMetaOne: "Buku · {count} bab · dipindahkan {time}",
+    bookMenuLabel: "Menu buku {name}",
   },
   archive: {
     empty: "Arsip kosong.",
@@ -178,6 +190,18 @@ export const studioDocuments = {
       title: "Hapus permanen dokumen ini?",
       description:
         "“{title}” dan seluruh isinya akan hilang dan tidak bisa dipulihkan. Tulisan lain tidak terpengaruh.",
+      confirm: "Hapus permanen",
+    },
+    deleteFolder: {
+      title: "Hapus folder ini?",
+      description:
+        "Folder “{name}” akan dihapus. Naskah di dalamnya tidak ikut terhapus: semuanya pindah ke Semua naskah.",
+      confirm: "Hapus folder",
+    },
+    deleteBook: {
+      title: "Hapus permanen buku ini?",
+      description:
+        "“{name}” dan {count} bab yang dibuang bersamanya akan hilang dan tidak bisa dipulihkan.",
       confirm: "Hapus permanen",
     },
   },

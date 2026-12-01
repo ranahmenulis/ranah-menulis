@@ -102,7 +102,7 @@ export async function existingFolderId(
 ): Promise<string | null> {
   if (!folderId) return null;
   const folders = await store.listFolders();
-  return folders.some((f) => f.id === folderId) ? folderId : null;
+  return folders.some((f) => f.id === folderId && f.deletedAt == null) ? folderId : null;
 }
 
 /**

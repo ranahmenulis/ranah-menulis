@@ -6,8 +6,9 @@ import type { DocumentCopy } from "./document-text";
 import type { Pending } from "./pending";
 
 /**
- * The ⋯ menu of a folder row. A book (a work with chapters) can be renamed, set up again and sent
- * to a project; a plain folder can be renamed or turned into a book.
+ * The ⋯ menu of a folder row. A book (a work with chapters) can be renamed, set up again, sent to a
+ * project and moved to Sampah with its chapters; a plain folder can be renamed, turned into a book
+ * or deleted, which moves its contents to the top level (FB-0112-08, FB-0112-11).
  */
 export function folderMenu({
   folder,
@@ -15,14 +16,28 @@ export function folderMenu({
   book,
   words,
   onPending,
+  onTrashBook,
 }: {
   folder: StudioFolder;
   t: DocumentCopy;
   book: typeof studioBook;
   words: number;
   onPending: (pending: Pending) => void;
+  onTrashBook: (folder: StudioFolder) => void;
 }): MenuEntry[] {
   const asBook = isBook(folder);
+  const remove: MenuEntry = asBook
+    ? {
+        id: "trash",
+        label: t.menu.trash,
+        hint: t.menu.trashHint,
+        onSelect: () => onTrashBook(folder),
+      }
+    : {
+        id: "delete",
+        label: t.menu.deleteFolder,
+        onSelect: () => onPending({ kind: "deleteFolder", folder }),
+      };
   return [
     {
       id: "rename",
@@ -50,5 +65,7 @@ export function folderMenu({
           },
         ]
       : []),
+    { id: "sep", type: "separator" },
+    remove,
   ];
 }

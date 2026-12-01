@@ -110,6 +110,42 @@ export function MoveDialog({
   );
 }
 
+/** A yes-or-no question about removing something, with a danger button that names the act. */
+export function ConfirmRemoveDialog({
+  title,
+  description,
+  confirm,
+  onConfirm,
+  onClose,
+}: {
+  title: string;
+  description: string;
+  confirm: string;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  const t = useT().studioDocuments;
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      role="alertdialog"
+      title={title}
+      description={description}
+      actions={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {t.dialogs.cancel}
+          </Button>
+          <Button variant="danger" onClick={onConfirm}>
+            {confirm}
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
 /** Permanent delete: says exactly what disappears, and that it cannot be undone. */
 export function DeleteDialog({
   open,

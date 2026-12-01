@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   summarizeDocument,
   type DocumentStore,
@@ -11,13 +11,17 @@ import {
   type FolderPatch,
 } from "../storage/document-store";
 import { onDocumentListChanged } from "../storage/document-events";
+import { isTrashedFolder } from "../storage/folder-trash";
 
 export type DocumentList<T extends DocumentSummary = DocumentSummary> = {
   status: "loading" | "ready" | "error";
   /** When the list was read; relative times ("2 jam lalu") are measured from here. */
   loadedAt: number;
   docs: T[];
+  /** Folders and books outside Sampah. */
   folders: StudioFolder[];
+  /** Books in Sampah (their chapters are in `docs` with the same `deletedAt`). */
+  trashedBooks: StudioFolder[];
   reload: () => void;
   rename: (id: string, title: string) => Promise<void>;
   updateClassification: DocumentStore["updateClassification"];
@@ -30,6 +34,11 @@ export type DocumentList<T extends DocumentSummary = DocumentSummary> = {
   createFolder: (name: string, init?: FolderInit) => Promise<void>;
   updateFolder: (id: string, patch: FolderPatch) => Promise<void>;
   renameFolder: (id: string, name: string) => Promise<void>;
+  /** A book and its chapters to Sampah; false when it changed elsewhere first. */
+  trashBook: (id: string) => Promise<boolean>;
+  restoreBook: (id: string) => Promise<void>;
+  /** A plain folder at once, or a book from Sampah for good; false when nothing was removed. */
+  deleteFolder: (id: string) => Promise<boolean>;
 };
 
 const nowMs = () => Date.now();
@@ -79,6 +88,10 @@ function useList<T extends DocumentSummary>(
     return () => controller.abort();
   }, [store, source, attempt]);
 
+  // Same arrays between renders, so memoized search candidates keep their identity.
+  const activeFolders = useMemo(() => folders.filter((f) => !isTrashedFolder(f)), [folders]);
+  const trashedBooks = useMemo(() => folders.filter(isTrashedFolder), [folders]);
+
   // Actions write, then reload: the list is small and this keeps one source of truth.
   const refresh = useCallback(() => setAttempt((n) => n + 1), []);
   useEffect(() => onDocumentListChanged(refresh), [refresh]);
@@ -105,7 +118,8 @@ function useList<T extends DocumentSummary>(
     status,
     loadedAt,
     docs,
-    folders,
+    folders: activeFolders,
+    trashedBooks,
     reload: () => {
       setStatus("loading");
       refresh();
@@ -134,5 +148,16 @@ function useList<T extends DocumentSummary>(
     createFolder: act((name: string, init?: FolderInit) => store.createFolder(name, init)),
     updateFolder: act((id: string, patch: FolderPatch) => store.updateFolder(id, patch)),
     renameFolder: act((id: string, name: string) => store.renameFolder(id, name)),
+    trashBook: async (id) => {
+      const folder = await store.trashFolder(id);
+      refresh();
+      return folder !== null;
+    },
+    restoreBook: act((id: string) => store.restoreFolder(id)),
+    deleteFolder: async (id) => {
+      const removed = await store.deleteFolder(id);
+      refresh();
+      return removed;
+    },
   };
 }

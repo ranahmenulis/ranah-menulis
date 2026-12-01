@@ -29,6 +29,18 @@ export function useCompose(store: PostStore, draftId: string | null) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<"publish" | "draft" | null>(null);
   const [done, setDone] = useState<StoredPost | null>(null);
+  // With cacheComponents a visited /tulis stays mounted but hidden. Once a post is published, the
+  // next visit must start a fresh form instead of showing the old success screen (FB-0112-13).
+  // Effects are torn down while the page is hidden, so the cleanup resets it then.
+  useEffect(() => {
+    if (!done) return;
+    return () => {
+      setDone(null);
+      setFailed(null);
+      dispatch({ type: "reset" });
+      setSaved(snapshot(initialCompose));
+    };
+  }, [done]);
 
   useEffect(() => {
     if (!draftId) return;

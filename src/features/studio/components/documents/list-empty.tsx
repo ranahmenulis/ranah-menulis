@@ -4,6 +4,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
 import { newDocumentHref } from "@/features/app-shell/nav";
 import { useT } from "@/lib/i18n/provider";
+import { FolderEmpty } from "./folder-empty";
 
 /** What the open level of the Dokumen tab says when it has nothing to list. */
 export function ListEmpty({
@@ -52,6 +53,7 @@ export function ListEmpty({
       </EmptyState>
     );
   }
+  if (folderName && onNewDocument) return <FolderEmpty onNewWork={onNewDocument} />;
   return (
     <EmptyState
       className="py-10"

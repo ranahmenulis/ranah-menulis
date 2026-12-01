@@ -10,8 +10,6 @@ export const discover: typeof source = {
   doneAll: "That is all the writing.",
   doneCategory: "That is all the writing in this category.",
   loading: "Loading Community",
-  sampleNotice:
-    "Some of the writing here is example work by fictional authors, so you can see how Community will fill up. Your writing will appear alongside theirs.",
   tabs: {
     label: "Community sections",
     posts: "Word Space",
@@ -21,7 +19,6 @@ export const discover: typeof source = {
   hero: {
     body: "Posts other writers are sharing. Read, appreciate, and follow the writers.",
     recent: "new posts in the last 7 days",
-    recentSample: "posts in the last 7 days, some of them examples",
     following: "Writers followed",
     saved: "Saved",
     mine: "Your posts",

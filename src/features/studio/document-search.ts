@@ -59,7 +59,9 @@ export async function currentSearchHref(
   result: StudioSearchResult,
 ) {
   if (result.kind === "folder") {
-    return (await store.listFolders()).some(({ id }) => id === result.id)
+    return (await store.listFolders()).some(
+      ({ id, deletedAt }) => id === result.id && deletedAt == null,
+    )
       ? studioFolderHref(result.id)
       : null;
   }

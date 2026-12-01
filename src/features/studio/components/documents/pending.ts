@@ -15,4 +15,6 @@ export type Pending =
   | { kind: "move"; doc: DocumentSummary }
   | { kind: "moveWork"; work: Work }
   | { kind: "sendToProject"; doc: DocumentSummary }
-  | { kind: "delete"; doc: DocumentSummary };
+  | { kind: "delete"; doc: DocumentSummary }
+  | { kind: "deleteFolder"; folder: StudioFolder }
+  | { kind: "deleteBook"; folder: StudioFolder; chapters: number };

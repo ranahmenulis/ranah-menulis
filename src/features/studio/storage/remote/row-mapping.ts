@@ -46,6 +46,8 @@ export type FolderRow = {
   collection_id: string | null;
   targets: DocumentTarget[] | null;
   created_at: string;
+  /** Migration 0016; absent in rows read before it. */
+  deleted_at?: string | null;
 };
 
 export type VersionRow = {
@@ -117,6 +119,7 @@ export function folderFromRow(row: FolderRow): StudioFolder {
     ...(row.chapter_order ? { chapterOrder: row.chapter_order } : {}),
     ...(row.genre ? { genre: row.genre } : {}),
     ...(row.collection_id ? { collectionId: row.collection_id } : {}),
+    ...(row.deleted_at ? { deletedAt: ms(row.deleted_at) } : {}),
     ...optionalFields(row),
   };
 }

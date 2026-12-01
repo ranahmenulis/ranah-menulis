@@ -11,7 +11,7 @@ import { format, useT } from "@/lib/i18n/provider";
 import { ME_ID } from "../../fixtures/authors";
 import { useCommunity } from "../../hooks/use-community";
 import { usePostActions } from "../../hooks/use-post-actions";
-import { authorOf, isSamplePost, relatedPosts } from "../../post-model";
+import { authorOf, relatedPosts } from "../../post-model";
 import { mark } from "../../storage/post-store";
 import { postStore } from "../../storage/store";
 import { CommentsSection } from "./comments-section";
@@ -91,7 +91,7 @@ export function PostView({ postId }: { postId: string }) {
     await copyLink();
   }
 
-  const isOwnPost = !guest && post.authorId === ME_ID && !isSamplePost(post.id);
+  const isOwnPost = !guest && post.authorId === ME_ID;
 
   async function handleDelete() {
     if (deleting) return;

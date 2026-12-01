@@ -27,7 +27,6 @@ import { mark } from "../../storage/post-store";
 import { postStore } from "../../storage/store";
 import type { CategoryId } from "../../types";
 import { CommunityFrame } from "../community-frame";
-import { recentLabel, SampleNotice } from "../sample-notice";
 import { PageHero, type HeroStat } from "@/components/ui/page-hero";
 import { DiscoverTile } from "./discover-tile";
 import { DiscoverSkeleton } from "./discover-skeleton";
@@ -106,12 +105,10 @@ export function DiscoverView() {
         art={LitWindows}
         figure={{
           value: ready ? counts.recent : null,
-          label: recentLabel(data.posts, t.hero),
+          label: t.hero.recent,
         }}
         stats={ready ? stats : []}
       />
-
-      <SampleNotice posts={data.posts}>{t.sampleNotice}</SampleNotice>
 
       <GroupInvitations groups={groups} reader={reader} />
 

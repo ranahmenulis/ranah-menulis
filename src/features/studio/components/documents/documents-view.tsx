@@ -93,7 +93,7 @@ function DocumentListContent() {
   const statusRef = useRef<HTMLParagraphElement>(null);
   const kindFilterRef = useRef<HTMLSelectElement>(null);
   const tabBarRef = useRef<HTMLDivElement>(null);
-  const folderHeadingRef = useRef<HTMLSpanElement>(null);
+  const folderHeadingRef = useRef<HTMLHeadingElement>(null);
   const { filters, rawTag, changeFilters, tab, requestedFolder } = useDocumentFilters();
 
   const activeReady = list.status === "ready" && tab === "semua";
@@ -115,7 +115,12 @@ function DocumentListContent() {
   }, [folderId]);
 
   const hasActiveDocuments = list.docs.some(isActiveDocument);
-  const hasFilterOptions = hasDocumentFilters(filters) || hasActiveDocuments;
+  // Inside a folder the search and filters only show once it holds something (FB-0112-10).
+  const levelHasWorks =
+    folderId === null
+      ? hasActiveDocuments
+      : list.docs.some((d) => isActiveDocument(d) && d.folderId === folderId) ||
+        list.folders.some((f) => f.collectionId === folderId);
 
   function openFolder(id: string | null) {
     search.setQuery("");
@@ -238,11 +243,16 @@ function DocumentListContent() {
       </div>
 
       {folder && (
-        <FolderHead folder={folder} headingRef={folderHeadingRef} onBack={() => openFolder(null)} />
+        <FolderHead
+          folder={folder}
+          headingRef={folderHeadingRef}
+          onBack={() => openFolder(null)}
+          onPending={setPending}
+        />
       )}
 
       <div className="lg:flex lg:items-end lg:gap-3 lg:[&>*]:mt-4">
-        {showsSearch(search.enabled, hasActiveDocuments, search.query) && (
+        {showsSearch(search.enabled, levelHasWorks, search.query) && (
           <DocumentSearchField
             value={search.query}
             inputRef={search.inputRef}
@@ -251,7 +261,7 @@ function DocumentListContent() {
           />
         )}
 
-        {activeReady && hasFilterOptions && (
+        {activeReady && (hasDocumentFilters(filters) || levelHasWorks) && (
           <DocumentFilterFields
             filters={filters}
             rawTag={rawTag}
@@ -277,7 +287,7 @@ function DocumentListContent() {
         </ButtonLink>
       )}
 
-      <DeviceImport enabled={tab === "semua"} />
+      <DeviceImport enabled={tab === "semua" && folderId === null} />
 
       <div className={listCardClass(tab, list.status)}>{renderList()}</div>
 

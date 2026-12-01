@@ -10,6 +10,7 @@ import { writingGroups } from "../groups/group-store";
 import { useGroupReader } from "../groups/group-viewer";
 import { resolveFixtureComments, resolveFixturePosts } from "../post-model";
 import { removedIds } from "../moderation/removed";
+import { showsSampleContent } from "../sample-content";
 import { useModeration } from "../moderation/report-store";
 import { mark, toPost, type Marks, type PostStore, type StoredPost } from "../storage/post-store";
 import type { Comment, Post } from "../types";
@@ -44,7 +45,7 @@ function applyMarks(posts: Post[], marks: Marks): Post[] {
 }
 
 /**
- * Everything Community screens read: fixtures plus what was written on this device, with the
+ * Everything Community screens read: what people wrote (account or this device), with the
  * reader's own marks applied. One load per screen; actions update state first and then store.
  */
 export function useCommunity(
@@ -85,8 +86,11 @@ export function useCommunity(
   const posts = useMemo(() => {
     if (status !== "ready") return [];
     const mine = stored.flatMap((s) => toPost(s) ?? []);
-    // A registered account has none of the dummy reader's sample posts.
-    const sample = resolveFixturePosts(now).filter((p) => sampleWorld || p.authorId !== ME_ID);
+    // Only real writing: the built-in sample posts were taken out (FB-0112-12); tests turn them
+    // back on to render screens with content.
+    const sample = showsSampleContent()
+      ? resolveFixturePosts(now).filter((p) => sampleWorld || p.authorId !== ME_ID)
+      : [];
     const all = applyMarks([...sample, ...mine], marks);
     if (includeRemoved) return all;
     return all
@@ -106,7 +110,9 @@ export function useCommunity(
   const comments = useMemo(() => {
     if (status !== "ready") return [];
     const visiblePostIds = new Set(posts.map((p) => p.id));
-    const sample = resolveFixtureComments(now).filter((c) => sampleWorld || c.authorId !== ME_ID);
+    const sample = showsSampleContent()
+      ? resolveFixtureComments(now).filter((c) => sampleWorld || c.authorId !== ME_ID)
+      : [];
     return [...sample, ...storedComments]
       .filter((c) => !marks[mark.deleted(c.id)])
       .filter(

@@ -16,8 +16,6 @@ export const home: typeof source = {
     emptyBody:
       "Browse writing from authors in Indonesia and Malaysia, then follow the voices you want to read again.",
     openCommunity: "Open Community",
-    sampleNotice:
-      "Some of the writing here is example work by fictional authors, so you can see how the feed will fill up.",
   },
   aside: "Progress and activity",
   item: {

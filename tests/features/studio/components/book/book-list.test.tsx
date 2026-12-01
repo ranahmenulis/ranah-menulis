@@ -50,6 +50,10 @@ function listOf(folders: StudioFolder[], docs: StudioDocument[]): DocumentList {
     createFolder: vi.fn(),
     renameFolder: vi.fn(),
     updateFolder: vi.fn(),
+    trashedBooks: [],
+    trashBook: vi.fn(async () => true),
+    restoreBook: vi.fn(),
+    deleteFolder: vi.fn(async () => true),
   };
 }
 

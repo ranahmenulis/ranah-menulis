@@ -64,6 +64,8 @@ export type StudioFolder = {
   collectionId?: string | null;
   /** Books only: word targets for the whole book, counted against the words of all chapters. */
   targets?: DocumentTarget[];
+  /** Books only: when the book went to Sampah with its chapters; absent or null when it is not. */
+  deletedAt?: number | null;
 };
 
 export type FolderInit = Partial<
@@ -200,6 +202,15 @@ export interface DocumentStore {
   renameFolder(id: string, name: string): Promise<void>;
   /** Change a folder's book settings; null when the folder is gone. */
   updateFolder(id: string, patch: FolderPatch): Promise<StudioFolder | null>;
+  /** A book and its chapters to Sampah; null when it is not an active book (folder-trash.ts). */
+  trashFolder(id: string): Promise<StudioFolder | null>;
+  /** A book back from Sampah with the chapters that went with it; null when it is not there. */
+  restoreFolder(id: string): Promise<StudioFolder | null>;
+  /**
+   * A plain folder is deleted at once (its contents move to the top level); a book only from
+   * Sampah, with the chapters trashed with it. False when nothing was removed.
+   */
+  deleteFolder(id: string): Promise<boolean>;
   /** Kept versions of one document, newest first. Versions older than 3 days are not returned. */
   listVersions(docId: string): Promise<DocumentVersion[]>;
   /** Keeps one more version (a restore keeps the current text first). Idempotent per id. */

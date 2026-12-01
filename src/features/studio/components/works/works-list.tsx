@@ -10,7 +10,7 @@ import { hasDocumentFilters, type DocumentFilters } from "../../document-classif
 import { targetSummary } from "../../document-targets";
 import type { DocumentList } from "../../hooks/use-document-list";
 import { formatChanged } from "../../relative-time";
-import type { DocumentSummary } from "../../storage/document-store";
+import type { DocumentSummary, StudioFolder } from "../../storage/document-store";
 import { writingTime } from "../../writing-time";
 import {
   DEFAULT_WORK_SORT,
@@ -89,6 +89,22 @@ export function WorksList({
   const foldersById = new Map(list.folders.map((folder) => [folder.id, folder]));
   const untitled = (title: string) => title || t.untitled;
 
+  // A book goes to Sampah with its chapters at once, with Urungkan, like a document (FB-0112-08).
+  const onTrashBook = async (folder: StudioFolder) => {
+    try {
+      if (!(await list.trashBook(folder.id))) {
+        toast({ message: t.toast.statusChanged, tone: "error" });
+        return;
+      }
+      toast({
+        message: t.toast.bookTrashed,
+        action: { label: t.toast.undo, onSelect: () => list.restoreBook(folder.id) },
+      });
+    } catch {
+      toast({ message: t.toast.bookTrashFailed, tone: "error" });
+    }
+  };
+
   const workRow = (work: Work): TableRow | null => {
     const common = {
       key: `${work.type}:${work.id}`,
@@ -118,7 +134,7 @@ export function WorksList({
         }),
         badges: [],
         menuLabel: format(t.menu.folderLabel, { name: folder.name }),
-        menu: folderMenu({ folder, t, book, words: work.words, onPending }),
+        menu: folderMenu({ folder, t, book, words: work.words, onPending, onTrashBook }),
       };
     }
     const doc: DocumentSummary | undefined = docsById.get(work.id);
@@ -190,6 +206,7 @@ export function WorksList({
                 book,
                 words: inside.reduce((sum, work) => sum + work.words, 0),
                 onPending,
+                onTrashBook,
               }),
             };
           })
