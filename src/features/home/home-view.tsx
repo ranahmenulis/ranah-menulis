@@ -14,13 +14,12 @@ import { useCommunity } from "@/features/community/hooks/use-community";
 import { usePostActions } from "@/features/community/hooks/use-post-actions";
 import { mark } from "@/features/community/storage/post-store";
 import { postStore } from "@/features/community/storage/store";
-import { profileHref } from "@/features/profile/profile-href";
 import { useStreakData } from "@/features/studio/hooks/use-streak-data";
 import { studioStore } from "@/features/studio/storage/store";
 import { cn } from "@/lib/cn";
 import { EmptyFeed } from "./empty-feed";
 import { useFirstStepsDismissed } from "./first-steps-store";
-import { followed } from "./fixtures";
+import { followedAuthors } from "./follow-items";
 import { FeedList, feedCardClass } from "./feed-card";
 import { FeedItem } from "./feed-item";
 import { FollowRow } from "./follow-row";
@@ -54,6 +53,21 @@ export function HomeView() {
     return counts;
   }, [community.comments]);
 
+  const followItems = useMemo(
+    () =>
+      community.status === "ready"
+        ? [
+            ...followedAuthors(community.posts, community.marks, community.now),
+            ...groupsFor(groups, reader).map((group) => ({
+              name: group.name,
+              fresh: false,
+              href: groupHref(group.id),
+            })),
+          ]
+        : [],
+    [community.status, community.posts, community.marks, community.now, groups, reader],
+  );
+
   const ready = data.status === "ready";
   const isNew = ready && data.lastDocument === null && data.target === null;
   const dismissed = useFirstStepsDismissed();
@@ -71,18 +85,7 @@ export function HomeView() {
         <div className="mt-6">
           <TodayCard data={data} showSteps={showSteps} />
         </div>
-        {ready && !isNew && (
-          <FollowRow
-            items={[
-              ...followed.map((item) => ({ ...item, href: profileHref(item.handle) })),
-              ...groupsFor(groups, reader).map((group) => ({
-                name: group.name,
-                fresh: false,
-                href: groupHref(group.id),
-              })),
-            ]}
-          />
-        )}
+        {ready && !isNew && followItems.length > 0 && <FollowRow items={followItems} />}
       </div>
 
       <div className="min-w-0 xl:w-full xl:max-w-194 xl:justify-self-center xl:px-12 xl:pb-10">

@@ -8,6 +8,8 @@ Terakhir diperbarui: **1 Desember 2026** (paling akhir: **Tahap 8 selesai di lok
 
 ## 1. Posisi sekarang
 
+- **Baris avatar "diikuti" Beranda ponsel dari follow sebenarnya (1 Desember 2026, belum di-commit).** Sebelumnya `FollowRow` memakai array tetap `followed` (Hafiz, Nur Aisyah, Dimas, Aina) sehingga akun baru yang belum mengikuti siapa pun tetap melihatnya, tidak sama dengan feed. Kini `home/follow-items.ts` (`followedAuthors`) memakai `isFollowing` seperti feed; baris disembunyikan bila kosong; titik baru = tulisan publik dalam 3 hari. Pengguna dummy bawaan tetap melihat empat penulis contoh. `home/fixtures.ts` dan tesnya dihapus; tes baru `follow-items.test.ts`. Lulus: `tsc`, ESLint, Prettier, tes `tests/features/home` dan `post-model` (63). **Belum:** cek di ponsel/Chrome, tes penuh.
+
 - **Tahap 8 feedback 30 November – 1 Desember 2026 selesai di lokal (tanpa migrasi DB baru; belum di-push).**
   1. `FB-3011-28`: `board-sync.ts`, `board-model.ts`, `board-actions.ts`, `use-circle-sync.ts`, dan `circle-stats.tsx` kini menghitung kata naskah terhubung sepanjang periode aktif lingkar (tidak dipotong di `boardSince`) dan menerapkan fallback ke `wordCount` aktif dokumen/buku bila belum ada log harian pada periode berjalan (mis. naskah yang ditulis sebelum periode atau hasil impor `.docx`).
   2. `FB-3011-29`: `src/proxy.ts` melewati request router prefetch & pengunjung tanpa cookie `sb-*`, memakai verifikasi JWT lokal `getClaims()` dan hanya memanggil remote `getUser()` saat token hilang atau sisa masa berlaku < 5 menit; `NavLink` mengaktifkan `prefetch`; `AppShell` menjaga `useLastDocument` agar tidak me-query ulang `listSummaries()` di setiap perpindahan tab non-Studio.
