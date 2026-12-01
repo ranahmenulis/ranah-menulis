@@ -125,10 +125,12 @@ export function PostActionBar(props: Props) {
     <div
       role="toolbar"
       aria-label={t.label}
-      className="mt-5 flex items-center gap-0.5 border-y border-line py-1.5 md:mt-6 md:gap-1 md:py-2"
+      className="mt-4 border-b border-line pb-2.5 md:mt-5 md:pb-3"
     >
-      <Actions {...props} />
-      <Menu label={t.more} items={postMenu(props, t)} />
+      <div className="-mx-2.5 flex items-center gap-0.5 md:gap-1">
+        <Actions {...props} />
+        <Menu label={t.more} items={postMenu(props, t)} />
+      </div>
     </div>
   );
 }

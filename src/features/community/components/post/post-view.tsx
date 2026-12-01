@@ -108,9 +108,7 @@ export function PostView({ postId }: { postId: string }) {
           following={data.following(post.authorId)}
           onFollow={(a) => actions.follow(a.id, a.name)}
         />
-        <div className="mt-6">
-          <PostActionBar {...bar} />
-        </div>
+        <PostActionBar {...bar} />
         <CommentsSection post={post} data={data} guest={guest} actions={actions} />
         <RelatedPosts
           posts={moreFromAuthor}
