@@ -9,6 +9,8 @@ export const discover = {
   doneAll: "Itu semua tulisan.",
   doneCategory: "Itu semua tulisan di kategori ini.",
   loading: "Memuat Community",
+  sampleNotice:
+    "Sebagian tulisan di sini adalah contoh dari penulis fiktif, supaya kamu bisa melihat bagaimana Community akan terisi. Tulisanmu akan tampil bersama mereka.",
   tabs: {
     label: "Bagian Community",
     posts: "Ruang Kata",
@@ -18,6 +20,7 @@ export const discover = {
   hero: {
     body: "Tulisan yang sedang dibagikan penulis lain. Baca, beri Apresiasi, dan ikuti penulisnya.",
     recent: "tulisan baru dalam 7 hari",
+    recentSample: "tulisan dalam 7 hari, sebagian contoh",
     following: "Penulis diikuti",
     saved: "Tersimpan",
     mine: "Postinganmu",

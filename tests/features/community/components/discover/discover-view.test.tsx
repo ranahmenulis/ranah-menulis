@@ -61,7 +61,9 @@ describe("DiscoverView", () => {
     renderView();
     await screen.findAllByRole("article");
     expect(screen.getByRole("heading", { level: 1, name: "Community" })).toBeTruthy();
-    expect(screen.getByText("tulisan baru dalam 7 hari")).toBeTruthy();
+    // The built-in example posts are admitted to, in the count and in a notice.
+    expect(screen.getByText("tulisan dalam 7 hari, sebagian contoh")).toBeTruthy();
+    expect(screen.getByText(/contoh dari penulis fiktif/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /^Tersimpan: \d+$/ }).getAttribute("href")).toBe(
       "/tersimpan",
     );

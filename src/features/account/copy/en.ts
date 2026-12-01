@@ -283,5 +283,10 @@ export const account: typeof source = {
     },
     signOut: "Sign out",
     signedOut: "You are signed out.",
+    guest: {
+      message: "Sign in to manage your account.",
+      signIn: "Sign in",
+      signUp: "Sign up",
+    },
   },
 };

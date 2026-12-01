@@ -68,9 +68,9 @@ describe("event time and messages", () => {
 
 describe("compose hint", () => {
   it("lists what is missing in each language", () => {
-    expect(missingHint(initialCompose)).toBe("Untuk menerbitkan, lengkapi judul dan teks.");
+    expect(missingHint(initialCompose)).toBe("Untuk menerbitkan, lengkapi teks.");
     expect(missingHint(initialCompose, composeEn.form, "en")).toBe(
-      "To publish, complete the title and the text.",
+      "To publish, complete the text.",
     );
   });
 });

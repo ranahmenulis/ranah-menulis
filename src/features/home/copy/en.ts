@@ -16,6 +16,8 @@ export const home: typeof source = {
     emptyBody:
       "Browse writing from authors in Indonesia and Malaysia, then follow the voices you want to read again.",
     openCommunity: "Open Community",
+    sampleNotice:
+      "Some of the writing here is example work by fictional authors, so you can see how the feed will fill up.",
   },
   aside: "Progress and activity",
   item: {
@@ -68,7 +70,7 @@ export const home: typeof source = {
     unit: "words",
   },
   steps: {
-    profile: "Complete your profile: country and time zone",
+    profile: "Complete your profile: name and time zone",
     target: "Set a daily word target",
     firstDocument: "Write your first document in Studio",
     setTarget: "Set",

@@ -14,6 +14,8 @@ export const home = {
     emptyBody:
       "Jelajahi tulisan dari penulis di Indonesia dan Malaysia, lalu ikuti yang suaranya ingin kamu baca lagi.",
     openCommunity: "Buka Community",
+    sampleNotice:
+      "Sebagian tulisan di sini adalah contoh dari penulis fiktif, supaya kamu bisa melihat bagaimana feed akan terisi.",
   },
   aside: "Progres dan kegiatan",
   item: {
@@ -66,7 +68,7 @@ export const home = {
     unit: "kata",
   },
   steps: {
-    profile: "Lengkapi profil: negara dan zona waktu",
+    profile: "Lengkapi profil: nama dan zona waktu",
     target: "Tetapkan target kata per hari",
     firstDocument: "Tulis dokumen pertamamu di Studio",
     setTarget: "Tetapkan",

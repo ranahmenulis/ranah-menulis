@@ -7,7 +7,11 @@ import { SettingsView } from "@/features/account/components/settings/settings-vi
 import { installDialogShim } from "@/test/dialog-shim";
 
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: nav.push, refresh: () => {} }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: nav.push, refresh: () => {} }),
+  usePathname: () => "/pengaturan",
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/lib/i18n/actions", () => ({ setLocale: vi.fn() }));
 
 installDialogShim();
@@ -28,6 +32,17 @@ afterEach(() => {
 });
 
 describe("SettingsView", () => {
+  it("asks a signed-out visitor to sign in instead of showing the sample profile", () => {
+    sessionStorage.setItem("rm-viewer", "tamu");
+    wrap(<SettingsView />);
+    expect(screen.getByText("Masuk dulu untuk mengatur akunmu.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Masuk" }).getAttribute("href")).toBe(
+      "/masuk?lanjut=%2Fpengaturan",
+    );
+    expect(screen.queryByText("Informasi pribadi")).toBeNull();
+    expect(screen.queryByText(/Rinjani/)).toBeNull();
+  });
+
   it("shows every block, with one heading level and one filled button", () => {
     wrap(<SettingsView />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Pengaturan akun");

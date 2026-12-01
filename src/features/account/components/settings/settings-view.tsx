@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useT } from "@/lib/i18n/provider";
+import { useViewer } from "@/lib/viewer";
 import { useAccount } from "../../account-store";
 import { useAuthGateway } from "../../auth-gateway-context";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { SIGN_IN_HREF } from "../../redirect";
 import { DangerSection } from "./danger-section";
+import { GuestNotice } from "./guest-notice";
 import { PersonalSection } from "./personal-section";
 import { LanguageSection, PreferenceSections } from "./preference-sections";
 import { SecuritySection } from "./security-section";
@@ -28,6 +30,7 @@ export function SettingsView() {
   const toast = useToast();
   const hydrated = useHydrated();
   const account = useAccount();
+  const guest = useViewer() === "tamu";
 
   const gateway = useAuthGateway();
 
@@ -49,7 +52,9 @@ export function SettingsView() {
   return (
     <div className="mx-auto grid w-full max-w-320 min-w-0 gap-6">
       <h1 className="heading-lg">{t.settings.title}</h1>
-      {hydrated ? (
+      {guest ? (
+        <GuestNotice />
+      ) : hydrated ? (
         <div className="grid min-w-0 gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8">
           <SettingsNav footer={signOutButton} />
           <div className="grid min-w-0 gap-6">

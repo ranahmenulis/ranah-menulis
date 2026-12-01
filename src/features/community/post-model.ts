@@ -91,6 +91,11 @@ export function resolveFixturePosts(now: number): Post[] {
   }));
 }
 
+const SAMPLE_POST_IDS: ReadonlySet<string> = new Set([...postsA, ...postsB].map((p) => p.id));
+
+/** True for the built-in example writing (fictional authors), false for what people really wrote. */
+export const isSamplePost = (id: string): boolean => SAMPLE_POST_IDS.has(id);
+
 export function resolveFixtureComments(now: number): Comment[] {
   return fixtureComments.map(({ agoMs, ...rest }) => ({ ...rest, createdAt: now - agoMs }));
 }

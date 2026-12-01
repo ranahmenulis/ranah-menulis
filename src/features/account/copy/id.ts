@@ -282,5 +282,10 @@ export const account = {
     },
     signOut: "Keluar",
     signedOut: "Kamu sudah keluar.",
+    guest: {
+      message: "Masuk dulu untuk mengatur akunmu.",
+      signIn: "Masuk",
+      signUp: "Daftar",
+    },
   },
 };
