@@ -48,7 +48,7 @@ export function CircleStats({
   const { number, date } = useFormat();
   const today = useToday();
   const me = memberOf(group, reader);
-  useCircleSync(group.id, me?.board === true, me?.boardSince, me?.linkedWork, store, today);
+  useCircleSync(group.id, me !== undefined, me?.linkedWork, store, today);
   // The day is the visitor's, so it is only known after the page has loaded.
   if (!today) return null;
 

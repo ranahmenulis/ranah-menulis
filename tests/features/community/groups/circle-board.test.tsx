@@ -45,13 +45,20 @@ afterEach(() => {
 });
 
 describe("the circle leaderboard", () => {
-  it("says so when nobody opted in", async () => {
+  it("lists every member right away with 0 words, without any opt-in (FB-0212-02)", async () => {
     render(<CircleBoard group={circle()} reader={ME_ID} />);
-    expect(await screen.findByText(/Belum ada anggota yang ikut leaderboard/)).toBeTruthy();
+    const list = await screen.findByRole("list", { name: "Peringkat leaderboard" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(list).getAllByText("0 kata")).toHaveLength(2);
+  });
+
+  it("says so when the circle has no members", async () => {
+    render(<CircleBoard group={circle({ members: [] })} reader={ME_ID} />);
+    expect(await screen.findByText("Belum ada anggota.")).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Peringkat leaderboard" })).toBeNull();
   });
 
-  it("ranks opted-in members, shares a rank on a tie, and labels no member as an example", async () => {
+  it("ranks members, shares a rank on a tie, and labels no member as an example", async () => {
     const group = circle({
       members: [
         member(ME_ID, { board: true, boardSince: "2026-11-01" }),
@@ -74,19 +81,16 @@ describe("the circle leaderboard", () => {
     expect(within(list).getAllByText("Kamu")).toHaveLength(1);
   });
 
-  it("leaves out a member who did not opt in, and words from before their opt-in day", async () => {
+  it("counts a member's words of the period and shows the others at 0", async () => {
     const group = circle({
-      members: [member(ME_ID, { board: true, boardSince: "2026-11-20" }), member("hafiz-rahman")],
-      words: [
-        words(ME_ID, "2026-11-10", 900),
-        words(ME_ID, "2026-11-21", 40),
-        words("hafiz-rahman", "2026-11-21", 700),
-      ],
+      members: [member(ME_ID), member("hafiz-rahman")],
+      words: [words(ME_ID, "2026-11-10", 900), words(ME_ID, "2026-11-21", 40)],
     });
     render(<CircleBoard group={group} reader={ME_ID} />);
     const list = await screen.findByRole("list", { name: "Peringkat leaderboard" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(1);
-    expect(within(list).getByText("40 kata")).toBeTruthy();
+    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(list).getByText("940 kata")).toBeTruthy();
+    expect(within(list).getByText("0 kata")).toBeTruthy();
   });
 
   it("shows no ranking before a challenge starts", async () => {

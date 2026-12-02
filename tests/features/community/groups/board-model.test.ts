@@ -81,22 +81,22 @@ describe("kinds and periods", () => {
 });
 
 describe("boardRows", () => {
-  it("never shows a member who did not opt in, and does not count their words", () => {
+  it("puts every member on the board from joining, also with zero words (FB-0212-02)", () => {
     const group = circle({
-      members: [member("a", { board: true }), member("b"), member("c", { board: false })],
-      words: [
-        words("a", "2026-11-03", 100),
-        words("b", "2026-11-03", 900),
-        words("c", "2026-11-04", 50),
-      ],
+      members: [member("a"), member("b"), member("c", { board: false })],
+      words: [words("a", "2026-11-03", 100)],
     });
-    expect(boardRows(group, "2026-11-24")).toEqual([{ authorId: "a", words: 100, rank: 1 }]);
+    expect(boardRows(group, "2026-11-24")).toEqual([
+      { authorId: "a", words: 100, rank: 1 },
+      { authorId: "b", words: 0, rank: 2 },
+      { authorId: "c", words: 0, rank: 2 },
+    ]);
     expect(circleTotal(group, "2026-11-24")).toBe(100);
   });
 
-  it("counts only words inside the period and from the member's opt-in day", () => {
+  it("counts only words inside the period", () => {
     const group = circle({
-      members: [member("a", { board: true, boardSince: "2026-11-10" })],
+      members: [member("a")],
       words: [
         words("a", "2026-10-31", 500),
         words("a", "2026-11-09", 400),
@@ -105,7 +105,7 @@ describe("boardRows", () => {
         words("a", "2026-12-01", 999),
       ],
     });
-    expect(boardRows(group, "2026-11-24")[0].words).toBe(200);
+    expect(boardRows(group, "2026-11-24")[0].words).toBe(600);
   });
 
   it("ignores words that belong to an earlier membership of the same person", () => {
@@ -134,8 +134,11 @@ describe("boardRows", () => {
     ]);
   });
 
-  it("is empty when nobody has opted in", () => {
-    expect(boardRows(circle({ members: [member("a")] }), "2026-11-24")).toEqual([]);
+  it("is empty only when the circle has no members", () => {
+    expect(boardRows(circle({ members: [] }), "2026-11-24")).toEqual([]);
+    expect(boardRows(circle({ members: [member("a")] }), "2026-11-24")).toEqual([
+      { authorId: "a", words: 0, rank: 1 },
+    ]);
   });
 });
 

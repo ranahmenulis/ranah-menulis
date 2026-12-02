@@ -22,32 +22,10 @@ function withoutMemberWords(
 }
 
 /**
- * Turns the leaderboard on or off for the reader. Turning it off clears this member's counted words
- * and unlinks any connected work so leaderboard totals immediately decrease.
- */
-export function setBoardOptIn(id: string, on: boolean, today: string): GroupResult {
-  if (on && !isDay(today)) return refuseGroup("unavailable");
-  return changeGroup(id, (group, groups, { authorId }) => {
-    const member = memberOf(group, authorId);
-    if (!member) return refuseGroup("blocked");
-    if ((member.board === true) === on) return doneGroup(on ? "boardOn" : "boardOff");
-    const members = group.members.map((item) =>
-      item.authorId !== authorId
-        ? item
-        : on
-          ? { ...item, board: true, boardSince: today }
-          : { ...item, board: false, boardSince: undefined, linkedWork: undefined },
-    );
-    const words = on ? group.words : withoutMemberWords(group.words, member);
-    saveGroupChange(groups, { ...group, members, ...(words ? { words } : {}) }, authorId);
-    return doneGroup(on ? "boardOn" : "boardOff");
-  });
-}
-
-/**
- * Links one Studio document or book to this circle's leaderboard, or unlinks it when `work` is null
- * (FB-2911-06). Unlinking or switching works immediately clears previous words for this membership
- * so the leaderboard reflects only the currently linked work.
+ * Links one Studio document or book to the member's place on this circle's leaderboard, or unlinks
+ * it when `work` is null (FB-2911-06). The member stays on the board either way (0 words without a
+ * work). Unlinking or switching works immediately clears previous words for this membership so the
+ * leaderboard reflects only the currently linked work.
  */
 export function setLinkedWork(id: string, work: LinkedWork | null, today: string): GroupResult {
   if (work && !isDay(today)) return refuseGroup("unavailable");
@@ -57,19 +35,14 @@ export function setLinkedWork(id: string, work: LinkedWork | null, today: string
 
     if (!work) {
       const members = group.members.map((item) =>
-        item.authorId !== authorId
-          ? item
-          : { ...item, board: false, boardSince: undefined, linkedWork: undefined },
+        item.authorId !== authorId ? item : { ...item, linkedWork: undefined },
       );
       const words = withoutMemberWords(group.words, member);
       saveGroupChange(groups, { ...group, members, words }, authorId);
       return doneGroup("workUnlinked");
     }
 
-    const sameTarget =
-      member.linkedWork?.kind === work.kind &&
-      member.linkedWork?.id === work.id &&
-      member.board === true;
+    const sameTarget = member.linkedWork?.kind === work.kind && member.linkedWork?.id === work.id;
     if (sameTarget && member.linkedWork?.title === work.title) {
       return doneGroup("workLinked");
     }
@@ -79,14 +52,7 @@ export function setLinkedWork(id: string, work: LinkedWork | null, today: string
       (member.linkedWork.kind !== work.kind || member.linkedWork.id !== work.id);
 
     const members = group.members.map((item) =>
-      item.authorId !== authorId
-        ? item
-        : {
-            ...item,
-            board: true,
-            boardSince: item.boardSince ?? today,
-            linkedWork: work,
-          },
+      item.authorId !== authorId ? item : { ...item, linkedWork: work },
     );
     const words = switchedTarget ? withoutMemberWords(group.words, member) : group.words;
     saveGroupChange(groups, { ...group, members, ...(words ? { words } : {}) }, authorId);
@@ -107,11 +73,12 @@ export function syncOwnWords(
 ): GroupResult {
   return changeGroup(id, (group, groups, { authorId }) => {
     const member = memberOf(group, authorId);
-    if (!member || member.board !== true || !member.boardSince) return refuseGroup("blocked");
+    if (!member?.linkedWork) return refuseGroup("blocked");
+    if (!today || !isDay(today)) return refuseGroup("unavailable");
     const docIds = linkedDocIdsFor(member.linkedWork, docs);
-    const referenceDay = today && isDay(today) ? today : member.boardSince;
+    const referenceDay = today;
     const period = periodOf(group, referenceDay);
-    const since = member.linkedWork ? period.from : member.boardSince;
+    const since = period.from;
     const fallbackWords = linkedActiveWords(member.linkedWork, docs);
     const fallbackDay =
       referenceDay >= period.from && referenceDay <= period.to ? referenceDay : period.from;

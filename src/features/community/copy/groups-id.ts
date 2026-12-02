@@ -51,7 +51,7 @@ export const groups = {
   board: {
     title: "Leaderboard",
     archive: "Hasil akhir tantangan",
-    empty: "Belum ada anggota yang ikut leaderboard. Nyalakan di ringkasan lingkar untuk mulai.",
+    empty: "Belum ada anggota.",
     upcoming: "Tantangan dimulai {date}. Peringkat muncul setelah mulai.",
     you: "Kamu",
     leftMember: "Anggota yang keluar",
@@ -70,10 +70,7 @@ export const groups = {
     daysLeft: "Sisa hari",
     daysLeftValue: "{count} hari",
     total: "Total kata",
-    totalHint: "Hanya dari anggota yang ikut leaderboard.",
-    boardLabel: "Ikut leaderboard",
-    boardHint:
-      "Hanya anggota lingkar ini yang bisa melihat peringkat. Yang dibagikan hanya jumlah kata harianmu, bukan teksnya. Kata dihitung sejak hari kamu ikut.",
+    totalHint: "Dihitung dari semua anggota lingkar.",
     linkedTitle: "Naskah untuk leaderboard",
     linkedEmpty:
       "Hubungkan 1 dokumen atau buku dari Studio agar kata yang kamu tulis masuk ke leaderboard lingkar ini.",

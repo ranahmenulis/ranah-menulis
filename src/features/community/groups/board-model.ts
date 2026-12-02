@@ -3,7 +3,8 @@ import type { CircleKind, CircleWords, FinalRow, GroupMember, WritingGroup } fro
 /**
  * The leaderboard of a Writing Circle (client, 23 November 2026), as pure rules. Days are
  * `yyyy-mm-dd` strings in the writer's own time zone, passed in by the caller: nothing here reads
- * the clock. Only members who opted in are counted, and only words written from their opt-in day.
+ * the clock. Every member of the circle is on the board from the moment they join, also with zero
+ * words (client Wafiy, 2 December 2026); only words of their linked work count.
  */
 export const CHALLENGE_DAYS = 45;
 
@@ -65,29 +66,21 @@ export function periodOf(
 
 export type BoardRow = { authorId: string; words: number; rank: number };
 
-/**
- * Counts a member's words inside the period. Members with a linked work count all words of that
- * work within the active period (FB-3011-28); legacy non-linked entries start from `boardSince`.
- */
+/** Counts a member's words inside the period (the words of the work they linked, FB-3011-28). */
 function wordsOf(member: GroupMember, entries: readonly CircleWords[], period: Period): number {
-  const from =
-    !member.linkedWork && member.boardSince && member.boardSince > period.from
-      ? member.boardSince
-      : period.from;
   return entries
     .filter(
       (e) =>
         e.authorId === member.authorId &&
         e.membershipId === member.membershipId &&
-        e.day >= from &&
+        e.day >= period.from &&
         e.day <= period.to,
     )
     .reduce((sum, e) => sum + e.words, 0);
 }
 
-/** Members who turned the leaderboard on. A member who did not opt in never appears. */
-export const boardMembers = (group: Pick<WritingGroup, "members">) =>
-  group.members.filter((member) => member.board === true);
+/** Everyone in the circle is on the leaderboard; there is no opt-in any more. */
+export const boardMembers = (group: Pick<WritingGroup, "members">) => group.members;
 
 /**
  * The live ranking: most words first, equal words share a rank (1, 1, 3), ties ordered by id so the
@@ -109,7 +102,7 @@ export function boardRows(group: WritingGroup, today: string): BoardRow[] {
   return rows;
 }
 
-/** All the words of members who opted in, in the current period. */
+/** All the words of the circle's members in the current period. */
 export const circleTotal = (group: WritingGroup, today: string): number =>
   boardRows(group, today).reduce((sum, row) => sum + row.words, 0);
 

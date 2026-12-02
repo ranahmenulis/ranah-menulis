@@ -14,14 +14,13 @@ import type { LinkedWork } from "./group-model";
 export function useCircleSync(
   groupId: string,
   joined: boolean,
-  since: string | undefined,
   linkedWork: LinkedWork | undefined,
   store: DocumentStore = studioStore,
   today?: string,
 ) {
   const workKey = linkedWork ? `${linkedWork.kind}:${linkedWork.id}` : "";
   useEffect(() => {
-    if (!joined || !since || !workKey) return;
+    if (!joined || !workKey || !today) return;
     let live = true;
     Promise.all([store.history(), store.listSummaries()])
       .then(([history, docs]) => {
@@ -33,5 +32,5 @@ export function useCircleSync(
     return () => {
       live = false;
     };
-  }, [groupId, joined, since, workKey, store, today]);
+  }, [groupId, joined, workKey, store, today]);
 }

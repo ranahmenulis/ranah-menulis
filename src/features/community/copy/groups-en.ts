@@ -52,7 +52,7 @@ export const groups: typeof source = {
   board: {
     title: "Leaderboard",
     archive: "Final result of the challenge",
-    empty: "No member has joined the leaderboard yet. Turn it on in the circle summary to start.",
+    empty: "No members yet.",
     upcoming: "The challenge starts {date}. The ranking appears once it begins.",
     you: "You",
     leftMember: "Member who left",
@@ -71,10 +71,7 @@ export const groups: typeof source = {
     daysLeft: "Days left",
     daysLeftValue: "{count} days",
     total: "Total words",
-    totalHint: "Only from members who joined the leaderboard.",
-    boardLabel: "Join the leaderboard",
-    boardHint:
-      "Only members of this circle can see the ranking. Only your daily word count is shared, never your text. Words count from the day you join.",
+    totalHint: "Counted from all members of the circle.",
     linkedTitle: "Leaderboard work",
     linkedEmpty:
       "Link 1 document or book from Studio so the words you write count toward this circle's leaderboard.",

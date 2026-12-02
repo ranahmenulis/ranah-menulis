@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ME_ID } from "@/features/kelola/identity";
-import {
-  setBoardOptIn,
-  setLinkedWork,
-  syncOwnWords,
-} from "@/features/community/groups/board-actions";
+import { setLinkedWork, syncOwnWords } from "@/features/community/groups/board-actions";
 import {
   linkedDays,
   linkedDocIdsFor,
@@ -58,39 +54,18 @@ describe("mergeOwnWords", () => {
   });
 });
 
-describe("setBoardOptIn", () => {
-  it("is off by default, turns on from today and off again", () => {
-    expect(me().board).toBeUndefined();
-    expect(setBoardOptIn(COASTAL_GROUP_ID, true, "2026-11-25").code).toBe("boardOn");
-    expect(me()).toMatchObject({ board: true, boardSince: "2026-11-25" });
-    expect(setBoardOptIn(COASTAL_GROUP_ID, false, "2026-11-26").code).toBe("boardOff");
-    expect(me()).toMatchObject({ board: false });
-    expect(me().boardSince).toBeUndefined();
-  });
-
-  it("keeps the first day when it is turned on twice", () => {
-    setBoardOptIn(COASTAL_GROUP_ID, true, "2026-11-25");
-    setBoardOptIn(COASTAL_GROUP_ID, true, "2026-11-30");
-    expect(me().boardSince).toBe("2026-11-25");
-  });
-
-  it("refuses a missing circle, a non-member, and a bad day", () => {
-    expect(setBoardOptIn("tidak-ada", true, "2026-11-25").code).toBe("unavailable");
-    expect(setBoardOptIn("ruang-cerpen", true, "2026-11-25").code).toBe("blocked");
-    expect(setBoardOptIn(COASTAL_GROUP_ID, true, "besok").ok).toBe(false);
-  });
-});
-
 describe("syncOwnWords", () => {
-  it("refuses until the member opted in", () => {
-    expect(syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 100)]).ok).toBe(false);
+  it("counts nothing for a member who has not linked a work, who is still on the board", () => {
+    expect(
+      syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 120)], undefined, "2026-11-25").ok,
+    ).toBe(false);
     expect(mine()).toEqual([]);
+    expect(me()).toBeTruthy();
   });
 
-  it("counts nothing for a member who opted in without linking a work", () => {
-    setBoardOptIn(COASTAL_GROUP_ID, true, "2026-11-25");
-    syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 120)]);
-    expect(mine()).toEqual([]);
+  it("needs the day of the reader to know the active period", () => {
+    setLinkedWork(COASTAL_GROUP_ID, { kind: "document", id: "d0", title: "Satu" }, "2026-11-25");
+    expect(syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 100)]).code).toBe("unavailable");
   });
 
   it("writes the linked document's words across the active period and ignores unlinked notes (FB-3011-28)", () => {
@@ -171,28 +146,27 @@ describe("setLinkedWork", () => {
   const doc = { kind: "document", id: "d0", title: "Satu" } as const;
   const book = { kind: "book", id: "buku-1", title: "Buku" } as const;
 
-  it("links a work, turns the leaderboard on, and keeps the first day", () => {
+  it("links a work and can switch to another", () => {
     expect(setLinkedWork(COASTAL_GROUP_ID, doc, "2026-11-25").code).toBe("workLinked");
-    expect(me()).toMatchObject({ board: true, boardSince: "2026-11-25", linkedWork: doc });
+    expect(me()).toMatchObject({ linkedWork: doc });
     setLinkedWork(COASTAL_GROUP_ID, book, "2026-11-30");
-    expect(me()).toMatchObject({ boardSince: "2026-11-25", linkedWork: book });
+    expect(me()).toMatchObject({ linkedWork: book });
   });
 
   it("removes counted words when the work is changed or unlinked", () => {
     setLinkedWork(COASTAL_GROUP_ID, doc, "2026-11-25");
-    syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 120)]);
+    syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 120)], undefined, "2026-11-25");
     expect(mine()).toHaveLength(1);
     setLinkedWork(COASTAL_GROUP_ID, book, "2026-11-25");
     expect(mine()).toEqual([]);
-    syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 50)], [summary("x", "buku-1")]);
+    syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 50)], [summary("x", "buku-1")], "2026-11-25");
     expect(mine()).toEqual([]);
     setLinkedWork(COASTAL_GROUP_ID, doc, "2026-11-25");
-    syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 120)]);
+    syncOwnWords(COASTAL_GROUP_ID, [log("2026-11-25", 120)], undefined, "2026-11-25");
     expect(mine()).toHaveLength(1);
     expect(setLinkedWork(COASTAL_GROUP_ID, null, "2026-11-25").code).toBe("workUnlinked");
     expect(mine()).toEqual([]);
     expect(me().linkedWork).toBeUndefined();
-    expect(me().board).toBe(false);
   });
 
   it("lets the same work be linked to two circles independently", () => {
