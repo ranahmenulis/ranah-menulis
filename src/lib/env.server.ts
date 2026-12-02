@@ -30,3 +30,18 @@ export function getPaymentgtEnv(): PaymentgtEnv | null {
     callbackUrl,
   };
 }
+
+export type ResendEnv = {
+  apiKey: string;
+  from: string;
+};
+
+const DEFAULT_RESEND_FROM = "RanahMenulis <noreply@ranahmenulis.com>";
+
+/** Optional Resend transactional email configuration (server-only). Returns null when unset. */
+export function getResendEnv(): ResendEnv | null {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return null;
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_RESEND_FROM;
+  return { apiKey, from };
+}

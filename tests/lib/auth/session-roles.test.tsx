@@ -26,4 +26,16 @@ describe("useEffectiveRoles with a session", () => {
     });
     expect(result.current).toEqual([]);
   });
+
+  it("ignores stale localStorage roleGrants for the dummy account when signed in", () => {
+    window.localStorage.setItem(
+      "ranah.roleGrants",
+      JSON.stringify([{ userId: "rinjani-putri", role: "super-admin", grantedBy: "setup", at: 1 }]),
+    );
+    const { result } = renderHook(() => useEffectiveRoles(), {
+      wrapper: wrap({ status: "user", userId: "u2", platformRoles: [] }),
+    });
+    expect(result.current).toEqual([]);
+    window.localStorage.removeItem("ranah.roleGrants");
+  });
 });

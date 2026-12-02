@@ -41,10 +41,16 @@ export function EmailField({ value, onChange, error, id = "email" }: Props) {
   );
 }
 
-/** Moves focus to the first of these inputs that exists, after a submit that found mistakes. */
+/** Moves focus and scrolls to the first of these inputs that exists, after a submit that found mistakes. */
 export function focusFirst(ids: string[]) {
   for (const id of ids) {
     const element = document.getElementById(id);
-    if (element) return element.focus();
+    if (!element) continue;
+    element.focus();
+    const visibleTarget = element.closest("label") ?? element;
+    if (typeof visibleTarget.scrollIntoView === "function") {
+      visibleTarget.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    return;
   }
 }

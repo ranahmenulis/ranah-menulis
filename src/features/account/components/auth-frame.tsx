@@ -4,8 +4,10 @@ import { usePathname } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { DisplayControls } from "@/components/ui/display-controls";
 import { Wordmark } from "@/components/ui/logo";
+import { useSession } from "@/lib/auth/session-context";
 import { useT } from "@/lib/i18n/provider";
 import { artFor } from "../auth-art";
+import { AFTER_AUTH_HREF, ONBOARDING_HREF } from "../redirect";
 import { AuthAsideSlot, AuthSceneBand, AuthScenePanel, CornerEngraving } from "./auth-scene";
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -19,14 +21,22 @@ const step = (i: number) => ({ "--i": i }) as CSSProperties;
  */
 export function AuthFrame({ children }: { children: ReactNode }) {
   const { brand } = useT().account;
-  const art = artFor(usePathname() ?? "");
+  const pathname = usePathname() ?? "";
+  const art = artFor(pathname);
+  const session = useSession();
+  const logoHref =
+    session?.status === "user"
+      ? session.onboarded === false
+        ? ONBOARDING_HREF
+        : AFTER_AUTH_HREF
+      : "/";
   return (
     <AuthAsideSlot>
       {(onSlot) => (
         <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-2">
           <div className="relative flex min-h-dvh flex-col max-lg:min-h-0">
             <header className="flex h-[calc(3.25rem+var(--safe-top))] items-center gap-4 pt-(--safe-top) pr-2 pl-4 md:h-[calc(3.5rem+var(--safe-top))] md:px-6 lg:h-[calc(4.5rem+var(--safe-top))] lg:px-10">
-              <Wordmark href="/" label={brand} height={28} />
+              <Wordmark href={logoHref} label={brand} height={28} />
               <span className="flex-1" />
               <div className="lg:hidden">
                 <DisplayControls />

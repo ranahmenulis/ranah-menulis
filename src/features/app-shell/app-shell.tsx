@@ -1,12 +1,14 @@
 "use client";
 
 import { PencilSimpleLine } from "@phosphor-icons/react/dist/ssr";
-import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { ONBOARDING_HREF, withNext } from "@/features/account/redirect";
 import { useOwnProfileHref } from "@/features/account/use-own-profile-href";
 import { useLastDocument } from "@/features/studio/hooks/use-last-document";
 import { NewWritingDialog } from "@/features/studio/components/documents/new-writing-dialog";
 import { studioStore } from "@/features/studio/storage/store";
+import { useSession, type SessionInfo } from "@/lib/auth/session-context";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
 import { areasFor } from "@/features/kelola/access";
@@ -27,12 +29,16 @@ import { CommunityLink } from "./community-link";
 import { ResumeWriting } from "./resume-writing";
 import { TopBar } from "./top-bar";
 
+const needsOnboarding = (session: SessionInfo | null) =>
+  session?.status === "user" && session.onboarded === false;
+
 /**
  * App frame (DESIGN.md 5.1). One DOM, three navigations chosen by CSS: sidebar from lg (can be
  * hidden), rail at md, bottom bar below md. The editor does not use this frame.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { nav, topBar } = useT().shell;
   const ownProfile = useOwnProfileHref();
   const active = activeId(pathname, ownProfile);
@@ -41,6 +47,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [choosing, setChoosing] = useState(false);
   const viewer = useViewer();
   const roles = useEffectiveRoles();
+  const mustOnboard = needsOnboarding(useSession());
+  useEffect(() => {
+    if (mustOnboard) router.replace(withNext(ONBOARDING_HREF, pathname));
+  }, [mustOnboard, pathname, router]);
   // Only a convenience: the screens refuse the wrong role themselves, and the database decides.
   const navEntries = areasFor(roles).length > 0 ? [...mainNav, kelolaNav] : mainNav;
   const entries = navEntries.map((entry) =>
@@ -53,6 +63,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     studioStore,
     pathname.startsWith("/studio") ? pathname : "app",
   );
+
+  if (mustOnboard) {
+    return <div className="min-h-dvh bg-canvas" aria-busy="true" />;
+  }
 
   if (viewer === "tamu") {
     return <GuestFrame back={onPost}>{children}</GuestFrame>;

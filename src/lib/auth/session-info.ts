@@ -12,6 +12,8 @@ export type SessionInfo = {
   userId: string | null;
   /** Platform roles held in the database (Administrator, Super Admin). */
   platformRoles: readonly ManagerRole[];
+  /** False while a signed-in user has not finished `/mulai` (`profiles.onboarded_at` is null). */
+  onboarded?: boolean;
 };
 
 export const GUEST_SESSION: SessionInfo = { status: "guest", userId: null, platformRoles: [] };

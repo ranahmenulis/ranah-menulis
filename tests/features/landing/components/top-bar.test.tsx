@@ -32,6 +32,17 @@ describe("landing top bar", () => {
     expect(within(menu).queryByRole("menuitem", { name: "Masuk", hidden: true })).toBeNull();
   });
 
+  it("sends a signed-in user who has not completed onboarding to Mulai instead of Beranda", () => {
+    render(
+      <SessionProvider
+        value={{ status: "user", userId: "u1", platformRoles: [], onboarded: false }}
+      >
+        <TopBar />
+      </SessionProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Buka Beranda" }).getAttribute("href")).toBe("/mulai");
+  });
+
   it("puts sections, theme, and language in the one narrow-screen menu", () => {
     render(<TopBar />);
     const menu = screen.getByRole("menu", { name: "Menu halaman", hidden: true });

@@ -12,7 +12,12 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 import { useSession } from "@/lib/auth/session-context";
 import { useT } from "@/lib/i18n/provider";
-import { AFTER_AUTH_HREF, SIGN_IN_HREF, SIGN_UP_HREF } from "@/features/account/redirect";
+import {
+  AFTER_AUTH_HREF,
+  ONBOARDING_HREF,
+  SIGN_IN_HREF,
+  SIGN_UP_HREF,
+} from "@/features/account/redirect";
 import { scrollToHashTarget } from "./anchor-button-link";
 import { Wrap } from "./layout";
 
@@ -28,7 +33,9 @@ type Mode = "top" | "scrolled-hero" | "scrolled";
 export function TopBar() {
   const [mode, setMode] = useState<Mode>("top");
   const copy = useT().landing.topBar;
-  const signedIn = useSession()?.status === "user";
+  const session = useSession();
+  const signedIn = session?.status === "user";
+  const signedInHref = session?.onboarded === false ? ONBOARDING_HREF : AFTER_AUTH_HREF;
   const menuRef = useRef<HTMLDivElement>(null);
   const preferences = usePreferenceEntries(menuRef);
   const sections = [
@@ -92,7 +99,7 @@ export function TopBar() {
           )}
           {/* 44px tall on touch widths (client: comfortable touch areas). */}
           <ButtonLink
-            href={signedIn ? AFTER_AUTH_HREF : SIGN_UP_HREF}
+            href={signedIn ? signedInHref : SIGN_UP_HREF}
             size="sm"
             className="lp-btn max-md:h-11"
             variant={mode === "scrolled" ? "primary" : "secondary"}

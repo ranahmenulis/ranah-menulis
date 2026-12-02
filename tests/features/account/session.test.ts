@@ -78,12 +78,19 @@ describe("readSession", () => {
 
   it("reads the account from the profile row and the email from the claims", async () => {
     const snapshot = await readSession();
-    expect(snapshot.session).toMatchObject({ status: "user", userId: "u1", platformRoles: [] });
+    expect(snapshot.session).toMatchObject({
+      status: "user",
+      userId: "u1",
+      platformRoles: [],
+      onboarded: false,
+    });
     expect(snapshot.account).toMatchObject({
       email: "u1@contoh.id",
       registered: true,
       profile: { name: "Laras", username: "laras" },
     });
+    db.profile = { data: { ...PROFILE, onboarded_at: "2026-11-21T00:00:00.000Z" } };
+    expect((await readSession()).session.onboarded).toBe(true);
   });
 
   it("names the platform and staff roles the way the screens do and clears roles when suspended", async () => {

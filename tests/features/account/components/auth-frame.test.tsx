@@ -13,6 +13,7 @@ import { resetAccount, saveAccount } from "@/features/account/account-store";
 import { AuthFrame, AuthPage } from "@/features/account/components/auth-frame";
 import { OnboardingView } from "@/features/account/components/onboarding-view";
 import { SignInForm } from "@/features/account/components/sign-in-form";
+import { SessionProvider } from "@/lib/auth/session-context";
 
 afterEach(() => {
   cleanup();
@@ -73,6 +74,22 @@ describe("AuthFrame", () => {
     fireEvent.change(screen.getByLabelText("Username"), { target: { value: "SekarAyu" } });
     expect(aside()).toContain("Sekar Ayu");
     expect(aside()).toContain("@sekarayu");
+  });
+
+  it("keeps the header logo on Mulai while a signed-in user has not finished onboarding", () => {
+    pathname.value = "/mulai";
+    render(
+      <SessionProvider
+        value={{ status: "user", userId: "u1", platformRoles: [], onboarded: false }}
+      >
+        <ToastProvider>
+          <AuthFrame>
+            <p>formulir</p>
+          </AuthFrame>
+        </ToastProvider>
+      </SessionProvider>,
+    );
+    expect(screen.getByRole("link", { name: "RanahMenulis" }).getAttribute("href")).toBe("/mulai");
   });
 });
 

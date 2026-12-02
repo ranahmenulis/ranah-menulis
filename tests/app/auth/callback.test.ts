@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const supabase = vi.hoisted(() => ({
   exchangeCodeForSession: vi.fn(),
+  verifyOtp: vi.fn(),
   profile: { onboarded_at: "2026-11-26T00:00:00Z" } as { onboarded_at: string | null } | null,
   fail: false,
 }));
@@ -10,7 +11,10 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => {
     if (supabase.fail) throw new Error("boom");
     return {
-      auth: { exchangeCodeForSession: supabase.exchangeCodeForSession },
+      auth: {
+        exchangeCodeForSession: supabase.exchangeCodeForSession,
+        verifyOtp: supabase.verifyOtp,
+      },
       from: () => ({
         select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: supabase.profile }) }) }),
       }),
@@ -26,6 +30,8 @@ const where = (response: Response) => response.headers.get("location");
 beforeEach(() => {
   supabase.exchangeCodeForSession.mockReset();
   supabase.exchangeCodeForSession.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+  supabase.verifyOtp.mockReset();
+  supabase.verifyOtp.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
   supabase.profile = { onboarded_at: "2026-11-26T00:00:00Z" };
   supabase.fail = false;
 });
@@ -84,5 +90,22 @@ describe("GET /auth/callback", () => {
     expect(where(await call("?code=abc&next=/studio&onboarding=1"))).toBe(
       "https://ranah.test/studio",
     );
+  });
+
+  it("verifies cross-browser email links via token_hash and type", async () => {
+    const response = await call(
+      "?token_hash=hash123&type=signup&next=/verifikasi%3Fstatus%3Dberhasil&fail=/verifikasi%3Fstatus%3Dkedaluwarsa",
+    );
+    expect(supabase.verifyOtp).toHaveBeenCalledWith({ token_hash: "hash123", type: "signup" });
+    expect(supabase.exchangeCodeForSession).not.toHaveBeenCalled();
+    expect(where(response)).toBe("https://ranah.test/verifikasi?status=berhasil");
+  });
+
+  it("rejects unknown otp types and redirects to fail", async () => {
+    const response = await call(
+      "?token_hash=hash123&type=unknown&fail=/verifikasi%3Fstatus%3Dkedaluwarsa",
+    );
+    expect(supabase.verifyOtp).not.toHaveBeenCalled();
+    expect(where(response)).toBe("https://ranah.test/verifikasi?status=kedaluwarsa");
   });
 });

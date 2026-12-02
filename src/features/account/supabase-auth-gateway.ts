@@ -152,6 +152,12 @@ export const supabaseAuthGateway: AuthGateway = {
     } catch {
       // Nothing to undo: the server stops trusting the session when its cookie is gone.
     }
+    try {
+      window.localStorage.removeItem("ranah.roleGrants");
+      window.localStorage.removeItem("ranah.suspensions");
+    } catch {
+      // Storage unavailable (private mode or SSR).
+    }
   },
   async continueWithGoogle(mode, next) {
     try {

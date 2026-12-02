@@ -58,7 +58,11 @@ export async function readSession(): Promise<SessionSnapshot> {
               .filter((role): role is ManagerRole => role !== undefined),
           ),
         ];
-    return { session: { status: "user", userId: claims.sub, platformRoles }, account };
+    const onboarded = Boolean((profile.data as ProfileRow | null)?.onboarded_at);
+    return {
+      session: { status: "user", userId: claims.sub, platformRoles, onboarded },
+      account,
+    };
   } catch {
     return GUEST;
   }

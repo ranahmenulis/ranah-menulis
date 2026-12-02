@@ -22,7 +22,7 @@ function FailureNote({ failure }: { failure: "password" | "limit" | "network" | 
   const t = useT().account;
   if (!failure) return null;
   return (
-    <p role="alert" className="text-sm text-danger">
+    <p id="signup-error" tabIndex={-1} role="alert" className="text-sm text-danger outline-none">
       {failure === "password" ? t.errors.passwordWeak : t.errors[failure]}
     </p>
   );
@@ -85,6 +85,7 @@ export function SignUpForm() {
     if (!result.ok) {
       if (result.reason === "exists") return toEmailTaken();
       setFailure(result.reason);
+      requestAnimationFrame(() => focusFirst(["signup-error"]));
       return;
     }
     rememberPendingEmail(email.trim());
@@ -188,7 +189,7 @@ export function SignUpForm() {
           </div>
           <div className="grid gap-3">
             <FailureNote failure={failure} />
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy} loading={busy}>
               {t.signUp.submit}
             </Button>
             <p className="text-xs text-ink-muted">{t.signUp.notice}</p>

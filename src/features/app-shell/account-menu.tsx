@@ -13,6 +13,7 @@ import { useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
 import { useOptionalToast } from "@/components/ui/toast";
+import { useSession } from "@/lib/auth/session-context";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
 import { useAccount } from "@/features/account/account-store";
@@ -33,7 +34,11 @@ export function AccountMenu({ className }: { className?: string }) {
   const report = useT().support.menu;
   const [reporting, setReporting] = useState(false);
   const manages = areasFor(useEffectiveRoles()).length > 0;
+  const session = useSession();
   const account = useAccount();
+  const displayName =
+    account.profile.name.trim() ||
+    (session?.status === "user" ? account.email || "Penulis" : DUMMY_USER.name);
   const ownProfile = useOwnProfileHref();
   const router = useRouter();
   const toast = useOptionalToast();
@@ -53,13 +58,7 @@ export function AccountMenu({ className }: { className?: string }) {
       <Menu
         label={topBar.accountMenu}
         className={cn(className)}
-        icon={
-          <Avatar
-            name={account.profile.name || DUMMY_USER.name}
-            src={account.profile.avatar}
-            size={32}
-          />
-        }
+        icon={<Avatar name={displayName} src={account.profile.avatar} size={32} />}
         items={[
           {
             id: "profile",

@@ -1,6 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountMenu } from "@/features/app-shell/account-menu";
+import { emptyAccount } from "@/features/account/profile-mapping";
+import { LiveAccountContext } from "@/features/account/live-account-context";
+import { SessionProvider } from "@/lib/auth/session-context";
 import { installDialogShim } from "@/test/dialog-shim";
 
 installDialogShim();
@@ -64,5 +67,20 @@ describe("AccountMenu", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Keluar" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/masuk"));
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("does not fall back to Rinjani Putri when a signed-in user has no display name yet", () => {
+    render(
+      <SessionProvider
+        value={{ status: "user", userId: "u1", platformRoles: [], onboarded: false }}
+      >
+        <LiveAccountContext.Provider value={emptyAccount("wafiy@ranahmenulis.com")}>
+          <AccountMenu />
+        </LiveAccountContext.Provider>
+      </SessionProvider>,
+    );
+    const button = screen.getByRole("button", { name: "Menu akun" });
+    expect(button.textContent).not.toContain("RP");
+    expect(button.textContent).toContain("W");
   });
 });
