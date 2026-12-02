@@ -21,6 +21,8 @@ export type Author = {
   place?: string;
   /** The writer made their profile private: others see only the photo, username, and a lock. */
   private?: boolean;
+  /** Address of the writer's own photo in the public `avatars` bucket; none means initials. */
+  avatarUrl?: string;
 };
 
 export type PostImage = { src: string; width: number; height: number; alt: string };

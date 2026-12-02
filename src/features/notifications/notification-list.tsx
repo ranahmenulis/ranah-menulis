@@ -11,11 +11,11 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Avatar } from "@/components/ui/avatar";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 import { useLocale, useT } from "@/lib/i18n/provider";
+import { AuthorAvatar } from "@/features/community/components/author-avatar";
 import { authorOf } from "@/features/community/post-model";
 import { mayActivateNotification } from "./notification-access";
 import type { NotificationView } from "./notification-model";
@@ -134,7 +134,7 @@ function NotificationRow({
         )}
       />
       {item.actorId ? (
-        <Avatar name={authorOf(item.actorId).name} size={32} />
+        <AuthorAvatar author={authorOf(item.actorId)} size={32} />
       ) : (
         <span
           aria-hidden

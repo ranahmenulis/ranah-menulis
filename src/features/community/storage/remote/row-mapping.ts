@@ -1,3 +1,5 @@
+import { avatarUrl } from "@/features/account/profile-mapping";
+import { readSupabasePublicEnv } from "@/lib/env";
 import { ME_ID } from "../../fixtures/authors";
 import type {
   Author,
@@ -48,10 +50,12 @@ export type ProfileSummaryRow = {
   country: string | null;
   /** From `public_profiles` (migration 0018). */
   is_private?: boolean | null;
+  /** Path in the public `avatars` bucket; the view exposes it even for private profiles. */
+  avatar_path?: string | null;
 };
 
 /** The columns read about other writers; they come from the public view, never `profiles`. */
-export const PROFILE_SUMMARY_COLUMNS = "id,display_name,username,country,is_private";
+export const PROFILE_SUMMARY_COLUMNS = "id,display_name,username,country,is_private,avatar_path";
 
 export type PostCountsRow = {
   post_id: string;
@@ -81,12 +85,19 @@ export function safePostImage(raw: PostImage | null): PostImage | null {
 export function authorFromProfile(row: ProfileSummaryRow): Author {
   const name = row.display_name?.trim() || row.username?.trim() || "Penulis";
   const handle = row.username?.trim() || row.id.slice(0, 8);
+  // A private profile still shows its photo (FB-0212-04); only the details behind it are hidden.
+  const avatar = avatarUrl(
+    readSupabasePublicEnv()?.url.replace(/\/$/, "") ?? null,
+    row.avatar_path ?? null,
+    "",
+  );
   return {
     id: row.id,
     name,
     handle,
     country: row.country === "MY" ? "MY" : "ID",
     ...(row.is_private ? { private: true } : {}),
+    ...(avatar ? { avatarUrl: avatar } : {}),
   };
 }
 

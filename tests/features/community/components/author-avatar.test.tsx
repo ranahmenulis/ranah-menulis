@@ -19,6 +19,12 @@ describe("AuthorAvatar", () => {
     expect(screen.getByRole("img", { name: "Rinjani Putri" }).getAttribute("src")).toBe(PHOTO);
   });
 
+  it("shows another writer's uploaded photo, also when their profile is private", () => {
+    const url = "https://example.supabase.co/storage/v1/object/public/avatars/a/avatar.webp";
+    render(<AuthorAvatar author={{ id: "other", name: "Ibnul Wafiy", avatarUrl: url }} />);
+    expect(screen.getByRole("img", { name: "Ibnul Wafiy" }).getAttribute("src")).toBe(url);
+  });
+
   it("keeps initials for every other author", () => {
     render(<AuthorAvatar author={{ id: "nur-aisyah", name: "Nur Aisyah" }} />);
     const avatar = screen.getByRole("img", { name: "Nur Aisyah" });
