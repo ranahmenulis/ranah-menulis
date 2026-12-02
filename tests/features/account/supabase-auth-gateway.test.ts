@@ -75,6 +75,7 @@ describe("supabaseAuthGateway.continueWithGoogle", () => {
       provider: "google",
       options: {
         redirectTo: expect.stringContaining("/auth/callback?"),
+        queryParams: { prompt: "select_account" },
       },
     });
     const redirect = new URL(auth.signInWithOAuth.mock.calls[0][0].options.redirectTo);

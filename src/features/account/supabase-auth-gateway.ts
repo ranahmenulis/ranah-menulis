@@ -167,7 +167,10 @@ export const supabaseAuthGateway: AuthGateway = {
       url.searchParams.set("onboarding", "1");
       await createClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: url.toString() },
+        options: {
+          redirectTo: url.toString(),
+          queryParams: { prompt: "select_account" },
+        },
       });
       return null;
     } catch {

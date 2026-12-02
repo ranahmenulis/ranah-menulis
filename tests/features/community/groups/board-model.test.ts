@@ -89,7 +89,7 @@ describe("boardRows", () => {
     expect(boardRows(group, "2026-11-24")).toEqual([
       { authorId: "a", words: 100, rank: 1 },
       { authorId: "b", words: 0, rank: 2 },
-      { authorId: "c", words: 0, rank: 2 },
+      { authorId: "c", words: 0, rank: 3 },
     ]);
     expect(circleTotal(group, "2026-11-24")).toBe(100);
   });

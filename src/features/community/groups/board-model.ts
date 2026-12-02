@@ -83,8 +83,9 @@ function wordsOf(member: GroupMember, entries: readonly CircleWords[], period: P
 export const boardMembers = (group: Pick<WritingGroup, "members">) => group.members;
 
 /**
- * The live ranking: most words first, equal words share a rank (1, 1, 3), ties ordered by id so the
- * list never shuffles. A finished challenge reads its frozen result instead.
+ * The live ranking: most words first, equal non-zero words share a rank (1, 1, 3), while members
+ * with zero words are numbered sequentially (FB-0212-10), ties ordered by id so the list never
+ * shuffles. A finished challenge reads its frozen result instead.
  */
 export function boardRows(group: WritingGroup, today: string): BoardRow[] {
   const period = periodOf(group, today);
@@ -96,7 +97,7 @@ export function boardRows(group: WritingGroup, today: string): BoardRow[] {
     .sort((a, b) => b.words - a.words || a.authorId.localeCompare(b.authorId));
   const rows: BoardRow[] = [];
   sorted.forEach((row, i) => {
-    const tied = i > 0 && sorted[i - 1].words === row.words;
+    const tied = i > 0 && row.words > 0 && sorted[i - 1].words === row.words;
     rows.push({ ...row, rank: tied ? rows[i - 1].rank : i + 1 });
   });
   return rows;
