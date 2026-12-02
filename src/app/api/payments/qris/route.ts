@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { showsSampleContent } from "@/features/community/sample-content";
 import { projectFixtures } from "@/features/projects/fixtures/all-projects";
 import { HOLD_MS, payableIdr } from "@/features/projects/payment-model";
 import { resolveProjects } from "@/features/projects/project-model";
@@ -70,6 +71,7 @@ async function resolveServerAmountIdr(
     return payableIdr((data.fee as Money | null) ?? {});
   }
 
+  if (!showsSampleContent()) return null;
   const fixture = projectFixtures.find((p) => p.slug === slug && p.publication === "terbit");
   if (!fixture) return null;
   const [project] = resolveProjects([fixture], Date.now());

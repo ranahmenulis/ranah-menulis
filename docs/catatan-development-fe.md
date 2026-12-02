@@ -4,9 +4,17 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **2 Desember 2026** (paling akhir: **4 catatan feedback baru (`FB-0212-01`..`FB-0212-04`)** dari WhatsApp `RanahMenulisAPP` pukul `01.04` sudah dicatat ke Google Sheets & `docs/monitoring-feedback.csv` beserta 5 screenshot di `docs/referensi/feedback-wa-2026-12-02/`; sebelumnya **Tahap 11 (`FB-0112-14`..`18`) selesai & di-push (`446532d`), migrasi `0018` live**; sebelumnya: **Tahap 10 (`FB-0112-08`..`13`) selesai, migrasi `0016`/`0017` live**).
+Terakhir diperbarui: **2 Desember 2026** (paling akhir: **`FB-0212-05` & `FB-0212-06` selesai di lokal** — project dummy dicabut dari katalog Projects & fallback QRIS, serta durasi toast pindah ke Sampah dipersingkat menjadi `2000ms` (2 detik), dicatat ke Google Sheets & CSV; sebelumnya **Tahap 12 (`FB-0212-01`..`04`) selesai & di-push** serta 4 postingan uji `seed_penulis` sudah dihapus dari DB).
 
 ## 1. Posisi sekarang
+
+- **Feedback `FB-0212-06` (2 Desember 2026 pukul `12.45–12.47`) selesai di lokal, belum di-commit/push, tanpa migrasi.**
+  - `ToastInput` (`src/components/ui/toast.tsx`) mendukung `durationMs?: number` (default tetap `LIFETIME_MS = 4000`); toast pindah ke Sampah pada `use-move-to-trash.ts`, `document-menu.ts`, dan `works-list.tsx` disetel ke `durationMs: 2000` (2 detik).
+  - **Gate:** `npm run format:check` (lulus), `npm run typecheck` (0 error), ESLint 5 berkas tersentuh (0 error/warning), Vitest `toast.test.tsx`, `document-lists.test.tsx`, `book-list.test.tsx` (**3 berkas, 28 tes lulus**, termasuk kasus baru `durationMs` di `toast.test.tsx`). Google Sheets (`Feedback!A66:K66`) & `docs/monitoring-feedback.csv` sudah diperbarui.
+
+- **Feedback `FB-0212-05` (2 Desember 2026 pukul `12.40–12.41`) selesai di lokal, belum di-commit/push, tanpa migrasi.**
+  - `mergeCatalog` (`src/features/projects/use-catalog.ts`) dan fallback `src/app/api/payments/qris/route.ts` kini menggunakan `showsSampleContent()` sehingga `projectFixtures` (Antologi, Solo, Kelas Menulis, Lomba contoh) dicabut dari tampilan aplikasi; tab bar & halaman **Projects** tetap tampil normal (empty state) sampai Organizer/Admin membuat project asli melalui **Kelola → Organizer** (`public.projects` saat ini 0 baris). Contoh tetap aktif otomatis di suite tes via `tests/setup.ts`.
+  - **Gate:** `npm run format:check` (lulus), `npm run typecheck` (0 error), ESLint 4 berkas tersentuh (0 error/warning), Vitest `tests/features/projects` & `tests/features/kelola/organizer` (**82 berkas, 710 tes lulus**, termasuk tes baru `sample-catalog.test.ts`). Google Sheets (`Feedback!A65:K65`) & `docs/monitoring-feedback.csv` sudah diperbarui.
 
 - **Tahap 12 feedback 2 Desember 2026 (`FB-0212-01`..`04`) selesai di lokal, belum di-commit, belum di-push, tanpa migrasi.**
   1. `FB-0212-01`: bukan bug kode. Redirect URLs Supabase hanya memuat `http://ranahmenulis.com/home`, jadi `redirectTo` (`window.location.origin` + `/auth/callback`) ditolak dan jatuh ke Site URL `vercel.app` (`flow_state_already_used`). Diperbaiki user di dasbor Supabase (`https://www.ranahmenulis.com/**`, apex, Site URL). Tersisa (belum dikerjakan): `NEXT_PUBLIC_SITE_URL` Vercel masih `vercel.app`; landing belum menangani `?error=`.

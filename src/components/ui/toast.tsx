@@ -19,6 +19,8 @@ export type ToastInput = {
   action?: { label: string; onSelect: () => void };
   /** Errors stay until closed or repeated; everything else leaves after 4s (DESIGN.md 7.1). */
   tone?: "status" | "error";
+  /** Override auto-dismiss delay in milliseconds for status toasts (e.g. 2000ms for trash). */
+  durationMs?: number;
   /** Repeating a toast with the same key replaces the old one instead of stacking. */
   key?: string;
 };
@@ -81,7 +83,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastItem({ entry, onClose }: { entry: ToastEntry; onClose: (id: number) => void }) {
-  const { id, message, action, tone = "status", leaving } = entry;
+  const { id, message, action, tone = "status", durationMs, leaving } = entry;
   const closeNotice = useT().common.closeNotification;
   const [paused, setPaused] = useState(false);
   const isError = tone === "error";
@@ -89,9 +91,9 @@ function ToastItem({ entry, onClose }: { entry: ToastEntry; onClose: (id: number
   // Pauses while hovered or focused so the action can be reached (WCAG 2.2.1).
   useEffect(() => {
     if (isError || paused || leaving) return;
-    const timer = window.setTimeout(() => onClose(id), LIFETIME_MS);
+    const timer = window.setTimeout(() => onClose(id), durationMs ?? LIFETIME_MS);
     return () => window.clearTimeout(timer);
-  }, [id, isError, paused, leaving, onClose]);
+  }, [id, isError, paused, leaving, durationMs, onClose]);
 
   return (
     <div

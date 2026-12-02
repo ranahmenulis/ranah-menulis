@@ -40,6 +40,7 @@ export function useMoveToTrash(
     toast({
       message: t.toasts.moved,
       action: { label: t.toasts.undo, onSelect: () => void undo() },
+      durationMs: 2000,
     });
     router.push(STUDIO_HREF);
   }, [saveNow, getId, router, toast, store, t]);

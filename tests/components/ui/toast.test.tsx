@@ -32,6 +32,17 @@ describe("Toast", () => {
     expect(screen.queryByText("Tautan disalin.")).toBeNull();
   });
 
+  it("supports a shorter durationMs when requested (FB-0212-06)", () => {
+    setup({ message: "Dokumen dipindah ke Sampah.", durationMs: 2000 });
+    expect(screen.getByRole("status").textContent).toContain("Dokumen dipindah ke Sampah.");
+
+    act(() => vi.advanceTimersByTime(1800));
+    expect(screen.getByText("Dokumen dipindah ke Sampah.")).toBeTruthy();
+
+    act(() => vi.advanceTimersByTime(200 + 200));
+    expect(screen.queryByText("Dokumen dipindah ke Sampah.")).toBeNull();
+  });
+
   it("keeps an error until it is closed, and announces it as an alert", () => {
     setup({ message: "Gagal menyalin.", tone: "error" });
 

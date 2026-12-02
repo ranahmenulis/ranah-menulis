@@ -72,6 +72,7 @@ export function documentMenu({
           toast({
             message: t.toast.trashed,
             action: { label: t.toast.undo, onSelect: () => list.restore(doc.id) },
+            durationMs: 2000,
           });
         } catch {
           toast({ message: t.toast.trashFailed, tone: "error" });

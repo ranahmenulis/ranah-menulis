@@ -99,6 +99,7 @@ export function WorksList({
       toast({
         message: t.toast.bookTrashed,
         action: { label: t.toast.undo, onSelect: () => list.restoreBook(folder.id) },
+        durationMs: 2000,
       });
     } catch {
       toast({ message: t.toast.bookTrashFailed, tone: "error" });
