@@ -1,28 +1,43 @@
 "use client";
 
 import { AuthorAvatar } from "../author-avatar";
-import { BookmarkSimple, ChatCircle, Heart } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { format, useT } from "@/lib/i18n/provider";
+import { useT } from "@/lib/i18n/provider";
 import { AuthorLink } from "@/features/profile/author-link";
 import { revealDelay, useRevealOnce } from "@/lib/use-reveal-once";
 import { useRowSpan } from "../../hooks/use-row-span";
 import { usePostLabel } from "../../hooks/use-post-label";
 import { authorOf, excerptOf, tileForm, type TileForm } from "../../post-model";
 import type { Post, PostImage } from "../../types";
+import { FollowPill, TileActions, type TileHandlers } from "./tile-actions";
 
 type Props = {
   post: Post;
   /** Position in the list; only sets how long the tile waits behind its neighbours. */
   index: number;
   comments: number;
+  appreciated: boolean;
   saved: boolean;
-  onSave: () => void;
+  following: boolean;
+  /** Hidden for your own post: you do not follow yourself. */
+  showFollow: boolean;
+  handlers: TileHandlers;
 };
 
-/** "Rinjani Putri" or "Aina Sofea · Kuala Lumpur": who wrote it, small, above the text. */
-export function AuthorLine({ authorId, size = 20 }: { authorId: string; size?: 20 | 32 }) {
+/**
+ * "Rinjani Putri" or "Aina Sofea · Kuala Lumpur": who wrote it, small, above the text. With
+ * `follow` the Ikuti button sits at the right end.
+ */
+export function AuthorLine({
+  authorId,
+  size = 20,
+  follow,
+}: {
+  authorId: string;
+  size?: 20 | 32;
+  follow?: { following: boolean; onToggle: () => void };
+}) {
   const author = authorOf(authorId);
   return (
     <div className="flex min-w-0 items-center gap-2 text-xs @max-xl:text-[13px]">
@@ -33,6 +48,7 @@ export function AuthorLine({ authorId, size = 20 }: { authorId: string; size?: 2
         </AuthorLink>
         {author.place && <span className="text-ink-muted"> · {author.place}</span>}
       </span>
+      {follow && <FollowPill following={follow.following} onClick={follow.onToggle} />}
     </div>
   );
 }
@@ -138,8 +154,16 @@ function Text({ post, form, href }: { post: Post; form: TileForm; href: string }
  * under the text ("inset"). The title is a stretched link that opens the post; counts are not
  * buttons. Below 576px of width the tile is a plain row with a small photo on the right.
  */
-export function DiscoverTile({ post, index, comments, saved, onSave }: Props) {
-  const t = useT().discover;
+export function DiscoverTile({
+  post,
+  index,
+  comments,
+  appreciated,
+  saved,
+  following,
+  showFollow,
+  handlers,
+}: Props) {
   const form = tileForm(post);
   const href = `/postingan/${post.id}`;
   const ref = useRowSpan<HTMLElement>();
@@ -169,36 +193,24 @@ export function DiscoverTile({ post, index, comments, saved, onSave }: Props) {
       {photoFirst && post.image && <Photo image={post.image} form={form} />}
 
       <div className="grid min-w-0 gap-2 px-5 pt-5 pb-3 @max-xl:col-start-1 @max-xl:row-start-1 @max-xl:px-0 @max-xl:pt-7">
-        <AuthorLine authorId={post.authorId} />
+        <AuthorLine
+          authorId={post.authorId}
+          follow={showFollow ? { following, onToggle: handlers.onFollow } : undefined}
+        />
         <Text post={post} form={form} href={href} />
       </div>
 
       {form === "inset" && post.image && <Photo image={post.image} form={form} />}
 
-      <div className="flex items-center gap-4 px-5 pt-1 pb-4 text-xs text-ink-muted @max-xl:col-span-full @max-xl:px-0 @max-xl:pb-6 @max-xl:text-[13px]">
-        <span
-          aria-label={format(t.appreciation, { count: String(post.appreciations) })}
-          className="flex items-center gap-1.5 tabular-nums"
-        >
-          <Heart size={16} aria-hidden />
-          {post.appreciations}
-        </span>
-        <span
-          aria-label={format(t.comments, { count: String(comments) })}
-          className="flex items-center gap-1.5 tabular-nums"
-        >
-          <ChatCircle size={16} aria-hidden />
-          {comments}
-        </span>
-        <button
-          type="button"
-          aria-label={saved ? t.unsave : t.save}
-          aria-pressed={saved}
-          onClick={onSave}
-          className="relative z-10 -my-2 -mr-2 ml-auto grid size-8 cursor-pointer place-items-center rounded-full hover:text-ink aria-pressed:text-ink"
-        >
-          <BookmarkSimple size={16} weight={saved ? "fill" : "regular"} aria-hidden />
-        </button>
+      <div className="px-5 pt-1 pb-3 text-xs text-ink-muted @max-xl:col-span-full @max-xl:px-0 @max-xl:pb-4 @max-xl:text-[13px]">
+        <TileActions
+          post={post}
+          href={href}
+          comments={comments}
+          appreciated={appreciated}
+          saved={saved}
+          handlers={handlers}
+        />
       </div>
     </article>
   );

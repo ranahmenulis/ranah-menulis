@@ -123,6 +123,43 @@ describe("DiscoverView", () => {
     expect(Object.keys(marks).some((k) => k.startsWith("sv:") && marks[k])).toBe(true);
   });
 
+  it("gives a tile of another writer Follow, Share, and the ⋯ menu like the post page", async () => {
+    renderView();
+    await screen.findAllByRole("article");
+    const follow = screen.getAllByRole("button", { name: "Ikuti" })[0];
+    const tile = within(follow.closest("article") as HTMLElement);
+    expect(tile.getByRole("button", { name: "Bagikan" })).toBeTruthy();
+    expect(tile.getByRole("button", { name: "Lainnya" })).toBeTruthy();
+    fireEvent.click(tile.getByRole("button", { name: "Ikuti" }));
+    expect(await tile.findByRole("button", { name: "Mengikuti" })).toBeTruthy();
+    const marks = await holder.store.listMarks();
+    expect(Object.keys(marks).some((k) => k.startsWith("fo:") && marks[k])).toBe(true);
+  });
+
+  it("shows no Follow on your own tile and offers deleting in its menu", async () => {
+    await holder.store.putPost({
+      id: "punyaku",
+      status: "published",
+      title: "",
+      kind: "prolog",
+      genre: null,
+      blocks: [{ type: "paragraph", text: "Kalian apa kabar?" }],
+      sourceTitle: null,
+      sourceDocId: null,
+      visibility: "publik",
+      updatedAt: Date.now(),
+      publishedAt: Date.now(),
+    });
+    renderView();
+    await screen.findAllByRole("article");
+    const own = within(tiles()[0]);
+    expect(own.queryByRole("button", { name: /^(Ikuti|Mengikuti)$/ })).toBeNull();
+    fireEvent.click(own.getByRole("button", { name: "Lainnya" }));
+    expect(
+      (await screen.findAllByRole("menuitem", { name: "Hapus tulisan" })).length,
+    ).toBeGreaterThan(0);
+  });
+
   it("asks a signed-out reader to sign in instead of saving", async () => {
     sessionStorage.setItem("rm-viewer", "tamu");
     renderView();

@@ -34,7 +34,7 @@ type Props = {
 const pressIcon = "transition-transform duration-120 ease-(--ease-out) group-active:scale-90";
 
 /** "Salin tautan" + "Hapus tulisan" (owner) or "Laporkan tulisan" (others). */
-function postMenu(
+export function postMenu(
   { onCopyLink, onReport, onDelete }: Pick<Props, "onCopyLink" | "onReport" | "onDelete">,
   t: Dictionary["post"]["bar"],
 ): MenuEntry[] {

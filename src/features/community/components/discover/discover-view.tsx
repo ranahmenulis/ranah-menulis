@@ -22,7 +22,9 @@ import { GroupInvitations } from "../../groups/components/group-invitations";
 import { writingGroups } from "../../groups/group-store";
 import { useGroupReader } from "../../groups/group-viewer";
 import { usePostActions } from "../../hooks/use-post-actions";
+import { usePostItemActions } from "../../hooks/use-post-item-actions";
 import { useCommunity, type CommunityData } from "../../hooks/use-community";
+import { authorOf } from "../../post-model";
 import { mark } from "../../storage/post-store";
 import { postStore } from "../../storage/store";
 import type { CategoryId } from "../../types";
@@ -61,6 +63,7 @@ export function DiscoverView() {
   const groups = writingGroups.use();
   const reader = useGroupReader();
   const actions = usePostActions(data, guest);
+  const itemActions = usePostItemActions(data, actions);
   const [picked, setPicked] = useState<CategoryId>("semua");
   const [shown, setShown] = useState({ id: "semua" as CategoryId, count: PAGE_SIZE });
 
@@ -148,8 +151,21 @@ export function DiscoverView() {
                 index={index}
                 post={post}
                 comments={commentCounts.get(post.id) ?? 0}
+                appreciated={data.marks[mark.appreciated(post.id)] ?? false}
                 saved={data.marks[mark.saved(post.id)] ?? false}
-                onSave={() => actions.save(post.id)}
+                following={data.following(post.authorId)}
+                showFollow={post.authorId !== ME_ID}
+                handlers={{
+                  onAppreciate: () => actions.appreciate(post.id),
+                  onSave: () => actions.save(post.id),
+                  onFollow: () => actions.follow(post.authorId, authorOf(post.authorId).name),
+                  onShare: () => itemActions.share(post),
+                  onCopyLink: () => itemActions.copyLink(post),
+                  onReport: () => itemActions.report(post),
+                  ...(!guest && post.authorId === ME_ID
+                    ? { onDelete: () => itemActions.askDelete(post) }
+                    : {}),
+                }}
               />
             ))}
           </div>
@@ -172,6 +188,7 @@ export function DiscoverView() {
       )}
 
       {actions.guestDialog}
+      {itemActions.dialogs}
     </CommunityFrame>
   );
 }
