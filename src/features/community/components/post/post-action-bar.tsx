@@ -6,6 +6,7 @@ import {
   Flag,
   Heart,
   Link as LinkIcon,
+  PencilSimple,
   ShareNetwork,
   Trash,
 } from "@phosphor-icons/react/dist/ssr";
@@ -26,6 +27,8 @@ type Props = {
   onShare: () => void;
   onCopyLink: () => void;
   onReport: () => void;
+  /** Shown for the author's own post within the 10-minute edit window (FB-0312-20). */
+  onEdit?: () => void;
   /** Shown in place of Report when the current user owns the post (FB-0112-07). */
   onDelete?: () => void;
 };
@@ -33,13 +36,21 @@ type Props = {
 /** Press feedback on the icon only; the button keeps its opacity press state [usulan]. */
 const pressIcon = "transition-transform duration-120 ease-(--ease-out) group-active:scale-90";
 
-/** "Salin tautan" + "Hapus tulisan" (owner) or "Laporkan tulisan" (others). */
+/** "Salin tautan" + optional "Edit tulisan" + "Hapus tulisan" (owner) or "Laporkan tulisan" (others). */
 export function postMenu(
-  { onCopyLink, onReport, onDelete }: Pick<Props, "onCopyLink" | "onReport" | "onDelete">,
+  {
+    onCopyLink,
+    onReport,
+    onEdit,
+    onDelete,
+  }: Pick<Props, "onCopyLink" | "onReport" | "onEdit" | "onDelete">,
   t: Dictionary["post"]["bar"],
 ): MenuEntry[] {
   return [
     { id: "copy", label: t.copyLink, icon: <LinkIcon aria-hidden />, onSelect: onCopyLink },
+    ...(onEdit
+      ? [{ id: "edit", label: t.edit, icon: <PencilSimple aria-hidden />, onSelect: onEdit }]
+      : []),
     { id: "sep", type: "separator" },
     onDelete
       ? {

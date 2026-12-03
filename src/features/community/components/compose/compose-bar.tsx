@@ -9,6 +9,7 @@ import { useT } from "@/lib/i18n/provider";
 type Props = {
   name: string;
   isDraft: boolean;
+  isEdit?: boolean;
   /** False on the success screen: nothing is left to do but leave. */
   actions: boolean;
   draftDisabled: boolean;
@@ -46,31 +47,33 @@ export function ComposeBar(p: Props) {
       </button>
       {/* Not drawn: like Substack and Threads, the bar carries actions only. Kept for screen readers. */}
       <span className="sr-only">{p.name}</span>
-      {p.isDraft && (
+      {(p.isDraft || p.isEdit) && (
         <span className="shrink-0 rounded-full bg-accent-subtle px-2.5 py-0.5 text-xs font-medium text-accent-ink">
-          {t.draftBadge}
+          {p.isEdit ? t.editBadge : t.draftBadge}
         </span>
       )}
       <span className="flex-1" />
       {p.actions && (
         <>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={p.draftDisabled}
-            onClick={p.onDraft}
-            aria-label={t.saveDraft}
-            className="max-md:hidden"
-          >
-            {t.draftShort}
-          </Button>
+          {!p.isEdit && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={p.draftDisabled}
+              onClick={p.onDraft}
+              aria-label={t.saveDraft}
+              className="max-md:hidden"
+            >
+              {t.draftShort}
+            </Button>
+          )}
           <Button
             size="sm"
             disabled={p.publishDisabled}
             loading={p.publishing}
             onClick={p.onPublish}
           >
-            {t.publish}
+            {p.isEdit ? t.saveEdit : t.publish}
           </Button>
         </>
       )}

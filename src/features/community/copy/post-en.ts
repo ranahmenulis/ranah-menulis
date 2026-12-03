@@ -18,6 +18,7 @@ export const post: typeof source = {
   article: {
     inGroup: "in {group}",
     published: "Published",
+    edited: "Edited",
     public: "public",
   },
   authorCard: { label: "About the writer", writtenBy: "Written by" },
@@ -38,6 +39,7 @@ export const post: typeof source = {
     saved: "Saved",
     more: "More",
     copyLink: "Copy link",
+    edit: "Edit post",
     report: "Report post",
     delete: "Delete post",
   },

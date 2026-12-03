@@ -101,11 +101,14 @@ export function ComposeForm(props: Props) {
   const over = chars > MAX_POST_CHARS;
   const by = chars - MAX_POST_CHARS;
 
+  const isEdit = state.editingPublished !== null;
+
   return (
     <>
       <main className="px-4 pt-5 pb-28 md:px-6 md:pt-8 md:pb-16">
         <div className="mx-auto max-w-164">
           {!state.draftId && <DraftLinks drafts={props.drafts} />}
+          {isEdit && <p className="mt-2 text-xs text-ink-muted">{dict.direct.editWindowHint}</p>}
           <PublishFailed failed={props.failed} onPublish={props.onPublish} />
 
           <div className="mt-4 grid gap-5">
@@ -177,10 +180,12 @@ export function ComposeForm(props: Props) {
         </div>
       </main>
 
-      <PhoneFooter
-        draftDisabled={!canSaveDraft(state) || props.busy}
-        onSaveDraft={props.onSaveDraft}
-      />
+      {!isEdit && (
+        <PhoneFooter
+          draftDisabled={!canSaveDraft(state) || props.busy}
+          onSaveDraft={props.onSaveDraft}
+        />
+      )}
     </>
   );
 }

@@ -62,5 +62,9 @@ export const notifications = {
     staffJuryReady: "“{title}” di {project} siap dinilai.",
     staffJuryAnonymous: "Karya {n} di {project} siap dinilai.",
     contestWinners: "Pemenang {project} sudah diumumkan.",
+    dailyTargetReminder: "Target menulis hari ini: tinggal {remaining} dari {target} kata lagi.",
+    dailyTargetStreakReminder:
+      "Jaga streak {days} hari! Tinggal {remaining} dari {target} kata lagi untuk target hari ini.",
+    dailyTargetMet: "Target harian {target} kata tercapai! Streak kamu sekarang {days} hari.",
   },
 };

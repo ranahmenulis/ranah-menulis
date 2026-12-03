@@ -18,6 +18,8 @@ export type TileHandlers = {
   onShare: () => void;
   onCopyLink: () => void;
   onReport: () => void;
+  /** Only for your own post within the 10-minute edit window (FB-0312-20). */
+  onEdit?: () => void;
   /** Only for your own post; replaces Report in the menu. */
   onDelete?: () => void;
 };

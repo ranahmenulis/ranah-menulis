@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { LitWindows } from "@/components/illustrations/community-art";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { ErrorBanner, RetryButton } from "@/components/ui/states";
 import { StickyChipBar } from "@/components/ui/sticky-chip-bar";
 import { useT } from "@/lib/i18n/provider";
 import { useViewer } from "@/lib/viewer";
-import { SAVED_HREF } from "@/features/app-shell/nav";
+import { NEW_POST_HREF, SAVED_HREF } from "@/features/app-shell/nav";
 import { useOwnProfileHref } from "@/features/account/use-own-profile-href";
 import { editorPicks } from "../../curation/picks-store";
 import {
@@ -24,7 +25,7 @@ import { useGroupReader } from "../../groups/group-viewer";
 import { usePostActions } from "../../hooks/use-post-actions";
 import { usePostItemActions } from "../../hooks/use-post-item-actions";
 import { useCommunity, type CommunityData } from "../../hooks/use-community";
-import { authorOf } from "../../post-model";
+import { authorOf, canEditPost } from "../../post-model";
 import { mark } from "../../storage/post-store";
 import { postStore } from "../../storage/store";
 import type { CategoryId } from "../../types";
@@ -58,6 +59,7 @@ export function discoverCounts(data: Pick<CommunityData, "posts" | "marks" | "no
  */
 export function DiscoverView() {
   const t = useT().discover;
+  const router = useRouter();
   const data = useCommunity(postStore);
   const guest = useViewer() === "tamu";
   const groups = writingGroups.use();
@@ -163,6 +165,9 @@ export function DiscoverView() {
                   onShare: () => itemActions.share(post),
                   onCopyLink: () => itemActions.copyLink(post),
                   onReport: () => itemActions.report(post),
+                  ...(!guest && post.authorId === ME_ID && canEditPost(post, data.now)
+                    ? { onEdit: () => router.push(`${NEW_POST_HREF}/${post.id}`) }
+                    : {}),
                   ...(!guest && post.authorId === ME_ID
                     ? { onDelete: () => itemActions.askDelete(post) }
                     : {}),

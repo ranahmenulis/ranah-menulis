@@ -3,6 +3,8 @@ import type { Notification } from "./types";
 
 /** [prefix of the id, the event it belongs to]. First match wins. */
 const BY_ID: readonly [string, NotificationEvent][] = [
+  ["daily-target:", "dailyTarget"],
+  ["streak:", "streak"],
   ["editor-pick:", "editorPick"],
   ["staff-revision:", "revisionSent"],
   ["staff-mentor:", "mentorHandIn"],

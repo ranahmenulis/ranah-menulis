@@ -94,12 +94,60 @@ describe("loading a draft", () => {
       directBlocks: [para("isi")],
       image: null,
       draftId: "d",
+      editingPublished: null,
     });
     expect(toStored(state, "d", "published", 5)).toMatchObject({
       genre: null,
       visibility: "publik",
       sourceTitle: null,
     });
+  });
+});
+
+import { canEditPost, isPostEdited, POST_EDIT_WINDOW_MS } from "@/features/community/post-model";
+
+describe("editing a published post (FB-0312-20)", () => {
+  it("allows editing within 10 minutes of publishing and rejects after", () => {
+    const publishedAt = 1_000_000;
+    expect(canEditPost({ status: "published", publishedAt }, publishedAt)).toBe(true);
+    expect(
+      canEditPost({ status: "published", publishedAt }, publishedAt + POST_EDIT_WINDOW_MS),
+    ).toBe(true);
+    expect(
+      canEditPost({ status: "published", publishedAt }, publishedAt + POST_EDIT_WINDOW_MS + 1),
+    ).toBe(false);
+    expect(canEditPost({ status: "draft", publishedAt }, publishedAt)).toBe(false);
+  });
+
+  it("preserves original publishedAt and metadata when saving an edited published post", () => {
+    const state = run([
+      {
+        type: "load",
+        post: {
+          id: "pub-1",
+          status: "published",
+          title: "Judul Awal",
+          kind: "prolog",
+          genre: null,
+          blocks: [para("Isi awal")],
+          sourceTitle: null,
+          sourceDocId: null,
+          visibility: "publik",
+          updatedAt: 1_000_000,
+          publishedAt: 1_000_000,
+        },
+      },
+      { type: "direct", blocks: [para("Isi revisi")] },
+    ]);
+    const stored = toStored(state, "pub-1", "published", 1_060_000);
+    expect(stored.publishedAt).toBe(1_000_000);
+    expect(stored.updatedAt).toBe(1_060_000);
+    expect(isPostEdited(stored)).toBe(true);
+  });
+
+  it("marks post as edited only when updatedAt is >5s after publishedAt", () => {
+    expect(isPostEdited({ publishedAt: 100_000, updatedAt: 102_000 })).toBe(false);
+    expect(isPostEdited({ publishedAt: 100_000, updatedAt: 106_000 })).toBe(true);
   });
 });
 

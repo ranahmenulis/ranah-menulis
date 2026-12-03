@@ -17,6 +17,7 @@ export const post = {
   article: {
     inGroup: "di {group}",
     published: "Diterbitkan",
+    edited: "Diedit",
     public: "publik",
   },
   authorCard: { label: "Tentang penulis", writtenBy: "Ditulis oleh" },
@@ -37,6 +38,7 @@ export const post = {
     saved: "Tersimpan",
     more: "Lainnya",
     copyLink: "Salin tautan",
+    edit: "Edit tulisan",
     report: "Laporkan tulisan",
     delete: "Hapus tulisan",
   },

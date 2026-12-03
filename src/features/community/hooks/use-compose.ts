@@ -10,9 +10,10 @@ import {
   toStored,
   type ComposeState,
 } from "../compose-state";
+import { canEditPost } from "../post-model";
 import type { PostStore, StoredPost } from "../storage/post-store";
 
-export type ComposeLoad = "loading" | "ready" | "missing" | "error";
+export type ComposeLoad = "loading" | "ready" | "missing" | "expired" | "error";
 
 const snapshot = (s: ComposeState) =>
   JSON.stringify([s.title.trim(), publicBlocks(s), s.image?.src ?? null, s.image?.alt ?? null]);
@@ -49,7 +50,10 @@ export function useCompose(store: PostStore, draftId: string | null) {
       .getPost(draftId)
       .then((post) => {
         if (cancelled) return;
-        if (!post || post.status !== "draft") return setLoad("missing");
+        if (!post) return setLoad("missing");
+        if (post.status === "published" && !canEditPost(post, Date.now())) {
+          return setLoad("expired");
+        }
         dispatch({ type: "load", post });
         setSaved(snapshot(composeReducer(initialCompose, { type: "load", post })));
         setLoad("ready");
@@ -91,6 +95,16 @@ export function useCompose(store: PostStore, draftId: string | null) {
 
   const publish = useCallback(async () => {
     if (!canPublish(state)) return;
+    if (
+      state.editingPublished &&
+      !canEditPost(
+        { status: "published", publishedAt: state.editingPublished.publishedAt },
+        Date.now(),
+      )
+    ) {
+      setLoad("expired");
+      return;
+    }
     const post = await write("published");
     if (post) setDone(post);
   }, [state, write]);

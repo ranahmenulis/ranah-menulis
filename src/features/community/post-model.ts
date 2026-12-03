@@ -14,6 +14,27 @@ export const MAX_POST_WORDS = 500;
 /** Maximum character count for a published community post body. */
 export const MAX_POST_CHARS = 1500;
 
+/** Published posts can be edited by their author within 10 minutes of publishing (FB-0312-20). */
+export const POST_EDIT_WINDOW_MS = 10 * 60 * 1000;
+
+/** True when a published post is still within its 10-minute edit window. */
+export function canEditPost(
+  post: { status?: "draft" | "published"; publishedAt?: number },
+  now: number,
+): boolean {
+  if (post.status === "draft") return false;
+  return post.publishedAt !== undefined && now - post.publishedAt <= POST_EDIT_WINDOW_MS;
+}
+
+/** True when a published post was edited after publication (>5s avoids publish-time clock skew). */
+export function isPostEdited(post: { publishedAt?: number; updatedAt?: number }): boolean {
+  return (
+    post.updatedAt !== undefined &&
+    post.publishedAt !== undefined &&
+    post.updatedAt - post.publishedAt > 5_000
+  );
+}
+
 /** A note is a short text shown before its title (DESIGN.md 6.8). [usulan] threshold. */
 const NOTE_MAX_WORDS = 45;
 

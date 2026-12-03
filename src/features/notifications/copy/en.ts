@@ -67,5 +67,9 @@ export const notifications: typeof source = {
     staffJuryReady: "“{title}” in {project} is ready to be scored.",
     staffJuryAnonymous: "Work {n} in {project} is ready to be scored.",
     contestWinners: "The winners of {project} were announced.",
+    dailyTargetReminder: "Today's writing target: {remaining} of {target} words left.",
+    dailyTargetStreakReminder:
+      "Keep your {days}-day streak going! {remaining} of {target} words left for today's target.",
+    dailyTargetMet: "Daily target of {target} words reached! Your streak is now {days} days.",
   },
 };

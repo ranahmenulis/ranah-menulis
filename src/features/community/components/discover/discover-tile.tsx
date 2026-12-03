@@ -8,7 +8,7 @@ import { AuthorLink } from "@/features/profile/author-link";
 import { revealDelay, useRevealOnce } from "@/lib/use-reveal-once";
 import { useRowSpan } from "../../hooks/use-row-span";
 import { usePostLabel } from "../../hooks/use-post-label";
-import { authorOf, excerptOf, tileForm, type TileForm } from "../../post-model";
+import { authorOf, excerptOf, isPostEdited, tileForm, type TileForm } from "../../post-model";
 import type { Post, PostImage } from "../../types";
 import { FollowPill, TileActions, type TileHandlers } from "./tile-actions";
 
@@ -33,13 +33,16 @@ type Props = {
 export function AuthorLine({
   authorId,
   size = 20,
+  edited = false,
   follow,
 }: {
   authorId: string;
   size?: 20 | 32;
+  edited?: boolean;
   follow?: { following: boolean; requested?: boolean; onToggle: () => void };
 }) {
   const author = authorOf(authorId);
+  const editedWord = useT().post.article.edited;
   return (
     <div className="flex min-w-0 items-center gap-2 text-xs @max-xl:text-[13px]">
       <AuthorAvatar author={author} size={size} />
@@ -48,6 +51,7 @@ export function AuthorLine({
           {author.name}
         </AuthorLink>
         {author.place && <span className="text-ink-muted"> · {author.place}</span>}
+        {edited && <span className="text-ink-muted"> · {editedWord}</span>}
       </span>
       {follow && (
         <FollowPill
@@ -203,6 +207,7 @@ export function DiscoverTile({
       <div className="grid min-w-0 gap-2 px-5 pt-5 pb-3 @max-xl:col-start-1 @max-xl:row-start-1 @max-xl:px-0 @max-xl:pt-7">
         <AuthorLine
           authorId={post.authorId}
+          edited={isPostEdited(post)}
           follow={showFollow ? { following, requested, onToggle: handlers.onFollow } : undefined}
         />
         <Text post={post} form={form} href={href} />

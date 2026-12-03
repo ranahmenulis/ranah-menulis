@@ -24,8 +24,14 @@ export function ComposeLoading() {
   );
 }
 
-/** A draft link that no longer leads anywhere, or a store that would not open. */
-export function ComposeMissing({ failed }: { failed: boolean }) {
+/** A draft link that no longer leads anywhere, an expired edit window, or a store that would not open. */
+export function ComposeMissing({
+  failed,
+  expired = false,
+}: {
+  failed: boolean;
+  expired?: boolean;
+}) {
   const t = useT().compose.states;
   return (
     <main className="px-4 pt-24">
@@ -34,8 +40,10 @@ export function ComposeMissing({ failed }: { failed: boolean }) {
           <ErrorBanner className="w-full">{t.failed}</ErrorBanner>
         ) : (
           <>
-            <p className="font-serif text-xl leading-7 font-semibold">{t.missingTitle}</p>
-            <p className="text-sm text-ink-muted">{t.missingBody}</p>
+            <p className="font-serif text-xl leading-7 font-semibold">
+              {expired ? t.expiredTitle : t.missingTitle}
+            </p>
+            <p className="text-sm text-ink-muted">{expired ? t.expiredBody : t.missingBody}</p>
           </>
         )}
         <div className="flex items-center gap-2">

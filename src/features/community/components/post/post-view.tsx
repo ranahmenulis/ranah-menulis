@@ -5,13 +5,13 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
-import { DISCOVER_HREF } from "@/features/app-shell/nav";
+import { DISCOVER_HREF, NEW_POST_HREF } from "@/features/app-shell/nav";
 import { useViewer } from "@/lib/viewer";
 import { format, useT } from "@/lib/i18n/provider";
 import { ME_ID } from "../../fixtures/authors";
 import { useCommunity } from "../../hooks/use-community";
 import { usePostActions } from "../../hooks/use-post-actions";
-import { authorOf, relatedPosts } from "../../post-model";
+import { authorOf, canEditPost, relatedPosts } from "../../post-model";
 import { mark } from "../../storage/post-store";
 import { postStore } from "../../storage/store";
 import { CommentsSection } from "./comments-section";
@@ -119,6 +119,9 @@ export function PostView({ postId }: { postId: string }) {
     onReport: () => {
       if (!actions.requireAccount(t.comments.askReport)) setReportingPost(true);
     },
+    ...(isOwnPost && canEditPost(post, data.now)
+      ? { onEdit: () => router.push(`${NEW_POST_HREF}/${post.id}`) }
+      : {}),
     ...(isOwnPost ? { onDelete: () => setConfirmDelete(true) } : {}),
   };
 

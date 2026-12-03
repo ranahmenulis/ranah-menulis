@@ -49,12 +49,19 @@ export function ComposeView({ draftId }: { draftId: string | null }) {
   }
 
   if (c.load === "loading") return <ComposeLoading />;
-  if (c.load !== "ready") return <ComposeMissing failed={c.load === "error"} />;
+  if (c.load !== "ready") {
+    return <ComposeMissing failed={c.load === "error"} expired={c.load === "expired"} />;
+  }
+
+  const isEdit = state.editingPublished !== null;
 
   const barElement = (
     <ComposeBar
-      name={c.done ? bar.nameDone : state.draftId ? bar.nameDraft : bar.nameNew}
-      isDraft={state.draftId !== null && !c.done}
+      name={
+        c.done ? bar.nameDone : isEdit ? bar.nameEdit : state.draftId ? bar.nameDraft : bar.nameNew
+      }
+      isDraft={state.draftId !== null && !isEdit && !c.done}
+      isEdit={isEdit && !c.done}
       actions={!c.done}
       draftDisabled={!canSaveDraft(state) || c.busy}
       publishDisabled={!canPublish(state)}
@@ -99,16 +106,18 @@ export function ComposeView({ draftId }: { draftId: string | null }) {
             <Button variant="danger-text" onClick={leave}>
               {t.discard}
             </Button>
-            <Button
-              onClick={() =>
-                void c.saveDraft().then((ok) => {
-                  if (ok) leave();
-                  else setLeaving(false);
-                })
-              }
-            >
-              {bar.saveDraft}
-            </Button>
+            {!isEdit && (
+              <Button
+                onClick={() =>
+                  void c.saveDraft().then((ok) => {
+                    if (ok) leave();
+                    else setLeaving(false);
+                  })
+                }
+              >
+                {bar.saveDraft}
+              </Button>
+            )}
           </>
         }
       />

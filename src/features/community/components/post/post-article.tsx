@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { formatDay } from "../../format-time";
 import { AuthorLink } from "@/features/profile/author-link";
-import { authorOf } from "../../post-model";
+import { authorOf, isPostEdited } from "../../post-model";
 import type { Author, Genre, Post, PostBlock } from "../../types";
 import { PostFigure } from "./post-figure";
 
@@ -81,10 +81,9 @@ export function PostArticle({
   onFollow,
 }: Props) {
   const locale = useLocale();
-  const updatedWord = useT().community.updated;
   const t = useT().post;
   const author = authorOf(post.authorId);
-  const updated = post.updatedAt !== undefined && post.updatedAt - post.publishedAt > 60_000;
+  const updated = isPostEdited(post);
 
   return (
     <article>
@@ -104,7 +103,7 @@ export function PostArticle({
             {updated && (
               <>
                 {" "}
-                · {updatedWord} {formatDay(post.updatedAt!, now, locale)}
+                · {t.article.edited} {formatDay(post.updatedAt!, now, locale)}
               </>
             )}
           </span>

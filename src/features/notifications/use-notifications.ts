@@ -31,6 +31,8 @@ import { notifySubmissionsChanged } from "@/features/projects/storage/submission
 import { submissionNotifications } from "@/features/projects/submission-notifications";
 import { useSubmissions } from "@/features/projects/use-submissions";
 import { useAccount } from "@/features/account/account-store";
+import { useStreakData } from "@/features/studio/hooks/use-streak-data";
+import { studioStore } from "@/features/studio/storage/store";
 import { useViewer } from "@/lib/viewer";
 import {
   newestFirst,
@@ -43,6 +45,7 @@ import { allowsInApp } from "./preferences";
 import { markRead, useReadIds } from "./read-state";
 import { mayActivateNotification, verifyNotification } from "./notification-access";
 import type { Notification } from "./types";
+import { streakNotifications } from "./streak-notifications";
 import { useCommunityNotifications } from "./use-community-notifications";
 import { useStaffNotifications } from "./use-staff-notifications";
 
@@ -80,6 +83,7 @@ function useAllNotifications(
   const overrides = useContestOverrides();
   const viewer = useViewer();
   const roles = useEffectiveRoles();
+  const streak = useStreakData(studioStore);
   const community = useCommunityNotifications(posts, roles);
   const staff = useStaffNotifications({
     roles,
@@ -120,6 +124,7 @@ function useAllNotifications(
               : []),
             ...staff,
             ...community.items,
+            ...streakNotifications(streak),
           ],
     [
       status,
@@ -136,6 +141,7 @@ function useAllNotifications(
       overrides,
       staff,
       community.items,
+      streak,
       viewer,
     ],
   );

@@ -4,7 +4,7 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **3 Desember 2026** (paling akhir: `FB-0312-15` s.d. `FB-0312-18` selesai di lokal; sebelumnya `FB-0312-13/14`).
+Terakhir diperbarui: **4 Desember 2026** (paling akhir: `FB-0312-20` & `FB-0312-21` selesai di lokal; `FB-0312-19` selesai & di-push ke `main` `6650ff8`; sebelumnya `FB-0312-15` s.d. `18`).
 
 ## 0. Prosedur Pengambilan Feedback WhatsApp via Chrome CDP
 
@@ -38,10 +38,10 @@ Landing; Beranda; Studio (Dokumen, Editor, Streak, Statistik, riwayat versi, tar
 
 ## 3. Backlog dekat (belum dikerjakan)
 
-**Tindak lanjut terbuka (dari entri Posisi yang dipangkas, 3 Desember 2026):**
+**Tindak lanjut terbuka (dari entri Posisi yang dipangkas, 3–4 Desember 2026):**
+- `FB-0312-20` & `FB-0312-21`: selesai di lokal (**belum di-commit/push**); terapkan migrasi `0027_community_post_edit_window.sql` ke Supabase production setelah persetujuan user.
 - Aktivasi login Google langsung di produksi: isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di Vercel, daftarkan `https://www.ranahmenulis.com/api/auth/google/callback` di Google Cloud Console.
 - `FB-0312-10`: minta Feysal Wafiy mengulang "Ikuti" di profil privat lewat Android Chrome (perbaikan `0023` sudah di production, tes RLS 8/8).
-- Sinkronkan manual baris `86–89` (`FB-0312-15..18`) dan `84–85` bila belum ke Google Sheets: CLI `gsheets` gagal unduh biner (`SEC_E_UNTRUSTED_ROOT`); CSV sudah diperbarui.
 - `FB-0312-13/14`: `npm run build` di luar sandbox, verifikasi visual di browser, naskah final Terms of Service dari client, lalu commit dan push `FB-0312-13` s.d. `18`.
 
 

@@ -1,7 +1,18 @@
 import { compose as idCompose } from "./copy/compose-id";
 import { charsOf, MAX_POST_CHARS } from "./post-model";
 import type { StoredPost } from "./storage/post-store";
-import type { PostBlock, PostImage } from "./types";
+import type { Genre, PostBlock, PostImage, PostKind, Visibility } from "./types";
+
+export type EditingPublished = {
+  publishedAt: number;
+  kind: PostKind;
+  genre: Genre | null;
+  sourceTitle: string | null;
+  sourceDocId: string | null;
+  visibility: Visibility | null;
+  groupId?: string;
+  groupMembershipId?: string;
+};
 
 /**
  * A post is a title, some text and an optional photo, written directly in Community (client
@@ -14,6 +25,8 @@ export type ComposeState = {
   /** One optional photo, already resized and re-encoded; its alt text is required to publish. */
   image: PostImage | null;
   draftId: string | null;
+  /** Set when editing an already-published post within its 10-minute window (FB-0312-20). */
+  editingPublished: EditingPublished | null;
 };
 
 export const initialCompose: ComposeState = {
@@ -21,6 +34,7 @@ export const initialCompose: ComposeState = {
   directBlocks: [],
   image: null,
   draftId: null,
+  editingPublished: null,
 };
 
 export type ComposeAction =
@@ -53,12 +67,26 @@ export function composeReducer(state: ComposeState, action: ComposeAction): Comp
  * genre or an audience; they are dropped here, so publishing it now makes it public.
  */
 function loadDraft(p: StoredPost): ComposeState {
+  const editingPublished: EditingPublished | null =
+    p.status === "published" && p.publishedAt !== undefined
+      ? {
+          publishedAt: p.publishedAt,
+          kind: p.kind,
+          genre: p.genre,
+          sourceTitle: p.sourceTitle,
+          sourceDocId: p.sourceDocId,
+          visibility: p.visibility,
+          ...(p.groupId ? { groupId: p.groupId } : {}),
+          ...(p.groupMembershipId ? { groupMembershipId: p.groupMembershipId } : {}),
+        }
+      : null;
   return {
     ...initialCompose,
     draftId: p.id,
     title: p.title,
     directBlocks: p.blocks,
     image: p.image ?? null,
+    editingPublished,
   };
 }
 
@@ -112,6 +140,25 @@ export function toStored(
   status: StoredPost["status"],
   now: number,
 ): StoredPost {
+  const ep = state.editingPublished;
+  if (ep && status === "published") {
+    return {
+      id,
+      status: "published",
+      title: state.title.trim(),
+      kind: ep.kind,
+      genre: ep.genre,
+      blocks: publicBlocks(state),
+      sourceTitle: ep.sourceTitle,
+      sourceDocId: ep.sourceDocId,
+      visibility: ep.visibility,
+      ...(ep.groupId ? { groupId: ep.groupId } : {}),
+      ...(ep.groupMembershipId ? { groupMembershipId: ep.groupMembershipId } : {}),
+      image: state.image ? { ...state.image, alt: state.image.alt.trim() } : undefined,
+      updatedAt: now,
+      publishedAt: ep.publishedAt,
+    };
+  }
   return {
     id,
     status,
