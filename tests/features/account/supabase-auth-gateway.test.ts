@@ -29,7 +29,11 @@ vi.mock("@/lib/supabase/client", () => ({
   }),
 }));
 
-import { supabaseAuthGateway as gateway } from "@/features/account/supabase-auth-gateway";
+import {
+  createSupabaseAuthGateway,
+  googleAuthStartUrl,
+  supabaseAuthGateway as gateway,
+} from "@/features/account/supabase-auth-gateway";
 
 const reply = (result: AuthResult) => Promise.resolve({ data: {}, error: null, ...result });
 
@@ -64,25 +68,20 @@ describe("supabaseAuthGateway.signIn", () => {
 });
 
 describe("supabaseAuthGateway.continueWithGoogle", () => {
-  it("starts Google OAuth with /auth/callback and onboarding check", async () => {
-    auth.signInWithOAuth.mockResolvedValue({
-      data: { provider: "google", url: "https://g.test" },
-      error: null,
-    });
-    const result = await gateway.continueWithGoogle?.("signIn", "/studio");
+  it("routes Google OAuth through /api/auth/google with safe next, fail, and onboarding", async () => {
+    const navigate = vi.fn();
+    const customGateway = createSupabaseAuthGateway({ navigate });
+    const result = await customGateway.continueWithGoogle?.("signIn", "/studio");
     expect(result).toBeNull();
-    expect(auth.signInWithOAuth).toHaveBeenCalledWith({
-      provider: "google",
-      options: {
-        redirectTo: expect.stringContaining("/auth/callback?"),
-        queryParams: { prompt: "select_account" },
-      },
-    });
-    const redirect = new URL(auth.signInWithOAuth.mock.calls[0][0].options.redirectTo);
-    expect(redirect.pathname).toBe("/auth/callback");
+    expect(navigate).toHaveBeenCalledOnce();
+    const redirect = new URL(navigate.mock.calls[0][0]);
+    expect(redirect.pathname).toBe("/api/auth/google");
     expect(redirect.searchParams.get("next")).toBe("/studio");
     expect(redirect.searchParams.get("fail")).toBe("/masuk?lanjut=%2Fstudio");
     expect(redirect.searchParams.get("onboarding")).toBe("1");
+
+    const signUpUrl = new URL(googleAuthStartUrl("signUp", "/projects"));
+    expect(signUpUrl.searchParams.get("fail")).toBe("/daftar?lanjut=%2Fprojects");
   });
 });
 

@@ -7,7 +7,14 @@ import { studioStore } from "@/features/studio/storage/store";
 import { useToday } from "@/features/studio/hooks/use-today";
 import { format, useT } from "@/lib/i18n/provider";
 import { useFormat } from "@/lib/i18n/use-format";
-import { challengeState, circleTotal, daysLeft, kindOf, periodOf } from "../board-model";
+import {
+  challengeState,
+  circleKindLabel,
+  circleTotal,
+  daysLeft,
+  kindOf,
+  periodOf,
+} from "../board-model";
 import type { GroupResult } from "../group-actions";
 import { memberOf, type WritingGroup } from "../group-model";
 import { useCircleSync } from "../use-circle-sync";
@@ -62,7 +69,7 @@ export function CircleStats({
   return (
     <Section id="circle-stats" title={t.title} icon={ChartLineUp} className="gap-1">
       <dl className="divide-y divide-line">
-        <Row label={t.kind}>{dict.hero.kinds[kind]}</Row>
+        <Row label={t.kind}>{circleKindLabel(group, dict.hero.kinds)}</Row>
         <Row label={t.period}>
           {kind === "challenge"
             ? format(t.periodRange, { from: day(period.from), to: day(period.to) })

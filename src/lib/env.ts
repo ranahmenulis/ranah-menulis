@@ -22,3 +22,17 @@ export function getSupabasePublicEnv(): SupabasePublicEnv {
   }
   return env;
 }
+
+export type GoogleOAuthEnv = { clientId: string; clientSecret: string };
+
+/**
+ * Server-only Google OAuth credentials for direct sign-in via `ranahmenulis.com`
+ * (`/api/auth/google` -> `supabase.auth.signInWithIdToken`). Returns null when not configured,
+ * allowing callers to fall back to Supabase's hosted OAuth flow.
+ */
+export function readGoogleOAuthEnv(): GoogleOAuthEnv | null {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret) return null;
+  return { clientId, clientSecret };
+}

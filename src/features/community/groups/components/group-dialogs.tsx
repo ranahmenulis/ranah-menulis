@@ -11,6 +11,7 @@ import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { isPlatformAdmin } from "@/lib/roles";
 import { GroupLogoField } from "./group-logo-field";
 import { KindFields } from "./kind-fields";
+import { CHALLENGE_DAYS } from "../board-model";
 import { saveGroup, type GroupResult } from "../group-actions";
 import { groupMessage } from "../group-messages";
 import {
@@ -52,6 +53,7 @@ export function GroupSettingsDialog({
   const locale = useLocale();
   const platform = isPlatformAdmin(useEffectiveRoles());
   const allowUnlisted = admin || platform;
+  const allowChallenge = admin || platform;
   const [original] = useState(() =>
     group
       ? {
@@ -70,12 +72,15 @@ export function GroupSettingsDialog({
     logoUrl: original?.logoUrl,
     kind: group?.kind ?? "permanent",
     startsOn: group?.startsOn ?? "",
+    durationDays: CHALLENGE_DAYS,
   }));
   const today = useToday();
 
   const formId = useId();
   const kindId = `${formId}-kind`;
+  const durationId = `${formId}-duration`;
   const startId = `${formId}-start`;
+  const duration = useRef<HTMLInputElement>(null);
   const start = useRef<HTMLInputElement>(null);
   const nameId = `${formId}-name`;
   const descriptionId = `${formId}-description`;
@@ -83,6 +88,7 @@ export function GroupSettingsDialog({
   const logoId = `${formId}-logo`;
   const [attempted, setAttempted] = useState(false);
   const [failure, setFailure] = useState("");
+  const [durationInvalid, setDurationInvalid] = useState(false);
   const [startCode, setStartCode] = useState<
     "startRequired" | "startInvalid" | "startInPast" | null
   >(null);
@@ -92,11 +98,13 @@ export function GroupSettingsDialog({
   const submitLabel = group ? t.save : t.create;
   const issue = (code?: Parameters<typeof groupMessage>[0]) =>
     code ? groupMessage(code, dict.messages, locale) : undefined;
+  const durationError = durationInvalid ? issue("durationInvalid") : undefined;
   const startError = startCode ? issue(startCode) : undefined;
 
   function submit(event: FormEvent) {
     event.preventDefault();
     setAttempted(true);
+    setDurationInvalid(false);
     setStartCode(null);
     const result = saveGroup(input, { original, fromAdmin: admin, today: today || undefined });
     if (result.ok && result.id) onSaved(result.id, result);
@@ -104,7 +112,10 @@ export function GroupSettingsDialog({
       const found = groupErrors(input);
       if (found.name) name.current?.focus();
       else if (found.description) description.current?.focus();
-      else if (isStartCode(result.code)) {
+      else if (result.code === "durationInvalid") {
+        setDurationInvalid(true);
+        duration.current?.focus();
+      } else if (isStartCode(result.code)) {
         setStartCode(result.code as "startRequired" | "startInvalid" | "startInPast");
         start.current?.focus();
       } else setFailure(groupMessage(result.code, dict.messages, locale));
@@ -188,10 +199,13 @@ export function GroupSettingsDialog({
         />
         <KindFields
           group={group}
+          allowChallenge={allowChallenge}
           input={input}
           onChange={setInput}
-          ids={{ kind: kindId, start: startId }}
+          ids={{ kind: kindId, duration: durationId, start: startId }}
+          durationRef={duration}
           startRef={start}
+          durationError={durationError}
           error={startError}
         />
         <Notice>{t.notice}</Notice>

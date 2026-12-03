@@ -8,7 +8,7 @@ import { CountUp } from "@/components/ui/count-up";
 import { slugHash, titleInitial } from "@/features/projects/cover-model";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
-import { kindOf } from "../board-model";
+import { circleKindLabel } from "../board-model";
 import type { WritingGroup } from "../group-model";
 
 /** Dots drawn around a seal: one per member up to this many. */
@@ -156,7 +156,7 @@ export function GroupHero({
             {visibilityLabel}
           </span>
           <span className="inline-flex h-6 w-fit items-center rounded-full border border-line px-2.5 text-xs font-medium text-ink-soft">
-            {t.kinds[kindOf(group)]}
+            {circleKindLabel(group, t.kinds)}
           </span>
         </span>
         <h1 className="rm-rise-in text-[28px] leading-9 font-bold tracking-[-0.02em] wrap-anywhere md:text-[40px] md:leading-[48px]">

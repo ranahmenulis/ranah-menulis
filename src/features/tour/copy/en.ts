@@ -140,7 +140,7 @@ export const tour: typeof source = {
         },
         {
           title: "Details and management",
-          body: "A circle page shows its members, leaderboard, and statistics. Admins share the code to invite members, answer join requests, and manage the circle.",
+          body: "A circle page shows its leaderboard and statistics. Admins share the code to invite members, answer join requests, and manage the circle.",
         },
       ],
     },
@@ -162,7 +162,7 @@ export const tour: typeof source = {
         },
         {
           title: "Period and ranking",
-          body: "A permanent circle counts by calendar month. A 45-Day Challenge counts from its start date through day 45, then the result is frozen as an archive. Equal words mean a tie. The latest words from Studio come in when you open the circle page.",
+          body: "A permanent circle counts by calendar month. A challenge circle counts from its start date through its final day, then the result is frozen as an archive. Equal words mean a tie. The latest words from Studio come in when you open the circle page.",
         },
       ],
     },

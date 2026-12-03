@@ -10,6 +10,8 @@ export const GROUP_MESSAGES_EN: Record<GroupCode, string> = {
   startRequired: "Enter the start date of the challenge.",
   startInvalid: "The start date is not valid.",
   startInPast: "The start date cannot be before today.",
+  durationInvalid: "Challenge duration must be between 1 and 365 days.",
+  challengeAdminOnly: "Only RM Admins can create a challenge circle.",
   groupChanged: "The circle settings have changed. Reopen the form to see the latest changes.",
   saved: "Circle changes saved.",
   created: "Circle created.",

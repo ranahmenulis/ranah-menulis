@@ -7,6 +7,9 @@ import type { CircleKind, CircleWords, FinalRow, GroupMember, WritingGroup } fro
  * words (client Wafiy, 2 December 2026); only words of their linked work count.
  */
 export const CHALLENGE_DAYS = 45;
+export const CHALLENGE_DAY_PRESETS = [30, 45, 60, 90] as const;
+export const MIN_CHALLENGE_DAYS = 1;
+export const MAX_CHALLENGE_DAYS = 365;
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -27,10 +30,38 @@ export function addDays(day: string, days: number): string {
   return new Date(utc(day) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** The last day of a challenge that starts on `startsOn`: day one counts, so 44 days later. */
-export const challengeEnd = (startsOn: string) => addDays(startsOn, CHALLENGE_DAYS - 1);
+/** The last day of a challenge that starts on `startsOn` and runs for `days` inclusive days. */
+export const challengeEnd = (startsOn: string, days = CHALLENGE_DAYS) =>
+  addDays(startsOn, days - 1);
+
+/** Inclusive day length of a challenge circle; defaults to `CHALLENGE_DAYS` when dates are absent. */
+export function challengeDaysCount(group: Pick<WritingGroup, "startsOn" | "endsOn">): number {
+  if (!group.startsOn || !group.endsOn || !isDay(group.startsOn) || !isDay(group.endsOn)) {
+    return CHALLENGE_DAYS;
+  }
+  const diff = Math.round((utc(group.endsOn) - utc(group.startsOn)) / 86_400_000) + 1;
+  return diff >= MIN_CHALLENGE_DAYS ? diff : CHALLENGE_DAYS;
+}
+
+export function validateChallengeDays(days: number | undefined): "durationInvalid" | null {
+  if (days === undefined) return null;
+  if (!Number.isInteger(days) || days < MIN_CHALLENGE_DAYS || days > MAX_CHALLENGE_DAYS) {
+    return "durationInvalid";
+  }
+  return null;
+}
 
 export const kindOf = (group: Pick<WritingGroup, "kind">): CircleKind => group.kind ?? "permanent";
+
+/** Formats the readable circle kind label, filling `{days}` for challenge circles. */
+export function circleKindLabel(
+  group: Pick<WritingGroup, "kind" | "startsOn" | "endsOn">,
+  kinds: { permanent: string; challenge: string },
+): string {
+  const kind = kindOf(group);
+  if (kind !== "challenge") return kinds.permanent;
+  return kinds.challenge.replace("{days}", String(challengeDaysCount(group)));
+}
 
 export type ChallengeState = "upcoming" | "running" | "finished";
 
@@ -142,4 +173,25 @@ export function validateCircleStart(
   if (startsOn.trim() === "") return "startRequired";
   if (!isDay(startsOn)) return "startInvalid";
   return startsOn < today ? "startInPast" : null;
+}
+
+/** Validates kind, duration, and start date when creating a circle, returning stored fields. */
+export function resolveCircleKind(
+  input: Pick<WritingGroup, "kind" | "startsOn" | "durationDays">,
+  today: string,
+): {
+  problem: CircleDateProblem | "durationInvalid" | null;
+  extra: Partial<Pick<WritingGroup, "kind" | "startsOn" | "endsOn">>;
+} {
+  const kind = input.kind ?? "permanent";
+  if (kind !== "challenge") return { problem: null, extra: {} };
+  const days = input.durationDays === undefined ? CHALLENGE_DAYS : input.durationDays;
+  const durationProblem = validateChallengeDays(days);
+  if (durationProblem) return { problem: durationProblem, extra: {} };
+  const problem = validateCircleStart(kind, input.startsOn ?? "", today);
+  const startsOn = input.startsOn;
+  return {
+    problem,
+    extra: startsOn ? { kind, startsOn, endsOn: challengeEnd(startsOn, days) } : {},
+  };
 }

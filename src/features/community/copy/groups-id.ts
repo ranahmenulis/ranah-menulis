@@ -46,7 +46,7 @@ export const groups = {
     notJoined: "Belum bergabung",
     pendingRequest: "Menunggu persetujuan",
     members: "anggota",
-    kinds: { permanent: "Lingkar tetap", challenge: "Tantangan 45 Hari" },
+    kinds: { permanent: "Lingkar tetap", challenge: "Tantangan {days} Hari" },
   },
   board: {
     title: "Leaderboard",
@@ -99,8 +99,7 @@ export const groups = {
     untitled: "Tanpa judul",
   },
   view: {
-    joinBody:
-      "Gabung terlebih dahulu untuk melihat daftar anggota, papan peringkat, dan progres lingkar ini.",
+    joinBody: "Gabung terlebih dahulu untuk melihat papan peringkat dan progres lingkar ini.",
     joinPrivateBody:
       "Ini adalah lingkar privat. Kirim permintaan bergabung dan tunggu persetujuan Admin Lingkar untuk melihat aktivitas di dalamnya.",
     joinPendingBody:
@@ -136,8 +135,11 @@ export const groups = {
     visibilityLabel: "Visibilitas",
     kindLabel: "Jenis",
     kindPermanent: "Lingkar tetap · tanpa batas waktu",
-    kindChallenge: "Tantangan 45 Hari · dengan tanggal mulai dan selesai",
+    kindChallenge: "Tantangan · dengan tanggal mulai dan durasi hari",
     kindLocked: "Jenis dan tanggal tidak bisa diubah setelah lingkar dibuat.",
+    durationLabel: "Durasi (hari)",
+    durationHint: "Pilih cepat atau isi bebas 1–365 hari.",
+    durationPreset: "{days} hari",
     startLabel: "Tanggal mulai",
     endsHint: "Berakhir pada {end}.",
     privateOption: "Privat · tampil di Jelajahi (perlu persetujuan)",

@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ME_ID } from "@/features/kelola/identity";
+import { registerAuthors } from "@/features/community/post-model";
 import { CircleBoard } from "@/features/community/groups/components/circle-board";
 import { removeGroupMember } from "@/features/community/groups/group-actions";
 import type { WritingGroup } from "@/features/community/groups/group-model";
@@ -45,11 +46,29 @@ afterEach(() => {
 });
 
 describe("the circle leaderboard", () => {
-  it("lists every member right away with 0 words, without any opt-in (FB-0212-02)", async () => {
-    render(<CircleBoard group={circle()} reader={ME_ID} />);
+  it("lists every member right away with 0 words, avatar, and clickable @username (FB-0212-02, FB-0312-17)", async () => {
+    registerAuthors([
+      {
+        id: "penulis-foto",
+        name: "Penulis Foto",
+        handle: "penulisfoto",
+        country: "ID",
+        avatarUrl: "https://example.com/avatar.png",
+      },
+    ]);
+    render(
+      <CircleBoard
+        group={circle({ members: [member(ME_ID), member("penulis-foto")] })}
+        reader={ME_ID}
+      />,
+    );
     const list = await screen.findByRole("list", { name: "Peringkat leaderboard" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(within(list).getAllByText("0 kata")).toHaveLength(2);
+    const link = within(list).getByRole("link", { name: "@penulisfoto" });
+    expect(link.getAttribute("href")).toBe("/penulis/penulisfoto");
+    const img = within(list).getByRole("img", { name: "Penulis Foto" }) as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe("https://example.com/avatar.png");
   });
 
   it("says so when the circle has no members", async () => {

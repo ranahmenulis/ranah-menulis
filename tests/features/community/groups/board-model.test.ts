@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   addDays,
   boardRows,
+  challengeDaysCount,
   challengeEnd,
   challengeState,
+  circleKindLabel,
   circleTotal,
   daysLeft,
   forgetMember,
@@ -11,6 +13,7 @@ import {
   isDay,
   kindOf,
   periodOf,
+  validateChallengeDays,
   validateCircleStart,
 } from "@/features/community/groups/board-model";
 import type { WritingGroup } from "@/features/community/groups/group-model";
@@ -51,8 +54,31 @@ describe("days", () => {
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
   });
 
-  it("ends a 45-day challenge on day 45, counting the first day", () => {
+  it("ends a challenge on the last inclusive day for 45, 30, 60, 90, and custom days", () => {
     expect(challengeEnd("2026-12-01")).toBe("2027-01-14");
+    expect(challengeEnd("2026-12-01", 30)).toBe("2026-12-30");
+    expect(challengeEnd("2026-12-01", 60)).toBe("2027-01-29");
+    expect(challengeEnd("2026-12-01", 90)).toBe("2027-02-28");
+    expect(challengeEnd("2026-12-01", 14)).toBe("2026-12-14");
+  });
+
+  it("validates custom challenge durations and derives days count from dates", () => {
+    expect(validateChallengeDays(undefined)).toBeNull();
+    expect(validateChallengeDays(1)).toBeNull();
+    expect(validateChallengeDays(30)).toBeNull();
+    expect(validateChallengeDays(365)).toBeNull();
+    expect(validateChallengeDays(0)).toBe("durationInvalid");
+    expect(validateChallengeDays(-5)).toBe("durationInvalid");
+    expect(validateChallengeDays(12.5)).toBe("durationInvalid");
+    expect(validateChallengeDays(366)).toBe("durationInvalid");
+
+    expect(challengeDaysCount({ startsOn: "2026-12-01", endsOn: "2026-12-30" })).toBe(30);
+    expect(
+      circleKindLabel(
+        { kind: "challenge", startsOn: "2026-12-01", endsOn: "2027-01-29" },
+        { permanent: "Lingkar tetap", challenge: "Tantangan {days} Hari" },
+      ),
+    ).toBe("Tantangan 60 Hari");
   });
 });
 

@@ -4,7 +4,7 @@ import { suspensions } from "@/features/kelola/admin/role-store";
 import { validateReason } from "@/features/kelola/reason";
 import { readEffectiveRoles } from "@/features/kelola/use-effective-roles";
 import { isPlatformAdmin } from "@/lib/roles";
-import { challengeEnd, forgetMember, validateCircleStart } from "./board-model";
+import { forgetMember, resolveCircleKind } from "./board-model";
 import {
   canManageGroup,
   groupErrors,
@@ -72,16 +72,6 @@ export function changeGroup(
   return group ? action(group, groups, { authorId, platform }) : unavailable();
 }
 
-/** Kind and dates are fixed when a circle is made: a challenge needs a real start day. */
-function circleKindFields(input: GroupInput, today: string) {
-  const kind = input.kind ?? "permanent";
-  const problem = validateCircleStart(kind, input.startsOn ?? "", today);
-  const startsOn = input.startsOn;
-  const extra: Partial<WritingGroup> =
-    kind === "challenge" && startsOn ? { kind, startsOn, endsOn: challengeEnd(startsOn) } : {};
-  return { problem, extra };
-}
-
 export function saveGroup(
   input: GroupInput,
   {
@@ -131,7 +121,8 @@ export function saveGroup(
   const { authorId, platform } = groupActor();
   if (!authorId || (fromAdmin && !platform)) return blocked();
   if (input.visibility === "unlisted" && !platform) return refuseGroup("unlistedAdminOnly");
-  const circle = circleKindFields(input, today);
+  if (input.kind === "challenge" && !platform) return refuseGroup("challengeAdminOnly");
+  const circle = resolveCircleKind(input, today);
   if (circle.problem) return refuseGroup(circle.problem);
   const group: WritingGroup = {
     ...fields,

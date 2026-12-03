@@ -466,4 +466,58 @@ describe("RLS: Community", () => {
     await b.client.from("community_comments").delete().eq("id", cId);
     await a.client.from("community_posts").delete().eq("id", postId);
   });
+
+  it("restricts challenge circles to RM Admins while allowing custom challenge dates (0026)", async () => {
+    const userGroupId = randomUUID();
+    const adminGroupId = randomUUID();
+
+    // Non-admin cannot create a challenge circle.
+    const deniedInsert = await a.client.from("writing_groups").insert({
+      id: userGroupId,
+      name: "Tantangan Ilegal",
+      description: "",
+      visibility: "publik",
+      code: `NO${userGroupId.slice(0, 6).toUpperCase()}`,
+      kind: "challenge",
+      starts_on: "2026-12-01",
+      ends_on: "2026-12-30",
+      created_by: a.id,
+    });
+    expect(deniedInsert.error?.code).toBe("42501");
+
+    // Non-admin can create a permanent circle, but cannot promote it to a challenge.
+    const permInsert = await a.client.from("writing_groups").insert({
+      id: userGroupId,
+      name: "Lingkar Biasa",
+      description: "",
+      visibility: "publik",
+      code: `OK${userGroupId.slice(0, 6).toUpperCase()}`,
+      kind: "permanent",
+      created_by: a.id,
+    });
+    expect(permInsert.error).toBeNull();
+
+    const deniedUpdate = await a.client
+      .from("writing_groups")
+      .update({ kind: "challenge", starts_on: "2026-12-01", ends_on: "2026-12-30" })
+      .eq("id", userGroupId);
+    expect(deniedUpdate.error?.code).toBe("42501");
+
+    // RM Admin can create a 30-day challenge circle.
+    const adminInsert = await mod.client.from("writing_groups").insert({
+      id: adminGroupId,
+      name: "Tantangan Admin 30 Hari",
+      description: "",
+      visibility: "publik",
+      code: `AD${adminGroupId.slice(0, 6).toUpperCase()}`,
+      kind: "challenge",
+      starts_on: "2026-12-01",
+      ends_on: "2026-12-30",
+      created_by: mod.id,
+    });
+    expect(adminInsert.error).toBeNull();
+
+    await a.client.from("writing_groups").delete().eq("id", userGroupId);
+    await mod.client.from("writing_groups").delete().eq("id", adminGroupId);
+  });
 });

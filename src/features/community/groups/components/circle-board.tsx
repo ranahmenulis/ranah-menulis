@@ -5,7 +5,12 @@ import { useEffect } from "react";
 import { cn } from "@/lib/cn";
 import { Section } from "@/components/ui/section-card";
 import { useAccount, type Account } from "@/features/account/account-store";
-import { personById } from "@/features/kelola/admin/people";
+import { ownAuthor } from "@/features/account/own-identity";
+import { AuthorAvatar } from "@/features/community/components/author-avatar";
+import { ME_ID } from "@/features/community/fixtures/authors";
+import { authorOf, registeredAuthor } from "@/features/community/post-model";
+import type { Author } from "@/features/community/types";
+import { AuthorLink } from "@/features/profile/author-link";
 import { useToday } from "@/features/studio/hooks/use-today";
 import { useTourTrigger } from "@/features/tour/tour-context";
 import { format, useT } from "@/lib/i18n/provider";
@@ -17,42 +22,60 @@ import type { WritingGroup } from "../group-model";
 type Line = {
   key: string;
   rank: number;
-  name: string;
+  author: Pick<Author, "id" | "name" | "avatarUrl">;
+  handle: string | null;
   words: number;
   self: boolean;
 };
 
-function liveLines(
-  group: WritingGroup,
-  reader: string,
-  today: string,
-  writer: string,
-  account: Account,
-): Line[] {
-  return boardRows(group, today).map((row) => ({
-    key: row.authorId,
-    rank: row.rank,
-    name: personById(row.authorId, account)?.name ?? writer,
-    words: row.words,
-    self: row.authorId === reader,
-  }));
+function liveLines(group: WritingGroup, reader: string, today: string, account: Account): Line[] {
+  return boardRows(group, today).map((row) => {
+    const author = authorOf(row.authorId, account);
+    return {
+      key: row.authorId,
+      rank: row.rank,
+      author,
+      handle: author.handle,
+      words: row.words,
+      self: row.authorId === reader,
+    };
+  });
 }
 
 /** A line of the frozen result: someone who left has no name or identity any more. */
-function archivedLines(group: WritingGroup, reader: string, leftMember: string): Line[] {
-  return (group.finalBoard ?? []).map((row, i) => ({
-    key: `${row.authorId ?? "left"}-${i}`,
-    rank: row.rank,
-    name: row.authorId === null || !row.name ? leftMember : row.name,
-    words: row.words,
-    self: row.authorId === reader,
-  }));
+function archivedLines(
+  group: WritingGroup,
+  reader: string,
+  leftMember: string,
+  account: Account,
+): Line[] {
+  return (group.finalBoard ?? []).map((row, i) => {
+    if (row.authorId === null || !row.name) {
+      return {
+        key: `${row.authorId ?? "left"}-${i}`,
+        rank: row.rank,
+        author: { id: "left", name: leftMember },
+        handle: null,
+        words: row.words,
+        self: row.authorId === reader,
+      };
+    }
+    const known = row.authorId === ME_ID ? ownAuthor(account) : registeredAuthor(row.authorId);
+    return {
+      key: `${row.authorId}-${i}`,
+      rank: row.rank,
+      author: known ?? { id: row.authorId, name: row.name },
+      handle: known?.handle ?? null,
+      words: row.words,
+      self: row.authorId === reader,
+    };
+  });
 }
 
 /**
  * The ranking of a circle, for its members only. A running circle shows the live list of members
- * who opted in; a challenge whose last day has passed shows its frozen result, and freezes it the
- * first time a member opens the page afterwards.
+ * (profile photo + clickable `@username`); a challenge whose last day has passed shows its frozen
+ * result, and freezes it the first time a member opens the page afterwards.
  */
 export function CircleBoard({ group, reader }: { group: WritingGroup; reader: string }) {
   const dict = useT().groups;
@@ -70,10 +93,10 @@ export function CircleBoard({ group, reader }: { group: WritingGroup; reader: st
 
   if (!today) return null;
   const lines = finished
-    ? archivedLines(group, reader, t.leftMember)
+    ? archivedLines(group, reader, t.leftMember, account)
     : state === "upcoming"
       ? []
-      : liveLines(group, reader, today, dict.view.writer, account);
+      : liveLines(group, reader, today, account);
   const top = Math.max(0, ...lines.map((line) => line.words));
   const [y, m, d] = (group.startsOn ?? today).split("-").map(Number);
 
@@ -117,8 +140,15 @@ export function CircleBoard({ group, reader }: { group: WritingGroup; reader: st
                 >
                   {line.rank}
                 </span>
+                <AuthorAvatar author={line.author} size={32} />
                 <span className="min-w-0 flex-1 wrap-anywhere">
-                  <span className="font-medium">{line.name}</span>
+                  {line.handle ? (
+                    <AuthorLink handle={line.handle} className="font-medium">
+                      @{line.handle}
+                    </AuthorLink>
+                  ) : (
+                    <span className="font-medium">{line.author.name}</span>
+                  )}
                   {line.self && <span className="ml-2 text-xs text-accent-ink">{t.you}</span>}
                 </span>
                 <span className="shrink-0 font-medium tabular-nums">

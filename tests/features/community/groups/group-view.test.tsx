@@ -112,15 +112,16 @@ describe("group screens", () => {
     );
   });
 
-  it("hides member names and internal details of a Private-Discoverable group after leaving", async () => {
+  it("hides the public member list and hides leaderboard details after leaving", async () => {
     render(<GroupView id={COASTAL_GROUP_ID} />);
-    expect(await screen.findByText(/Hafiz Rahman · @hafizrahman/)).toBeTruthy();
+    expect(await screen.findByRole("link", { name: "@hafizrahman" })).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Anggota lingkar" })).toBeNull();
     act(() => {
       removeGroupMember(COASTAL_GROUP_ID, ME_ID);
     });
     expect(screen.getByRole("heading", { name: "Grup Penulis Pesisir" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Minta bergabung" })).toBeTruthy();
-    expect(screen.queryByText(/Hafiz Rahman/)).toBeNull();
+    expect(screen.queryByRole("link", { name: "@hafizrahman" })).toBeNull();
   });
 
   it("blocks non-members from viewing an Unlisted circle directly by URL", async () => {
@@ -173,7 +174,8 @@ describe("group screens", () => {
     ]);
 
     render(<GroupView id={customId} />);
-    expect(await screen.findByText(/Ibnul Wafiy · @ibnulwafiy/)).toBeTruthy();
+    expect(await screen.findByRole("link", { name: "@ibnulwafiy" })).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Anggota lingkar" })).toBeNull();
     expect(screen.queryByText(/Rinjani Putri/)).toBeNull();
   });
 });

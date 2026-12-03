@@ -1,17 +1,13 @@
 "use client";
 
-import { UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { useRouter } from "next/navigation";
-import { Section } from "@/components/ui/section-card";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, FeedItemSkeleton, Notice } from "@/components/ui/states";
 import { useOptionalToast } from "@/components/ui/toast";
 import { SignInButton } from "@/features/account/components/auth-buttons";
-import { useAccount } from "@/features/account/account-store";
 import { useHydrated } from "@/features/account/hooks/use-hydrated";
-import { authorOf } from "../../post-model";
 import { GroupManagement } from "@/features/kelola/admin/groups/group-management";
 import { useActionStatus } from "@/features/kelola/admin/use-action-status";
 import { BackShell } from "@/features/kelola/components/back-shell";
@@ -95,33 +91,6 @@ function LeaveGroup({ id, reader, onResult }: { id: string; reader: string; onRe
   );
 }
 
-function MemberList({ group }: { group: WritingGroup }) {
-  const t = useT().groups.view;
-  const account = useAccount();
-  return (
-    <Section id="group-members" title={t.membersTitle} icon={UsersThree} className="gap-3">
-      <ul aria-label={t.membersLabel} className="divide-y divide-line">
-        {group.members.map((member) => {
-          const author = authorOf(member.authorId, account);
-          return (
-            <li
-              key={member.authorId}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm wrap-anywhere"
-            >
-              <span className="min-w-0">{`${author.name} · @${author.handle}`}</span>
-              {member.admin && (
-                <span className="inline-flex h-6 items-center rounded-full bg-accent-subtle px-2.5 text-xs font-medium text-accent-ink">
-                  {t.adminTag}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
-  );
-}
-
 function GroupDetail({
   group,
   reader,
@@ -189,16 +158,13 @@ function GroupDetail({
       )}
       {!admin &&
         (member && reader ? (
-          // From lg the left column carries the board and members, the right column the stats and
-          // controls. On phones the two columns melt into one list (`contents`) and `order` keeps
-          // the reading order: the board, then the stats, then the member list.
+          // From lg the left column carries the board, the right column the stats and controls. On
+          // phones the two columns melt into one list (`contents`) and `order` keeps the reading
+          // order: the board, then the stats, then management and leave.
           <div className="grid items-start gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="contents lg:grid lg:min-w-0 lg:gap-6">
               <div className="order-1 empty:hidden lg:order-none">
                 <CircleBoard group={group} reader={reader} />
-              </div>
-              <div className="order-3 empty:hidden lg:order-none">
-                <MemberList group={group} />
               </div>
             </div>
             <div className="contents lg:grid lg:min-w-0 lg:gap-6">

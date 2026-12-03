@@ -16,6 +16,8 @@ export const GROUP_MESSAGES = {
   startRequired: "Isi tanggal mulai tantangan.",
   startInvalid: "Tanggal mulai tidak valid.",
   startInPast: "Tanggal mulai tidak boleh sebelum hari ini.",
+  durationInvalid: "Durasi tantangan harus antara 1 sampai 365 hari.",
+  challengeAdminOnly: "Hanya Admin RM yang dapat membuat lingkar tantangan.",
   groupChanged:
     "Pengaturan lingkar sudah berubah. Buka ulang formulir untuk melihat perubahan terbaru.",
   saved: "Perubahan lingkar disimpan.",

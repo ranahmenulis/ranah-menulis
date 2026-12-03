@@ -1,5 +1,7 @@
 # Catatan slicing RanahMenulis
 
+> **Arsip fase slicing (dibekukan 21 November 2026).** Status terkini, backlog, dan log sesi ada di [Catatan Development FE](../catatan-development-fe.md) dan [BE](../catatan-development-be.md); jangan menambah catatan sesi baru di sini.
+
 Serah terima per **15 November 2026** untuk sesi yang mulai mengubah desain menjadi kode Next.js. Baca ini dulu, lalu [DESIGN.md](../../DESIGN.md) bagian 4, 5, 7, 8, 9, 10.
 
 ## Keadaan sekarang

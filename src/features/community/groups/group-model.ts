@@ -29,6 +29,8 @@ export type GroupInput = {
   kind?: CircleKind;
   /** A challenge only: the first day, as yyyy-mm-dd. */
   startsOn?: string;
+  /** A challenge only: inclusive duration in days (e.g. 30, 45, 60, 90, or custom). */
+  durationDays?: number;
 };
 export type GroupPreview = {
   id: string;

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ME_ID } from "@/features/kelola/identity";
 import { auditLog } from "@/features/kelola/audit/audit-log";
+import { roleGrants } from "@/features/kelola/admin/role-store";
 import { CircleStats } from "@/features/community/groups/components/circle-stats";
 import { GroupSettingsDialog } from "@/features/community/groups/components/group-dialogs";
 import { GroupHero } from "@/features/community/groups/components/group-seal";
@@ -18,6 +19,8 @@ vi.mock("next/navigation", () => ({
 
 const base = { name: "Ruang Teduh", description: "", visibility: "privat" as const };
 const last = () => writingGroups.read().at(-1)!;
+const grantAdmin = () =>
+  roleGrants.write([{ userId: ME_ID, role: "administrator", grantedBy: "system", at: 1 }]);
 
 beforeEach(() => {
   installDialogShim();
@@ -25,11 +28,13 @@ beforeEach(() => {
   localStorage.clear();
   writingGroups.reset();
   auditLog.reset();
+  roleGrants.reset();
 });
 afterEach(() => {
   cleanup();
   writingGroups.reset();
   auditLog.reset();
+  roleGrants.reset();
 });
 
 describe("creating a circle with a kind", () => {
@@ -39,23 +44,59 @@ describe("creating a circle with a kind", () => {
     expect(last().startsOn).toBeUndefined();
   });
 
-  it("makes a challenge that ends on day 45", () => {
-    const result = saveGroup(
+  it("blocks non-RM-Admin from creating a challenge circle", () => {
+    const before = writingGroups.read().length;
+    const denied = saveGroup(
+      { ...base, kind: "challenge", startsOn: "2026-12-01", durationDays: 30 },
+      { today: "2026-11-24" },
+    );
+    expect(denied.ok).toBe(false);
+    expect(denied.code).toBe("challengeAdminOnly");
+    expect(writingGroups.read()).toHaveLength(before);
+  });
+
+  it("makes a challenge for RM Admin with default 45 days or custom 30/60/90/arbitrary days", () => {
+    grantAdmin();
+    const res45 = saveGroup(
       { ...base, kind: "challenge", startsOn: "2026-12-01" },
       { today: "2026-11-24" },
     );
-    expect(result.ok).toBe(true);
+    expect(res45.ok).toBe(true);
     expect(last()).toMatchObject({
       kind: "challenge",
       startsOn: "2026-12-01",
       endsOn: "2027-01-14",
     });
+
+    const res30 = saveGroup(
+      { ...base, name: "30 Hari", kind: "challenge", startsOn: "2026-12-01", durationDays: 30 },
+      { today: "2026-11-24" },
+    );
+    expect(res30.ok).toBe(true);
+    expect(last().endsOn).toBe("2026-12-30");
+
+    const res90 = saveGroup(
+      { ...base, name: "90 Hari", kind: "challenge", startsOn: "2026-12-01", durationDays: 90 },
+      { today: "2026-11-24" },
+    );
+    expect(res90.ok).toBe(true);
+    expect(last().endsOn).toBe("2027-02-28");
+
+    const res21 = saveGroup(
+      { ...base, name: "21 Hari", kind: "challenge", startsOn: "2026-12-01", durationDays: 21 },
+      { today: "2026-11-24" },
+    );
+    expect(res21.ok).toBe(true);
+    expect(last().endsOn).toBe("2026-12-21");
   });
 
-  it("refuses a challenge without a real start day, or one in the past, and stores nothing", () => {
+  it("refuses a challenge with an invalid duration or start day, and stores nothing", () => {
+    grantAdmin();
     const before = writingGroups.read().length;
-    const ask = (startsOn: string) =>
-      saveGroup({ ...base, kind: "challenge", startsOn }, { today: "2026-11-24" });
+    const ask = (startsOn: string, durationDays?: number) =>
+      saveGroup({ ...base, kind: "challenge", startsOn, durationDays }, { today: "2026-11-24" });
+    expect(ask("2026-12-01", 0).code).toBe("durationInvalid");
+    expect(ask("2026-12-01", 400).code).toBe("durationInvalid");
     expect(ask("").code).toBe("startRequired");
     expect(ask("2026-02-30").code).toBe("startInvalid");
     expect(ask("2026-11-23").code).toBe("startInPast");
@@ -63,6 +104,7 @@ describe("creating a circle with a kind", () => {
   });
 
   it("never changes the kind or the dates when a circle is edited", () => {
+    grantAdmin();
     const id = saveGroup(
       { ...base, kind: "challenge", startsOn: "2026-12-01" },
       { today: "2026-11-24" },
@@ -78,27 +120,44 @@ describe("creating a circle with a kind", () => {
 });
 
 describe("the create dialog", () => {
-  it("asks for the start day only for a challenge, and says what is wrong with it", () => {
+  it("hides the challenge option from non-admin writers", () => {
     render(<GroupSettingsDialog onSaved={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.queryByLabelText("Jenis")).toBeNull();
+    expect(screen.queryByLabelText("Tanggal mulai")).toBeNull();
+  });
+
+  it("asks RM Admin for duration and start day only for a challenge, and reports errors", () => {
+    grantAdmin();
+    render(<GroupSettingsDialog admin onSaved={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByLabelText("Tanggal mulai")).toBeNull();
     fireEvent.change(screen.getByLabelText("Nama lingkar"), { target: { value: "Tantangan" } });
     fireEvent.change(screen.getByLabelText("Jenis"), { target: { value: "challenge" } });
+    expect(screen.getByRole("button", { name: "30 hari" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "60 hari" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "90 hari" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Buat lingkar" }));
     expect(screen.getByText("Isi tanggal mulai tantangan.")).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByLabelText("Tanggal mulai"));
     expect(writingGroups.read().some((g) => g.name === "Tantangan")).toBe(false);
   });
 
-  it("creates the challenge once the start day is filled", () => {
+  it("creates a challenge with preset 60 hari or arbitrary custom day input", () => {
+    grantAdmin();
     const saved = vi.fn();
-    render(<GroupSettingsDialog onSaved={saved} onClose={vi.fn()} />);
-    fireEvent.change(screen.getByLabelText("Nama lingkar"), { target: { value: "Tantangan" } });
+    render(<GroupSettingsDialog admin onSaved={saved} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Nama lingkar"), { target: { value: "Tantangan 60" } });
     fireEvent.change(screen.getByLabelText("Jenis"), { target: { value: "challenge" } });
+    fireEvent.click(screen.getByRole("button", { name: "60 hari" }));
+    fireEvent.change(screen.getByLabelText("Durasi (hari)"), { target: { value: "21" } });
     const day = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
     fireEvent.change(screen.getByLabelText("Tanggal mulai"), { target: { value: day } });
     fireEvent.click(screen.getByRole("button", { name: "Buat lingkar" }));
     expect(saved).toHaveBeenCalledOnce();
-    expect(last()).toMatchObject({ name: "Tantangan", kind: "challenge", startsOn: day });
+    expect(last()).toMatchObject({ name: "Tantangan 60", kind: "challenge", startsOn: day });
+    const expectedEnd = new Date(Date.parse(day + "T00:00:00Z") + 20 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    expect(last().endsOn).toBe(expectedEnd);
   });
 
   it("shows the kind as fixed when editing", () => {
@@ -132,9 +191,12 @@ describe("the circle page", () => {
     endsOn: "2000-02-14",
   };
 
-  it("names the kind in the hero", () => {
+  it("names the kind and dynamic day count in the hero", () => {
     render(<GroupHero group={challenge} />);
     expect(screen.getByText("Tantangan 45 Hari")).toBeTruthy();
+    cleanup();
+    render(<GroupHero group={{ ...challenge, endsOn: "2000-01-30" }} />);
+    expect(screen.getByText("Tantangan 30 Hari")).toBeTruthy();
     cleanup();
     render(<GroupHero group={{ ...challenge, kind: undefined }} />);
     expect(screen.getByText("Lingkar tetap")).toBeTruthy();

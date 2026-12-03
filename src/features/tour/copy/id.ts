@@ -138,7 +138,7 @@ export const tour = {
         },
         {
           title: "Detail dan pengelolaan",
-          body: "Halaman lingkar memuat anggota, leaderboard, dan statistik. Admin membagikan kode untuk mengundang anggota, menjawab permintaan bergabung, dan mengatur lingkar.",
+          body: "Halaman lingkar memuat leaderboard dan statistik. Admin membagikan kode untuk mengundang anggota, menjawab permintaan bergabung, dan mengatur lingkar.",
         },
       ],
     },
@@ -160,7 +160,7 @@ export const tour = {
         },
         {
           title: "Periode dan peringkat",
-          body: "Lingkar tetap menghitung per bulan kalender. Tantangan 45 Hari menghitung sejak tanggal mulai sampai hari ke-45, lalu hasilnya dibekukan sebagai arsip. Nilai sama berarti seri. Kata terbaru dari Studio masuk saat kamu membuka halaman lingkar.",
+          body: "Lingkar tetap menghitung per bulan kalender. Lingkar tantangan menghitung sejak tanggal mulai sampai hari terakhir durasi tantangan, lalu hasilnya dibekukan sebagai arsip. Nilai sama berarti seri. Kata terbaru dari Studio masuk saat kamu membuka halaman lingkar.",
         },
       ],
     },
