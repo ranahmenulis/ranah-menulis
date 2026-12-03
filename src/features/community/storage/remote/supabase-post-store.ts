@@ -140,7 +140,7 @@ export function createSupabasePostStore(
         check(
           await client
             .from("community_marks")
-            .upsert({ user_id: uid, key }, { onConflict: "user_id,key" }),
+            .upsert({ user_id: uid, key }, { onConflict: "user_id,key", ignoreDuplicates: true }),
         );
       } else {
         check(await client.from("community_marks").delete().eq("user_id", uid).eq("key", key));

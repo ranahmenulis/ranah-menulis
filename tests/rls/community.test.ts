@@ -130,6 +130,15 @@ describe("RLS: Community", () => {
       .insert([{ key: `ap:${publicPostId}` }, { key: `sv:${publicPostId}` }]);
     expect(ins.error).toBeNull();
 
+    // Idempotent appreciate/save mark upsert must not fail on conflict (no UPDATE policy exists).
+    const dup = await b.client
+      .from("community_marks")
+      .upsert(
+        { user_id: b.id, key: `ap:${publicPostId}` },
+        { onConflict: "user_id,key", ignoreDuplicates: true },
+      );
+    expect(dup.error).toBeNull();
+
     // A cannot read B's individual mark rows.
     const aMarks = await a.client
       .from("community_marks")

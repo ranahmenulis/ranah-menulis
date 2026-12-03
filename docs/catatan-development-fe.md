@@ -4,9 +4,14 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **3 Desember 2026** (paling akhir: `FB-0312-01` dan `FB-0312-02` dikerjakan di lokal, `FB-0212-11` ditunda; sebelumnya antrean **`FB-0212-11`, `FB-0312-01`, `FB-0312-02`** dicatat dari WhatsApp Web; sebelumnya `FB-0212-07`..`FB-0212-10` selesai & di-push ke `main`).
+Terakhir diperbarui: **3 Desember 2026** (paling akhir: **`FB-0312-03` selesai di lokal** — perbaikan gagal like/apresiasi `"Apresiasi belum tersimpan."` pada `supabase-post-store.ts` dengan `ignoreDuplicates: true`; sebelumnya `FB-0312-01` & `FB-0312-02` selesai & di-push `b3e347d`, `FB-0212-11` ditunda, dan Google Sheets sudah disinkronkan).
 
 ## 1. Posisi sekarang
+
+- **Feedback `FB-0312-03` (3 Desember 2026 pukul `11.57`, Feysal Wafiy) selesai di lokal, belum di-commit/push, tanpa migrasi:**
+  - **Masalah:** Klik Like/Apresiasi pada postingan di Community > Ruang Kata memunculkan toast `"Apresiasi belum tersimpan."`.
+  - **Akar masalah & perbaikan:** `setMark` pada `src/features/community/storage/remote/supabase-post-store.ts` memanggil `.upsert({ user_id: uid, key }, { onConflict: "user_id,key" })` tanpa `ignoreDuplicates: true`, sehingga menghasilkan `ON CONFLICT DO UPDATE` yang ditolak Postgres karena `public.community_marks` hanya memiliki izin/RLS `SELECT`, `INSERT`, dan `DELETE` (tanpa `UPDATE`). Kini ditambah `ignoreDuplicates: true` (`ON CONFLICT DO NOTHING`).
+  - **Gate:** `npm run format:check`, `npm run typecheck`, `eslint` 3 berkas tersentuh (0 error), Vitest `supabase-post-store.test.ts` (2/2 lulus), dan `tests/rls/community.test.ts` (5/5 lulus, termasuk kasus duplikat `community_marks`). Google Sheets (`Feedback!I74:J74`) & `docs/monitoring-feedback.csv` sudah diperbarui.
 
 - **Feedback 2–3 Desember 2026 (`FB-0312-01`, `FB-0312-02` selesai dan di-push, commit `b3e347d`; `FB-0212-11` ditunda).**
   1. `FB-0312-01`: tombol Lanjutkan (atau "Mulai menulis" bila belum ada dokumen) kini di dalam kartu hero Continue writing (`home/today-block.tsx`, di bawah teks; satu tombol terisi tetap). Tes baru memastikan tombol berada di dalam kartu. Chrome CDP (390 dan 1280, mode gelap): tombol di dalam kartu, tanpa overflow.

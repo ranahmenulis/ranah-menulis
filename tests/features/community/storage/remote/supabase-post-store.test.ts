@@ -115,7 +115,10 @@ describe("createSupabasePostStore", () => {
     });
 
     await store.setMark(`ap:${postId}`, true);
-    expect(upsert).toHaveBeenCalled();
+    expect(upsert).toHaveBeenCalledWith(
+      { user_id: uid, key: `ap:${postId}` },
+      { onConflict: "user_id,key", ignoreDuplicates: true },
+    );
     await store.setMark(`ap:${postId}`, false);
     expect(delEq2).toHaveBeenCalledWith("key", `ap:${postId}`);
   });
