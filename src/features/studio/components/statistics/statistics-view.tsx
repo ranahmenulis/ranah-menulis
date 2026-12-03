@@ -82,7 +82,12 @@ export function StatisticsView() {
 
       {stats && hasWriting && (
         <div className="mt-6 grid gap-5">
-          <div role="group" aria-label={t.periodGroup} className="flex flex-wrap gap-2">
+          <div
+            role="group"
+            aria-label={t.periodGroup}
+            data-tour="stats-period"
+            className="flex flex-wrap gap-2"
+          >
             {PERIODS.map((id) => (
               <Chip key={id} pressed={id === period} onClick={() => setPeriod(id)}>
                 {periodLabel(id, locale)}
@@ -100,6 +105,7 @@ export function StatisticsView() {
 
           <section
             aria-labelledby="chart-heading"
+            data-tour="stats-chart"
             className="rounded-2xl border border-line bg-surface p-5 shadow-card md:p-6"
           >
             <h2 id="chart-heading" className="mb-3 heading-md">

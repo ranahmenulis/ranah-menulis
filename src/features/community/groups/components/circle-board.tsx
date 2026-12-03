@@ -7,6 +7,7 @@ import { Section } from "@/components/ui/section-card";
 import { useAccount, type Account } from "@/features/account/account-store";
 import { personById } from "@/features/kelola/admin/people";
 import { useToday } from "@/features/studio/hooks/use-today";
+import { useTourTrigger } from "@/features/tour/tour-context";
 import { format, useT } from "@/lib/i18n/provider";
 import { useFormat } from "@/lib/i18n/use-format";
 import { freezeFinishedChallenge } from "../board-actions";
@@ -59,6 +60,7 @@ export function CircleBoard({ group, reader }: { group: WritingGroup; reader: st
   const { number, date } = useFormat();
   const account = useAccount();
   const today = useToday();
+  useTourTrigger("leaderboard");
   const state = today ? challengeState(group, today) : null;
   const finished = state === "finished";
 
@@ -78,6 +80,7 @@ export function CircleBoard({ group, reader }: { group: WritingGroup; reader: st
   return (
     <Section
       id="circle-board"
+      tour="circle-board"
       title={finished ? t.archive : t.title}
       icon={Trophy}
       className="gap-2"

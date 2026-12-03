@@ -170,7 +170,10 @@ export function WorksTable({
   const labels = t.table;
   const heads = Object.fromEntries(SORTABLE.map(({ key, column }) => [key, labels[column]]));
   return (
-    <table className="w-full table-auto border-collapse [&_tr>*:first-child]:pl-5 md:[&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-4">
+    <table
+      data-tour="works-list"
+      className="w-full table-auto border-collapse [&_tr>*:first-child]:pl-5 md:[&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-4"
+    >
       <caption className="sr-only">{labels.caption}</caption>
       <thead className="border-b border-line bg-subtle/60 max-md:sr-only">
         <tr>

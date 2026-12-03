@@ -80,6 +80,7 @@ export function StreakCalendar({ today, words, history, changes, celebrate }: Ca
   return (
     <section
       aria-labelledby="cal-heading"
+      data-tour="streak-calendar"
       className="grid content-start gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card md:p-6"
     >
       <div className="flex items-center gap-1">

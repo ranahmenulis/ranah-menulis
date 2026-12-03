@@ -17,6 +17,7 @@ export function StudioTabs() {
   return (
     <Tabs
       label={t.studio}
+      tour="studio-tabs"
       value={current(pathname)}
       items={[
         { id: "dokumen", label: t.documents, href: "/studio" },

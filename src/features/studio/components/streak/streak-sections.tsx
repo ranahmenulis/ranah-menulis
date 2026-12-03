@@ -32,13 +32,16 @@ export function TodaySection({
   if (target === null) {
     return (
       <section aria-label={t.today.label} className="mt-6 grid gap-6">
-        <div className="relative isolate grid content-start justify-items-start gap-3 overflow-hidden rounded-2xl border border-line bg-linear-to-br from-surface from-40% to-accent-subtle p-6 text-ink shadow-card md:p-10">
+        <div
+          data-tour="streak-hero"
+          className="relative isolate grid content-start justify-items-start gap-3 overflow-hidden rounded-2xl border border-line bg-linear-to-br from-surface from-40% to-accent-subtle p-6 text-ink shadow-card md:p-10"
+        >
           <p className="text-[28px] leading-9 font-bold tracking-tight md:text-[36px] md:leading-[44px]">
             {t.today.noTargetTitle}
           </p>
           <p className="max-w-110 text-sm text-ink-soft">{t.today.noTargetBody}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div data-tour="streak-target" className="flex flex-wrap items-center gap-2">
           <Button onClick={onSetTarget}>{t.today.setTarget}</Button>
           <ButtonLink href={startHref} variant="text">
             {t.today.writeFirst}
@@ -91,7 +94,7 @@ function TargetCard({
   const t = useT().studioStreak.target;
   const f = useFormat();
   return (
-    <div className={studioCard}>
+    <div data-tour="streak-target" className={studioCard}>
       <div className="flex items-center gap-3">
         <Target size={22} aria-hidden className="text-accent-ink" />
         <p className="flex-1 heading-sm">{t.title}</p>
@@ -106,7 +109,9 @@ function TargetCard({
           {format(t.value, { words: f.number(target) })}
         </dd>
       </dl>
-      <div className="mt-4 border-t border-line pt-4">{children}</div>
+      <div data-tour="streak-progress" className="mt-4 border-t border-line pt-4">
+        {children}
+      </div>
     </div>
   );
 }

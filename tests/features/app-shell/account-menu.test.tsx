@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountMenu } from "@/features/app-shell/account-menu";
 import { emptyAccount } from "@/features/account/profile-mapping";
@@ -30,6 +30,7 @@ describe("AccountMenu", () => {
       "Profil saya",
       "Tersimpan",
       "Pengaturan akun",
+      "Panduan",
       "Laporkan masalah",
       "Keluar",
     ]);
@@ -59,6 +60,17 @@ describe("AccountMenu", () => {
     expect(push).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Batal" }));
     expect(screen.queryByRole("dialog", { name: "Laporkan masalah" })).toBeNull();
+  });
+
+  it("opens the guide list instead of leaving the page", () => {
+    render(<AccountMenu />);
+    fireEvent.click(screen.getByRole("button", { name: "Menu akun" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Panduan" }));
+    expect(screen.getByRole("dialog", { name: "Panduan" })).toBeTruthy();
+    expect(push).not.toHaveBeenCalled();
+    const guide = screen.getByRole("dialog", { name: "Panduan" });
+    fireEvent.click(within(guide).getByRole("button", { name: "Tutup" }));
+    expect(screen.queryByRole("dialog", { name: "Panduan" })).toBeNull();
   });
 
   it("signs out, refreshes the session, and leaves for the sign-in screen", async () => {

@@ -38,6 +38,7 @@ export function CommunityFrame({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 items-center gap-3">
         <Tabs
           variant="pill"
+          tour="community-tabs"
           label={t.tabs.label}
           value={activeTab}
           className="scroll-edge-fade min-w-0"
@@ -66,6 +67,7 @@ function WriteButton({ label, short }: { label: string; short: string }) {
       href={NEW_POST_HREF}
       aria-label={label}
       title={label}
+      data-tour="post-write"
       data-collapsed={collapsed}
       className={cn(
         "group fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 md:right-8 md:bottom-8",

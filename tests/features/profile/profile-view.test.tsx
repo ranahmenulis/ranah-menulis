@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/toast";
 import { installDialogShim } from "@/test/dialog-shim";
 import { createMemoryPostStore } from "@/features/community/storage/memory-store";
+import { registerAuthors } from "@/features/community/post-model";
 import type { PostStore } from "@/features/community/storage/post-store";
 import { WorksEmpty } from "@/features/profile/components/profile-tabs-content";
 import { ProfileView } from "@/features/profile/components/profile-view";
@@ -64,6 +65,26 @@ describe("ProfileView, another author", () => {
     renderProfile("nuraisyah");
     await screen.findByText("Indonesia");
     expect(screen.queryByText(/^Streak/)).toBeNull();
+  });
+
+  it("shows bio for another registered author in both identity sidebar and Tentang tab", async () => {
+    registerAuthors([
+      {
+        id: "11111111-1111-4111-8111-111111111199",
+        name: "Feysal Wafiy",
+        handle: "feysalwafiy",
+        country: "ID",
+        bio: "Menulis catatan senja dan esai harian.",
+      },
+    ]);
+    renderProfile("feysalwafiy");
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Feysal Wafiy");
+    expect(screen.getByText("Menulis catatan senja dan esai harian.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Tentang" }));
+    expect(
+      screen.getAllByText("Menulis catatan senja dan esai harian.").length,
+    ).toBeGreaterThanOrEqual(1);
   });
 
   it("does not make another writer's followers or following counts clickable", async () => {

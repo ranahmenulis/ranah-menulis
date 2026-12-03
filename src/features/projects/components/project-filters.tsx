@@ -19,6 +19,7 @@ export function CategoryBar({ filters, onChange }: Props) {
   return (
     <StickyChipBar
       label={t.filters.category}
+      tour="projects-categories"
       end={<ProjectFilters filters={filters} onChange={onChange} />}
     >
       {CATEGORIES.map((c) => (
@@ -129,7 +130,7 @@ export function ProjectFilters({ filters, onChange }: Props) {
   const states = STATE_FILTERS.map((o) => ({ id: o.id, label: t.stateFilters[o.id] }));
   const fees = FEE_FILTERS.map((o) => ({ id: o.id, label: t.feeFilters[o.id] }));
   return (
-    <>
+    <div data-tour="projects-filters" className="flex gap-2">
       <FilterMenu
         title={t.filters.status}
         options={states}
@@ -142,6 +143,6 @@ export function ProjectFilters({ filters, onChange }: Props) {
         value={filters.fee}
         onPick={(fee) => onChange({ ...filters, fee })}
       />
-    </>
+    </div>
   );
 }

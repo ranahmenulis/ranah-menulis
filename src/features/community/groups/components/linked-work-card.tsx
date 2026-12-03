@@ -144,7 +144,7 @@ export function LinkedWorkCard({
   const [modal, setModal] = useState<"pick" | "unlink" | null>(null);
 
   return (
-    <div className="mt-1 grid gap-2.5 border-t border-line pt-3">
+    <div data-tour="circle-link" className="mt-1 grid gap-2.5 border-t border-line pt-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium">{t.linkedTitle}</span>
         {!linked && (

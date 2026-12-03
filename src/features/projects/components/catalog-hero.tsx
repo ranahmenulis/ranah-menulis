@@ -52,7 +52,11 @@ export function CatalogHero({ projects, now, filters, description, onChange }: P
     "group grid min-w-0 content-start gap-1 rounded-xl px-3 py-2 text-left transition-colors hover:bg-accent-subtle/70 aria-pressed:bg-accent-subtle";
 
   return (
-    <section aria-labelledby="projects-title" className={cn(heroCardClass, "grid gap-6")}>
+    <section
+      aria-labelledby="projects-title"
+      data-tour="projects-hero"
+      className={cn(heroCardClass, "grid gap-6")}
+    >
       {/* On a phone the shelf stands beside the large number, clear of the three shortcuts. */}
       <Bookshelf
         className={cn(

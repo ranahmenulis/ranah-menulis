@@ -10,16 +10,20 @@ export function StickyChipBar({
   label,
   children,
   end,
+  tour,
 }: {
   label: string;
   children: ReactNode;
   end?: ReactNode;
+  /** Name the product tour points at, on the chip row (`data-tour`). */
+  tour?: string;
 }) {
   return (
     <div className="sticky top-[calc(3.25rem+var(--safe-top))] z-20 -mx-4 mt-2 flex flex-wrap items-center border-b border-line bg-canvas md:top-[calc(3.5rem+var(--safe-top))] md:mx-0 md:flex-nowrap md:gap-4">
       <div
         role="toolbar"
         aria-label={label}
+        data-tour={tour}
         className="scroll-edge-fade flex min-w-0 basis-full [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-3 md:flex-1 md:basis-auto md:px-0 md:py-4 [&::-webkit-scrollbar]:hidden"
       >
         {children}

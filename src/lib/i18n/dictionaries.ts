@@ -79,6 +79,8 @@ import { kelolaModeration as kelolaModerationId } from "@/features/kelola/admin/
 import { support as supportId } from "@/features/support/copy/support-id";
 import { kelolaModeration as kelolaModerationEn } from "@/features/kelola/admin/copy/moderation-en";
 import { support as supportEn } from "@/features/support/copy/support-en";
+import { tour as tourId } from "@/features/tour/copy/id";
+import { tour as tourEn } from "@/features/tour/copy/en";
 
 /** Indonesian is the source of truth for the shape; English must provide the same keys. */
 export const id = {
@@ -122,6 +124,7 @@ export const id = {
   kelolaAdmin: kelolaAdminId,
   kelolaModeration: kelolaModerationId,
   support: supportId,
+  tour: tourId,
 };
 export type Dictionary = typeof id;
 
@@ -166,6 +169,7 @@ const en: Dictionary = {
   kelolaAdmin: kelolaAdminEn,
   kelolaModeration: kelolaModerationEn,
   support: supportEn,
+  tour: tourEn,
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { id, en };

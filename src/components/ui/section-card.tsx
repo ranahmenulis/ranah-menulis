@@ -25,6 +25,7 @@ export function Section({
   icon: Icon,
   action,
   id,
+  tour,
   className,
   children,
 }: {
@@ -33,6 +34,8 @@ export function Section({
   action?: ReactNode;
   /** Id of the heading; the section is labelled by it. */
   id?: string;
+  /** Name the product tour points at (`data-tour`). */
+  tour?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -43,7 +46,11 @@ export function Section({
     </h2>
   );
   return (
-    <section aria-labelledby={id} className={cn(cardClass, "grid min-w-0 gap-4", className)}>
+    <section
+      aria-labelledby={id}
+      data-tour={tour}
+      className={cn(cardClass, "grid min-w-0 gap-4", className)}
+    >
       {action ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {heading}

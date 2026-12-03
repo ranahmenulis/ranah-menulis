@@ -133,6 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           type="button"
           aria-label={topBar.writeNew}
           aria-haspopup="dialog"
+          data-tour="write"
           onClick={() => setChoosing(true)}
           className={cn(
             "fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 md:hidden",

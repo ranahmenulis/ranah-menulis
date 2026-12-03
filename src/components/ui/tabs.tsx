@@ -29,6 +29,8 @@ type TabsProps = {
   className?: string;
   /** "line" underlines the selected tab; "pill" fills it like a chip. */
   variant?: "line" | "pill";
+  /** Name the product tour points at (`data-tour`). */
+  tour?: string;
 };
 
 /**
@@ -42,6 +44,7 @@ export function Tabs({
   label,
   className,
   variant = "line",
+  tour,
 }: TabsProps) {
   const pill = variant === "pill";
   const barClass = pill ? pillBar : bar;
@@ -52,7 +55,7 @@ export function Tabs({
 
   if (isNav) {
     return (
-      <nav aria-label={label} className={cn(barClass, className)}>
+      <nav aria-label={label} data-tour={tour} className={cn(barClass, className)}>
         {items.map((i) => (
           <Link
             key={i.id}
@@ -77,7 +80,7 @@ export function Tabs({
   }
 
   return (
-    <div role="tablist" aria-label={label} className={cn(barClass, className)}>
+    <div role="tablist" aria-label={label} data-tour={tour} className={cn(barClass, className)}>
       {items.map((i, index) => {
         const selected = i.id === value;
         return (

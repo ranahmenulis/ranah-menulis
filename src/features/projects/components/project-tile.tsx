@@ -34,6 +34,7 @@ export function ProjectTile({ project, now, index }: Props) {
   return (
     <article
       ref={ref}
+      data-tour="project-tile"
       data-rise
       data-cover-reveal
       data-seen={seen ? "" : undefined}

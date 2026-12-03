@@ -3,6 +3,7 @@
 import {
   BookmarkSimple,
   Bug,
+  BookOpenText,
   GearSix,
   ShieldCheck,
   SignOut,
@@ -23,6 +24,7 @@ import { useAuthGateway } from "@/features/account/auth-gateway-context";
 import { SETTINGS_HREF, SIGN_IN_HREF } from "@/features/account/redirect";
 import { useOwnProfileHref } from "@/features/account/use-own-profile-href";
 import { ReportProblemDialog } from "@/features/support/components/report-problem-dialog";
+import { TourPickerDialog } from "@/features/tour/components/tour-picker-dialog";
 import { DUMMY_USER, SAVED_HREF } from "./nav";
 
 /**
@@ -33,6 +35,8 @@ export function AccountMenu({ className }: { className?: string }) {
   const { topBar, nav } = useT().shell;
   const report = useT().support.menu;
   const [reporting, setReporting] = useState(false);
+  const [guiding, setGuiding] = useState(false);
+  const guide = useT().tour.menu;
   const manages = areasFor(useEffectiveRoles()).length > 0;
   const session = useSession();
   const account = useAccount();
@@ -91,6 +95,12 @@ export function AccountMenu({ className }: { className?: string }) {
             onSelect: () => router.push(SETTINGS_HREF),
           },
           {
+            id: "guide",
+            label: guide,
+            icon: <BookOpenText aria-hidden />,
+            onSelect: () => setGuiding(true),
+          },
+          {
             id: "report",
             label: report,
             icon: <Bug aria-hidden />,
@@ -106,6 +116,7 @@ export function AccountMenu({ className }: { className?: string }) {
         ]}
       />
       {reporting && <ReportProblemDialog onClose={() => setReporting(false)} />}
+      {guiding && <TourPickerDialog onClose={() => setGuiding(false)} />}
     </>
   );
 }

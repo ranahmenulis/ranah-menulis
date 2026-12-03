@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { AppShell } from "@/features/app-shell/app-shell";
+import { TourProvider } from "@/features/tour/components/tour-provider";
 
 /**
  * Frame for the signed-in screens. Sign-in is bypassed while screens are sliced with dummy data.
@@ -9,7 +10,9 @@ import { AppShell } from "@/features/app-shell/app-shell";
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense fallback={<div className="h-13 border-b border-line md:h-14" />}>
-      <AppShell>{children}</AppShell>
+      <TourProvider>
+        <AppShell>{children}</AppShell>
+      </TourProvider>
     </Suspense>
   );
 }

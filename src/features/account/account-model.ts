@@ -12,6 +12,7 @@ import {
 import { GENRES, type Genre } from "@/features/community/types";
 import type { TargetChange } from "@/features/studio/streak";
 import { parseTargetChanges } from "@/features/studio/target-setting";
+import { mergeTours, parseTours, type Tours } from "@/features/tour/tour-state";
 import { DEFAULT_TIME_ZONE, isTimeZone, type Country } from "./timezones";
 import {
   DEFAULT_WRITING_PREFERENCES,
@@ -43,6 +44,8 @@ export type AccountPrefs = {
   writing: WritingPreferences;
   /** Daily word target history (`from` day -> words). Empty when the writer has not set one. */
   dailyTargets: TargetChange[];
+  /** Which product tours were finished or skipped; a tour with no entry still opens by itself. */
+  tours: Tours;
 };
 
 export type Account = {
@@ -69,6 +72,7 @@ export type AccountPatch = {
   prefs?: Partial<Omit<AccountPrefs, "writing" | "notifications">> & {
     writing?: Partial<WritingPreferences>;
     notifications?: NotificationPrefsPatch;
+    tours?: Tours;
   };
 };
 
@@ -95,6 +99,7 @@ export const DEFAULT_ACCOUNT: Account = {
     showStreak: false,
     writing: DEFAULT_WRITING_PREFERENCES,
     dailyTargets: [],
+    tours: {},
   },
 };
 
@@ -145,6 +150,7 @@ export function parseAccount(raw: string | null): Account {
       showStreak: flag(f.showStreak, d.prefs.showStreak),
       writing: parseWritingPreferences(f.writing),
       dailyTargets: parseTargetChanges(f.dailyTargets),
+      tours: parseTours(f.tours),
     },
   };
 }
@@ -166,6 +172,7 @@ export function mergeAccount(current: Account, patch: AccountPatch): Account {
         patch.prefs?.notifications,
       ),
       dailyTargets: patch.prefs?.dailyTargets ?? current.prefs.dailyTargets,
+      tours: mergeTours(current.prefs.tours, patch.prefs?.tours),
     },
   };
 }

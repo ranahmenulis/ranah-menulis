@@ -230,8 +230,10 @@ export function GroupsView({ admin = false }: { admin?: boolean }) {
         actions={
           reader && (
             <>
-              <Button onClick={() => setDialog("create")}>{t.create}</Button>
-              <Button variant="secondary" onClick={() => setDialog("code")}>
+              <Button data-tour="circle-create" onClick={() => setDialog("create")}>
+                {t.create}
+              </Button>
+              <Button data-tour="circle-join" variant="secondary" onClick={() => setDialog("code")}>
                 {t.enterCode}
               </Button>
             </>

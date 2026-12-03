@@ -25,6 +25,7 @@ export function StudioTopBarSearch() {
         aria-label={t.open}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
+        data-tour="studio-search"
         className={cn(
           iconButtonClass,
           "ml-auto md:ml-4 md:flex md:h-9 md:w-60 md:items-center md:justify-start md:gap-2 md:bg-subtle md:px-3.5 md:text-sm md:text-ink-muted",
