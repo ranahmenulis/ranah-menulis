@@ -47,11 +47,19 @@ describe("RLS: Kelola & Contest Judging", () => {
         prizes: ["Juara 1"],
         anonymous: true,
       },
+      submission_rules: { minWords: 0, maxWords: 100000, maxWorks: 1 },
     });
     await organizer.client.from("staff_assignments").insert([
       { project_slug: contestSlug, role: "juri", staff_id: judgeA.id, assigned_by: organizer.id },
       { project_slug: contestSlug, role: "juri", staff_id: judgeB.id, assigned_by: organizer.id },
     ]);
+    // Only registered participants may send a work (0025, RM-02).
+    await admin.from("project_registrations").insert({
+      slug: contestSlug,
+      user_id: writerA.id,
+      status: "terdaftar",
+      terms_version: "v1",
+    });
     entryId = randomUUID();
     await writerA.client.from("project_submissions").insert({
       id: entryId,

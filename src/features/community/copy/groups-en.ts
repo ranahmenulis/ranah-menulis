@@ -47,7 +47,7 @@ export const groups: typeof source = {
     notJoined: "Not joined",
     pendingRequest: "Pending approval",
     members: "members",
-    kinds: { permanent: "Permanent Circle", challenge: "45-Day Challenge" },
+    kinds: { permanent: "Permanent Circle", challenge: "{days}-Day Challenge" },
   },
   board: {
     title: "Leaderboard",
@@ -100,7 +100,7 @@ export const groups: typeof source = {
     untitled: "Untitled",
   },
   view: {
-    joinBody: "Join this circle first to see its members, leaderboard, and progress.",
+    joinBody: "Join this circle first to see its leaderboard and progress.",
     joinPrivateBody:
       "This is a private circle. Send a join request and wait for the Circle Admin to approve before viewing internal activity.",
     joinPendingBody:
@@ -135,8 +135,11 @@ export const groups: typeof source = {
     visibilityLabel: "Visibility",
     kindLabel: "Type",
     kindPermanent: "Permanent Circle · no end date",
-    kindChallenge: "45-Day Challenge · with a start and an end date",
+    kindChallenge: "Challenge · with a start date and day duration",
     kindLocked: "The type and dates cannot be changed after the circle is created.",
+    durationLabel: "Duration (days)",
+    durationHint: "Pick a preset or enter 1–365 days.",
+    durationPreset: "{days} days",
     startLabel: "Start date",
     endsHint: "Ends on {end}.",
     privateOption: "Private · in Explore (needs approval)",

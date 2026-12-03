@@ -89,6 +89,7 @@ describe("RLS: Projects", () => {
         publication: "terbit",
         title: "Solo Uji",
         block: { kind: "solo", packages: [] },
+        submission_rules: { minWords: 0, maxWords: 1000000, maxWorks: 1 },
       },
     ]);
     expect(made.error).toBeNull();
@@ -141,6 +142,15 @@ describe("RLS: Projects", () => {
       assigned_by: organizer.id,
     });
     expect(assign.error).toBeNull();
+
+    // Only registered participants may send a work (0025, RM-02).
+    const registered = await admin.from("project_registrations").insert({
+      slug: soloSlug,
+      user_id: writerA.id,
+      status: "terdaftar",
+      terms_version: "v1",
+    });
+    expect(registered.error).toBeNull();
 
     soloSubmissionId = randomUUID();
     const sub = await writerA.client.from("project_submissions").insert({
