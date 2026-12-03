@@ -6,7 +6,7 @@ Satu file per bagian PRD. **Edit file di folder ini**, lalu jalankan:
 python prd/gabung.py
 ```
 
-Perintah itu menghasilkan ulang `PRD RanahMenulis v0.2.md` di folder induk. File gabungan itu hanya untuk dibaca atau dikirim; jangan diedit langsung karena akan tertimpa.
+Perintah itu menghasilkan ulang `PRD RanahMenulis v0.2.md` di folder ini (`docs/prd/`). File gabungan itu hanya untuk dibaca atau dikirim; jangan diedit langsung karena akan tertimpa.
 
 | File | Isi |
 | --- | --- |
