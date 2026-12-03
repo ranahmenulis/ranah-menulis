@@ -34,8 +34,8 @@ function Sky({ nowMs }: { nowMs: number }) {
 /**
  * The anchor of Beranda (DESIGN.md 6.2, 7.10): a hero card over the sky of the writer's hour with
  * the document you were writing, drawn as its page. No ring: the side column already shows today's
- * progress; below xl, where that column follows the feed, one line carries the count. The one filled button sits
- * under it.
+ * progress; below xl, where that column follows the feed, one line carries the count. The one
+ * filled button sits inside the card, under the text (FB-0312-01).
  */
 function Continue({ data }: { data: StreakData }) {
   const t = useT().home.today;
@@ -43,50 +43,42 @@ function Continue({ data }: { data: StreakData }) {
   const locale = useLocale();
   const doc = data.lastDocument;
   return (
-    <div className="grid gap-4">
-      <div className={cn(heroCardClass, "grid items-center gap-6 md:min-h-48")}>
-        <Sky nowMs={data.nowMs} />
-        <div className="flex min-w-0 items-start gap-5">
-          {/* The wrapper sets the width: DocumentMark is w-full and cn() does not merge classes. */}
-          <div className="w-14 shrink-0 md:w-16">
-            <DocumentMark page={doc ?? { id: "baru", wordCount: 0 }} className="rm-cover-enter" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-ink-muted">{doc ? t.continue : t.firstPage}</p>
-            <p className="rm-rise-in mt-2 font-serif text-2xl leading-8 [overflow-wrap:anywhere] md:text-[30px] md:leading-10">
-              {doc ? doc.title || t.untitled : t.noDocument}
+    <div className={cn(heroCardClass, "grid items-center gap-6 md:min-h-48")}>
+      <Sky nowMs={data.nowMs} />
+      <div className="flex min-w-0 items-start gap-5">
+        {/* The wrapper sets the width: DocumentMark is w-full and cn() does not merge classes. */}
+        <div className="w-14 shrink-0 md:w-16">
+          <DocumentMark page={doc ?? { id: "baru", wordCount: 0 }} className="rm-cover-enter" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-ink-muted">{doc ? t.continue : t.firstPage}</p>
+          <p className="rm-rise-in mt-2 font-serif text-2xl leading-8 [overflow-wrap:anywhere] md:text-[30px] md:leading-10">
+            {doc ? doc.title || t.untitled : t.noDocument}
+          </p>
+          {doc && (
+            <p
+              className="rm-rise-in mt-2 text-sm text-ink-soft"
+              style={{ "--i": 1 } as CSSProperties}
+            >
+              {format(t.meta, {
+                words: formatNumber(doc.wordCount, locale),
+                changed: formatChanged(doc.updatedAt, data.nowMs, locale),
+              })}
             </p>
-            {doc && (
-              <p
-                className="rm-rise-in mt-2 text-sm text-ink-soft"
-                style={{ "--i": 1 } as CSSProperties}
-              >
-                {format(t.meta, {
-                  words: formatNumber(doc.wordCount, locale),
-                  changed: formatChanged(doc.updatedAt, data.nowMs, locale),
-                })}
-              </p>
-            )}
-            {data.target !== null && (
-              <p className="mt-2 text-sm text-ink-soft tabular-nums xl:hidden">
-                {format(p.todayWords, {
-                  words: formatNumber(data.todayWords, locale),
-                  target: formatNumber(data.target, locale),
-                })}
-              </p>
-            )}
-          </div>
+          )}
+          {data.target !== null && (
+            <p className="mt-2 text-sm text-ink-soft tabular-nums xl:hidden">
+              {format(p.todayWords, {
+                words: formatNumber(data.todayWords, locale),
+                target: formatNumber(data.target, locale),
+              })}
+            </p>
+          )}
+          <ButtonLink href={doc ? `/studio/${doc.id}` : "/studio/baru"} className="mt-4">
+            {doc ? t.continueButton : t.start}
+          </ButtonLink>
         </div>
       </div>
-      {doc ? (
-        <ButtonLink href={`/studio/${doc.id}`} className="justify-self-start">
-          {t.continueButton}
-        </ButtonLink>
-      ) : (
-        <ButtonLink href="/studio/baru" className="justify-self-start">
-          {t.start}
-        </ButtonLink>
-      )}
     </div>
   );
 }

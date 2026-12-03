@@ -389,6 +389,13 @@
     scrollbar-color: color-mix(in oklab, var(--ink-muted) 45%, transparent) transparent;
   }
 
+  /* No elastic overscroll on the page itself (FB-0312-02): on iOS WebKit a fixed bottom bar rides
+     the rubber band and ends up floating mid-screen above blank canvas. Dialogs keep their own
+     contain rule below. */
+  html {
+    overscroll-behavior-y: none;
+  }
+
   /* Scrolling inside a dialog or sheet never chains to the page behind it. */
   dialog {
     overscroll-behavior: contain;

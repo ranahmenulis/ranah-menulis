@@ -42,6 +42,14 @@ describe("TodayCard", () => {
     expect(screen.getByRole("link", { name: "Lanjutkan" }).getAttribute("href")).toBe("/studio/d1");
   });
 
+  it("keeps the continue button inside the hero card, not below it (FB-0312-01)", () => {
+    render(<TodayCard data={data()} showSteps={false} />);
+    const link = screen.getByRole("link", { name: "Lanjutkan" });
+    const card = screen.getByText(doc.title).closest("div.relative");
+    expect(card).not.toBeNull();
+    expect(card?.contains(link)).toBe(true);
+  });
+
   it("has exactly one filled button", () => {
     render(<TodayCard data={data()} showSteps={false} />);
     const filled = screen.getAllByRole("link").filter((a) => a.className.includes("bg-accent"));
