@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/provider";
-import { saveProfileDetailed } from "../account-store";
+import { saveProfileDetailed, type AccountPatch } from "../account-store";
 import type { SaveResult } from "../account-gateway";
 import { cleanProfile } from "../profile-validation";
 import { normalizeUsername } from "../validation";
@@ -15,7 +15,7 @@ import type { ProfileForm } from "./use-profile-form";
 export function useSaveProfile(form: ProfileForm) {
   const t = useT().account;
 
-  async function save(options?: { finish?: boolean }): Promise<{
+  async function save(options?: { finish?: boolean; prefs?: AccountPatch["prefs"] }): Promise<{
     result: SaveResult;
     problem: string | null;
   }> {

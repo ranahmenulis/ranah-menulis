@@ -60,7 +60,10 @@ export function createLiveAccount({ userId, gateway, read, write }: Deps): LiveA
           avatar = `${stored.url}?v=${Date.now()}`;
         }
       }
-      const after = mergeAccount(before, { profile: { ...profile, avatar } });
+      const after = mergeAccount(before, {
+        profile: { ...profile, avatar },
+        ...(options?.prefs ? { prefs: options.prefs } : {}),
+      });
       write(after);
       const result = await gateway.updateProfile(userId, {
         ...accountToUpdate(after),

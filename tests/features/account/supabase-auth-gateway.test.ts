@@ -89,8 +89,12 @@ describe("supabaseAuthGateway.continueWithGoogle", () => {
 describe("supabaseAuthGateway.signUp", () => {
   it("sends the email link to the callback, ending on the verified screen", async () => {
     auth.signUp.mockReturnValue(reply({ data: { user: { identities: [{}] }, session: null } }));
-    await gateway.signUp("a@b.id", "Rahasia123!", "/projects");
-    const redirect = new URL(auth.signUp.mock.calls[0][0].options.emailRedirectTo);
+    await gateway.signUp("a@b.id", "Rahasia123!", "/projects", {
+      termsAcceptedAt: "2026-12-03T10:00:00.000Z",
+      locale: "en",
+    });
+    const callOptions = auth.signUp.mock.calls[0][0].options;
+    const redirect = new URL(callOptions.emailRedirectTo);
     expect(redirect.pathname).toBe("/auth/callback");
     expect(redirect.searchParams.get("next")).toBe(
       "/verifikasi?lanjut=%2Fprojects&status=berhasil",
@@ -98,6 +102,10 @@ describe("supabaseAuthGateway.signUp", () => {
     expect(redirect.searchParams.get("fail")).toBe(
       "/verifikasi?lanjut=%2Fprojects&status=kedaluwarsa",
     );
+    expect(callOptions.data).toEqual({
+      terms_accepted_at: "2026-12-03T10:00:00.000Z",
+      locale: "en",
+    });
   });
 
   it("says whether the user is already signed in", async () => {

@@ -13,7 +13,7 @@ vi.mock("react", async (importOriginal) => ({
   cache: <T extends (...args: never[]) => unknown>(fn: T) => fn,
 }));
 
-import { hasChosenLocale } from "@/lib/i18n/server";
+import { getLocale, hasChosenLocale } from "@/lib/i18n/server";
 
 beforeEach(() => {
   cookieValue = undefined;
@@ -24,16 +24,20 @@ describe("hasChosenLocale", () => {
     expect(await hasChosenLocale()).toBe(false);
   });
 
-  it("is true once a supported language is stored", async () => {
+  it("is true once a supported language is stored in cookie or DB account", async () => {
     cookieValue = "en";
     expect(await hasChosenLocale()).toBe(true);
     cookieValue = "id";
     expect(await hasChosenLocale()).toBe(true);
+    cookieValue = undefined;
+    expect(await hasChosenLocale("en")).toBe(true);
+    expect(await getLocale("en")).toBe("en");
   });
 
   it("is false for a value that is not a supported language", async () => {
     cookieValue = "fr";
     expect(await hasChosenLocale()).toBe(false);
+    expect(await hasChosenLocale("fr")).toBe(false);
     cookieValue = "";
     expect(await hasChosenLocale()).toBe(false);
   });

@@ -2,6 +2,7 @@
 // JSX: `account-model.ts` is read on the server, so it may only import plain code.
 
 export const TOUR_IDS = [
+  "ecosystem",
   "notes",
   "streak",
   "statistics",
@@ -31,6 +32,7 @@ const GROUP_DETAIL = /^\/grup\/[^/]+\/?$/;
 
 /** In the order the Panduan menu lists them. */
 export const TOUR_ROUTES: readonly TourRoute[] = [
+  { id: "ecosystem", matches: (p) => p === "/beranda", start: "route" },
   { id: "notes", matches: (p) => p === "/studio", start: "route" },
   { id: "streak", matches: (p) => p === "/studio/streak", start: "route" },
   { id: "statistics", matches: (p) => p === "/studio/statistik", start: "route" },

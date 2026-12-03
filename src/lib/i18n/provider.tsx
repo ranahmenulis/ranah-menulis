@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useTransition, type ReactNode } from "react";
+import { saveAccount } from "@/features/account/account-store";
+import { useSession } from "@/lib/auth/session-context";
 import { DEFAULT_LOCALE, type Locale } from "./config";
 import { setLocale } from "./actions";
 import { id, type Dictionary } from "./dictionaries";
@@ -33,10 +35,17 @@ export function useLocale(): Locale {
   return useContext(I18nContext).locale;
 }
 
-/** Saves the language; the server re-renders the page in it. */
+/** Saves the language to the browser cookie (and to the signed-in account's DB prefs). */
 export function useChangeLocale(): { change: (next: Locale) => void; pending: boolean } {
   const [pending, start] = useTransition();
-  return { change: (next) => start(() => setLocale(next)), pending };
+  const session = useSession();
+  return {
+    change: (next) => {
+      if (session?.status === "user") saveAccount({ prefs: { locale: next } });
+      start(() => setLocale(next));
+    },
+    pending,
+  };
 }
 
 /** Fills `{name}` placeholders in a dictionary string. */

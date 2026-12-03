@@ -101,8 +101,29 @@ describe("SignUpForm", () => {
     enterEmail("baru@contoh.id");
     await finish("pendek", false);
     expect(screen.getByText("Kata sandi minimal 8 karakter.")).toBeTruthy();
-    expect(screen.getByText("Setujui ketentuan untuk melanjutkan.")).toBeTruthy();
+    expect(
+      screen.getByText("Setujui Terms of Service dan Community Guidelines untuk melanjutkan."),
+    ).toBeTruthy();
     expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it("renders clickable Terms of Service and Community Guidelines links on the consent checkbox", () => {
+    render(<SignUpForm />);
+    enterEmail("baru@contoh.id");
+    const box = screen.getByRole("checkbox") as HTMLInputElement;
+    expect(box.checked).toBe(false);
+
+    const tos = screen.getByRole("link", { name: "Terms of Service" });
+    const guidelines = screen.getByRole("link", { name: "Community Guidelines" });
+    expect(tos.getAttribute("href")).toBe("/syarat-ketentuan");
+    expect(tos.getAttribute("target")).toBe("_blank");
+    expect(guidelines.getAttribute("href")).toBe("/pedoman-komunitas");
+    expect(guidelines.getAttribute("target")).toBe("_blank");
+
+    // Clicking the legal links inside the label must not toggle the checkbox.
+    fireEvent.click(tos);
+    fireEvent.click(guidelines);
+    expect(box.checked).toBe(false);
   });
 
   it("asks for lowercase, uppercase, a number and a symbol", async () => {
@@ -133,6 +154,8 @@ describe("SignUpForm", () => {
     expect(account.profile.username).toBe("");
     expect(account.profile.genres).toEqual([]);
     expect(Number.isNaN(Date.parse(account.memberSince))).toBe(false);
+    expect(account.prefs.locale).toBe("id");
+    expect(Number.isNaN(Date.parse(account.prefs.termsAcceptedAt ?? ""))).toBe(false);
   });
 
   it("keeps the destination through verification", async () => {

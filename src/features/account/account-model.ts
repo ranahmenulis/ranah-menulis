@@ -13,6 +13,7 @@ import { GENRES, type Genre } from "@/features/community/types";
 import type { TargetChange } from "@/features/studio/streak";
 import { parseTargetChanges } from "@/features/studio/target-setting";
 import { mergeTours, parseTours, type Tours } from "@/features/tour/tour-state";
+import { isLocale, type Locale } from "@/lib/i18n/config";
 import { DEFAULT_TIME_ZONE, isTimeZone, type Country } from "./timezones";
 import {
   DEFAULT_WRITING_PREFERENCES,
@@ -46,6 +47,10 @@ export type AccountPrefs = {
   dailyTargets: TargetChange[];
   /** Which product tours were finished or skipped; a tour with no entry still opens by itself. */
   tours: Tours;
+  /** Preferred UI language synced across devices (`id` | `en`). */
+  locale?: Locale;
+  /** ISO timestamp when Terms of Service & Community Guidelines were accepted. */
+  termsAcceptedAt?: string;
 };
 
 export type Account = {
@@ -110,6 +115,37 @@ const isoOr = (value: unknown, fallback: string | null) =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+function parseAccountPrefs(f: Record<string, unknown>): AccountPrefs {
+  const d = DEFAULT_ACCOUNT;
+  const locale = isLocale(f.locale) ? f.locale : undefined;
+  const termsAcceptedAt = isoOr(f.termsAcceptedAt, null) ?? undefined;
+  return {
+    notifications: parseNotificationPrefs(f.notifications, f),
+    showStreak: flag(f.showStreak, d.prefs.showStreak),
+    writing: parseWritingPreferences(f.writing),
+    dailyTargets: parseTargetChanges(f.dailyTargets),
+    tours: parseTours(f.tours),
+    ...(locale ? { locale } : {}),
+    ...(termsAcceptedAt ? { termsAcceptedAt } : {}),
+  };
+}
+
+function mergeAccountPrefs(current: AccountPrefs, patch?: AccountPatch["prefs"]): AccountPrefs {
+  if (!patch) return current;
+  const locale = patch.locale && isLocale(patch.locale) ? patch.locale : current.locale;
+  const termsAcceptedAt = isoOr(patch.termsAcceptedAt, null) ?? current.termsAcceptedAt;
+  return {
+    ...current,
+    ...patch,
+    writing: { ...current.writing, ...patch.writing },
+    notifications: mergeNotificationPrefs(current.notifications, patch.notifications),
+    dailyTargets: patch.dailyTargets ?? current.dailyTargets,
+    tours: mergeTours(current.tours, patch.tours),
+    ...(locale ? { locale } : {}),
+    ...(termsAcceptedAt ? { termsAcceptedAt } : {}),
+  };
+}
+
 /** Reads storage defensively: a broken or old value falls back field by field, never throws. */
 export function parseAccount(raw: string | null): Account {
   let data: unknown;
@@ -145,13 +181,7 @@ export function parseAccount(raw: string | null): Account {
           : null,
       isPrivate: flag(p.isPrivate, false),
     },
-    prefs: {
-      notifications: parseNotificationPrefs(f.notifications, f),
-      showStreak: flag(f.showStreak, d.prefs.showStreak),
-      writing: parseWritingPreferences(f.writing),
-      dailyTargets: parseTargetChanges(f.dailyTargets),
-      tours: parseTours(f.tours),
-    },
+    prefs: parseAccountPrefs(f),
   };
 }
 
@@ -163,16 +193,6 @@ export function mergeAccount(current: Account, patch: AccountPatch): Account {
     passwordChangedAt:
       patch.passwordChangedAt === undefined ? current.passwordChangedAt : patch.passwordChangedAt,
     profile: { ...current.profile, ...patch.profile },
-    prefs: {
-      ...current.prefs,
-      ...patch.prefs,
-      writing: { ...current.prefs.writing, ...patch.prefs?.writing },
-      notifications: mergeNotificationPrefs(
-        current.prefs.notifications,
-        patch.prefs?.notifications,
-      ),
-      dailyTargets: patch.prefs?.dailyTargets ?? current.prefs.dailyTargets,
-      tours: mergeTours(current.prefs.tours, patch.prefs?.tours),
-    },
+    prefs: mergeAccountPrefs(current.prefs, patch.prefs),
   };
 }

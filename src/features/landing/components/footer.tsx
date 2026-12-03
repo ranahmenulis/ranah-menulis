@@ -7,6 +7,8 @@ import {
 import type { ReactNode } from "react";
 import { Wordmark } from "@/components/ui/logo";
 import { TextLink } from "@/components/ui/text-link";
+import { COMMUNITY_GUIDELINES_HREF, TERMS_HREF } from "@/features/legal/routes";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/features/support/support-contact";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Wrap } from "./layout";
 
@@ -102,19 +104,17 @@ export function Footer({ copy }: { copy: Copy }) {
                   {f.faq}
                 </a>
               </li>
-              {/* The Kontak page does not exist yet; required before launch. */}
               <li>
-                <TextLink href="/kontak" className={link}>
+                <a href={SUPPORT_MAILTO} className={link} title={SUPPORT_EMAIL}>
                   {f.contact}
-                </TextLink>
+                </a>
               </li>
             </Column>
           </nav>
         </div>
         <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-6 text-xs text-ink-muted">
           <span>{f.copyright}</span>
-          {/* Neither legal page exists yet; both are required before launch. */}
-          <span className="flex items-center gap-3 sm:ml-auto">
+          <span className="flex flex-wrap items-center gap-3 sm:ml-auto">
             <TextLink
               href="/kebijakan-privasi"
               className="lp-link text-xs text-ink-muted hover:text-ink"
@@ -122,9 +122,16 @@ export function Footer({ copy }: { copy: Copy }) {
               {f.privacy}
             </TextLink>
             <span aria-hidden>|</span>
-            <span className="text-ink-faint" title={f.soon}>
+            <TextLink href={TERMS_HREF} className="lp-link text-xs text-ink-muted hover:text-ink">
               {f.terms}
-            </span>
+            </TextLink>
+            <span aria-hidden>|</span>
+            <TextLink
+              href={COMMUNITY_GUIDELINES_HREF}
+              className="lp-link text-xs text-ink-muted hover:text-ink"
+            >
+              {f.guidelines}
+            </TextLink>
           </span>
         </div>
       </Wrap>

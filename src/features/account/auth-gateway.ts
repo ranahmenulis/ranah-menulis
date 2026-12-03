@@ -1,3 +1,10 @@
+import type { Locale } from "@/lib/i18n/config";
+
+export type SignUpMeta = {
+  termsAcceptedAt?: string;
+  locale?: Locale;
+};
+
 /**
  * What the account screens ask of the sign-in system. Supabase Auth in the app
  * (`supabase-auth-gateway.ts`); component tests install an in-memory one (`src/test`). Screens never
@@ -26,7 +33,12 @@ export type DeleteAccountResult = { ok: true } | { ok: false; reason: "failed" }
 export type AuthGateway = {
   signIn(email: string, password: string): Promise<SignInResult>;
   /** `next` is where the reader was heading; it is kept through the email link. */
-  signUp(email: string, password: string, next?: string | null): Promise<SignUpResult>;
+  signUp(
+    email: string,
+    password: string,
+    next?: string | null,
+    meta?: SignUpMeta,
+  ): Promise<SignUpResult>;
   resendVerification(email: string, next?: string | null): Promise<SendResult>;
   requestPasswordReset(email: string): Promise<SendResult>;
   /** Needs the recovery session that the email link opens. */

@@ -42,6 +42,7 @@ describe("settleTour and mergeTours", () => {
 
 describe("dueTour", () => {
   it("opens the tour of the page the reader reached for the first time", () => {
+    expect(dueTour("/beranda", {}, none, none)).toBe("ecosystem");
     expect(dueTour("/studio", {}, none, none)).toBe("notes");
     expect(dueTour("/studio/streak", {}, none, none)).toBe("streak");
     expect(dueTour("/studio/statistik", {}, none, none)).toBe("statistics");
@@ -51,7 +52,7 @@ describe("dueTour", () => {
   });
 
   it("is quiet on pages with no tour and on sub pages of a tour page", () => {
-    expect(dueTour("/beranda", {}, none, none)).toBeNull();
+    expect(dueTour("/tersimpan", {}, none, none)).toBeNull();
     expect(dueTour("/studio/baru", {}, none, none)).toBeNull();
     expect(dueTour("/projects/kelas-cerpen", {}, none, none)).toBeNull();
     expect(dueTour("/grup/undangan/abc", {}, none, none)).toBeNull();
@@ -67,7 +68,7 @@ describe("dueTour", () => {
     expect(dueTour("/grup/g1", {}, none, none)).toBeNull();
     expect(dueTour("/grup/g1", {}, asked("leaderboard"), none)).toBe("leaderboard");
     expect(dueTour("/grup", {}, asked("leaderboard"), none)).toBe("circle");
-    expect(dueTour("/beranda", {}, asked("leaderboard"), none)).toBeNull();
+    expect(dueTour("/tersimpan", {}, asked("leaderboard"), none)).toBeNull();
   });
 });
 
@@ -75,11 +76,13 @@ describe("tourOfPage", () => {
   it("names the tour that belongs to the page, for the menu to list first", () => {
     expect(tourOfPage("/studio/streak")).toBe("streak");
     expect(tourOfPage("/grup/g1")).toBe("leaderboard");
-    expect(tourOfPage("/beranda")).toBeNull();
+    expect(tourOfPage("/beranda")).toBe("ecosystem");
+    expect(tourOfPage("/tersimpan")).toBeNull();
   });
 
   it("covers every tour exactly once", () => {
     const pages = [
+      "/beranda",
       "/studio",
       "/studio/streak",
       "/studio/statistik",

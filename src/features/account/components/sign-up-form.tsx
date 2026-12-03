@@ -3,9 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckChoice } from "@/components/ui/choice";
 import { TextLink } from "@/components/ui/text-link";
-import { format, useT } from "@/lib/i18n/provider";
+import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { useAuthGateway } from "../auth-gateway-context";
 import { rememberPendingEmail } from "../pending-email";
 import { NEXT_PARAM, ONBOARDING_HREF, SIGN_IN_HREF, VERIFY_HREF, withNext } from "../redirect";
@@ -14,6 +13,7 @@ import { PromisesAside } from "./auth-aside";
 import { AuthPage } from "./auth-frame";
 import { EmailField, focusFirst } from "./email-field";
 import { GoogleButton, OrDivider } from "./google-button";
+import { LegalConsentField, LegalConsentLinks } from "./legal-consent";
 import { PasswordField } from "./password-field";
 import { PasswordRules } from "./password-rules";
 
@@ -37,6 +37,7 @@ function FailureNote({ failure }: { failure: "password" | "limit" | "network" | 
  */
 export function SignUpForm() {
   const t = useT().account;
+  const locale = useLocale();
   const router = useRouter();
   const next = useSearchParams().get(NEXT_PARAM);
   const [step, setStep] = useState<"email" | "password">("email");
@@ -80,7 +81,10 @@ export function SignUpForm() {
     if (problems.length) return focusFirst(problems);
     setBusy(true);
     setFailure(null);
-    const result = await gateway.signUp(email.trim(), password, next);
+    const result = await gateway.signUp(email.trim(), password, next, {
+      termsAcceptedAt: new Date().toISOString(),
+      locale,
+    });
     setBusy(false);
     if (!result.ok) {
       if (result.reason === "exists") return toEmailTaken();
@@ -132,7 +136,13 @@ export function SignUpForm() {
         <>
           {gateway.continueWithGoogle && (
             <div className="grid gap-5">
-              <GoogleButton mode="signUp" onPress={google} />
+              <div className="grid gap-2">
+                <GoogleButton mode="signUp" onPress={google} />
+                <p className="text-xs text-ink-muted">
+                  {t.signUp.googleNoticeBefore}
+                  <LegalConsentLinks />
+                </p>
+              </div>
               <OrDivider />
             </div>
           )}
@@ -173,20 +183,11 @@ export function SignUpForm() {
             hint={<PasswordRules value={password} />}
             error={passwordError && t.errors[passwordError]}
           />
-          <div className="grid gap-2">
-            <CheckChoice
-              id="agree"
-              checked={agreed}
-              onChange={(event) => setAgreed(event.target.checked)}
-              aria-invalid={agreeError || undefined}
-              label={t.signUp.agree}
-            />
-            {agreeError && (
-              <p role="alert" className="text-sm text-danger">
-                {t.errors.agreeRequired}
-              </p>
-            )}
-          </div>
+          <LegalConsentField
+            checked={agreed}
+            error={agreeError}
+            onChange={(checked) => setAgreed(checked)}
+          />
           <div className="grid gap-3">
             <FailureNote failure={failure} />
             <Button type="submit" disabled={busy} loading={busy}>

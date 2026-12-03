@@ -7,7 +7,7 @@ describe("tour copy", () => {
   it.each(["id", "en"] as const)("has the same number of steps and icons in %s", (locale) => {
     for (const id of TOUR_IDS) {
       const { steps } = dictionaries[locale].tour.items[id];
-      expect(steps.length, id).toBeGreaterThanOrEqual(3);
+      expect(steps.length, id).toBeGreaterThanOrEqual(id === "ecosystem" ? 1 : 3);
       expect(steps.length, id).toBe(TOUR_ICONS[id].length);
       for (const step of steps) {
         expect(step.title.trim(), id).not.toBe("");

@@ -57,4 +57,6 @@ export const titles = {
   dashboard: "Dasbor",
   dashboardClass: "Dasbor kelas",
   dashboardSolo: "Dasbor penerbitan",
+  communityGuidelines: "Pedoman Komunitas",
+  termsOfService: "Syarat & Ketentuan",
 };

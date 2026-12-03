@@ -160,4 +160,39 @@ describe("AuthProvider", () => {
     unmount();
     expect(readAccount().profile.name).not.toBe("Laras");
   });
+
+  it("syncs DB prefs.locale into the browser cookie on a new device and persists an existing cookie into DB", async () => {
+    // 1) New device (no cookie), DB has locale "en" -> populates cookie without extra DB write.
+    document.cookie = "locale=; max-age=0; path=/";
+    const api = gateway("ok");
+    const withLocale = userSnapshot("Laras");
+    withLocale.account = {
+      ...withLocale.account!,
+      prefs: { ...withLocale.account!.prefs, locale: "en" },
+    };
+    const { unmount } = render(
+      <AuthProvider snapshot={withLocale} gateway={api}>
+        <Probe />
+      </AuthProvider>,
+    );
+    expect(document.cookie).toContain("locale=en");
+    expect(api.updateProfile).not.toHaveBeenCalled();
+    unmount();
+
+    // 2) Device already chose "en" in cookie before login, DB missing -> saves to DB.
+    document.cookie = "locale=en; path=/";
+    const api2 = gateway("ok");
+    await act(async () => {
+      render(
+        <AuthProvider snapshot={userSnapshot("Laras")} gateway={api2}>
+          <Probe />
+        </AuthProvider>,
+      );
+    });
+    expect(api2.updateProfile).toHaveBeenCalledTimes(1);
+    expect(api2.updateProfile.mock.calls[0]?.[1]).toMatchObject({
+      prefs: expect.objectContaining({ locale: "en" }),
+    });
+    document.cookie = "locale=; max-age=0; path=/";
+  });
 });

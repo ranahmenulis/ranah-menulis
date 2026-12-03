@@ -60,7 +60,10 @@ export type LiveAccount = {
    * Saves the whole profile form: a changed photo goes to storage first, then the fields. With
    * `finish` the profile is also marked finished (Mulai).
    */
-  saveProfile(profile: AccountProfile, options?: { finish?: boolean }): Promise<SaveResult>;
+  saveProfile(
+    profile: AccountProfile,
+    options?: { finish?: boolean; prefs?: AccountPatch["prefs"] },
+  ): Promise<SaveResult>;
 };
 
 let live: LiveAccount | null = null;
@@ -122,9 +125,11 @@ export async function saveAccountAsync(patch: AccountPatch): Promise<boolean> {
  */
 export function saveProfileDetailed(
   profile: AccountProfile,
-  options?: { finish?: boolean },
+  options?: { finish?: boolean; prefs?: AccountPatch["prefs"] },
 ): Promise<SaveResult> {
-  return live ? live.saveProfile(profile, options) : saveAccountDetailed({ profile });
+  return live
+    ? live.saveProfile(profile, options)
+    : saveAccountDetailed({ profile, ...(options?.prefs ? { prefs: options.prefs } : {}) });
 }
 
 /** Back to the dummy reader (sign-up starts a fresh account, deleting one ends it). */

@@ -171,7 +171,10 @@ describe("Daftar with a real sign-in system", () => {
     mount(<SignUpForm />, auth);
     toPassword();
     await finish();
-    expect(auth.signUp).toHaveBeenCalledWith("baru@contoh.id", "Rahasia123!", "/projects");
+    expect(auth.signUp).toHaveBeenCalledWith("baru@contoh.id", "Rahasia123!", "/projects", {
+      locale: "id",
+      termsAcceptedAt: expect.any(String),
+    });
     expect(readPendingEmail()).toBe("baru@contoh.id");
     expect(nav.push).toHaveBeenCalledWith("/verifikasi?lanjut=%2Fprojects");
   });

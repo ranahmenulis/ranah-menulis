@@ -170,4 +170,18 @@ describe("RLS: profiles", () => {
     const badCountry = await a.client.from("profiles").update({ country: "US" }).eq("id", a.id);
     expect(badCountry.error).not.toBeNull();
   });
+
+  it("syncs locale and terms_accepted_at from signup user_metadata into profiles.prefs", async () => {
+    const termsAt = "2026-12-03T10:00:00.000Z";
+    const c = await createTestUser("signup-prefs", {
+      locale: "en",
+      terms_accepted_at: termsAt,
+    });
+    const own = await c.client.from("profiles").select("prefs").eq("id", c.id).single();
+    expect(own.error).toBeNull();
+    expect(own.data?.prefs).toEqual({ locale: "en", termsAcceptedAt: termsAt });
+
+    const other = await a.client.from("profiles").select("prefs").eq("id", c.id);
+    expect(other.data ?? []).toHaveLength(0);
+  });
 });

@@ -97,6 +97,29 @@ describe("mergeAccount", () => {
     expect(mergeAccount(changed, { passwordChangedAt: null }).passwordChangedAt).toBeNull();
     expect(mergeAccount(changed, {}).passwordChangedAt).toBe("2026-11-16T00:00:00Z");
   });
+
+  it("parses and merges locale and termsAcceptedAt in prefs, ignoring invalid values", () => {
+    const parsed = parseAccount(
+      JSON.stringify({
+        prefs: {
+          locale: "en",
+          termsAcceptedAt: "2026-12-03T10:00:00.000Z",
+        },
+      }),
+    );
+    expect(parsed.prefs.locale).toBe("en");
+    expect(parsed.prefs.termsAcceptedAt).toBe("2026-12-03T10:00:00.000Z");
+
+    const invalid = parseAccount(
+      JSON.stringify({ prefs: { locale: "fr", termsAcceptedAt: "not-a-date" } }),
+    );
+    expect(invalid.prefs.locale).toBeUndefined();
+    expect(invalid.prefs.termsAcceptedAt).toBeUndefined();
+
+    const updated = mergeAccount(parsed, { prefs: { locale: "id" } });
+    expect(updated.prefs.locale).toBe("id");
+    expect(updated.prefs.termsAcceptedAt).toBe("2026-12-03T10:00:00.000Z");
+  });
 });
 
 describe("saveAccount and resetAccount", () => {

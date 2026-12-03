@@ -58,4 +58,6 @@ export const titles: typeof source = {
   dashboard: "Dashboard",
   dashboardClass: "Class dashboard",
   dashboardSolo: "Publishing dashboard",
+  communityGuidelines: "Community Guidelines",
+  termsOfService: "Terms of Service",
 };

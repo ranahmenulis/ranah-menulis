@@ -18,10 +18,11 @@ beforeEach(() => {
   nav.push.mockReset();
   nav.search = "";
   localStorage.clear();
-  // What sign-up leaves behind: an account with an empty profile.
+  // What email sign-up leaves behind: an account with an empty profile and terms already accepted.
   saveAccount({
     email: "baru@contoh.id",
     profile: { name: "", username: "", bio: "", genres: [], avatar: null },
+    prefs: { termsAcceptedAt: "2026-12-03T00:00:00.000Z" },
   });
 });
 afterEach(() => {
@@ -92,6 +93,30 @@ describe("OnboardingView", () => {
     type("Username", "laras_ayu");
     await submit();
     expect(nav.push).toHaveBeenCalledWith("/beranda");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("requires accepting Terms & Community Guidelines on /mulai when not yet recorded (e.g. Google sign-up)", async () => {
+    resetAccount();
+    saveAccount({
+      email: "google@contoh.id",
+      profile: { name: "", username: "", bio: "", genres: [], avatar: null },
+    });
+    wrap(<OnboardingView />);
+    type("Nama", "Laras");
+    type("Username", "laras_ayu");
+    await submit();
+    expect(
+      screen.getByText("Setujui Terms of Service dan Community Guidelines untuk melanjutkan."),
+    ).toBeTruthy();
+    expect(nav.push).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("checkbox"));
+    await submit();
+    expect(nav.push).toHaveBeenCalledWith("/beranda");
+    const account = saved();
+    expect(Number.isNaN(Date.parse(account.prefs.termsAcceptedAt ?? ""))).toBe(false);
+    expect(account.prefs.locale).toBe("id");
   });
 
   it("refuses a photo that is the wrong type or too large, and keeps the form", () => {

@@ -148,10 +148,17 @@ describe("footer", () => {
     );
   });
 
-  it("keeps pages that do not exist yet visible but not linked", () => {
+  it("links support contact and legal documents while keeping planned pages unlinked", () => {
     render(<Footer copy={landing} />);
     expect(screen.queryByRole("link", { name: "Pusat Bantuan" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Syarat & Ketentuan" })).toBeNull();
-    expect(screen.getByText("Syarat & Ketentuan")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Kontak" }).getAttribute("href")).toBe(
+      "mailto:support@ranahmenulis.com",
+    );
+    expect(screen.getByRole("link", { name: "Syarat & Ketentuan" }).getAttribute("href")).toBe(
+      "/syarat-ketentuan",
+    );
+    expect(screen.getByRole("link", { name: "Community Guidelines" }).getAttribute("href")).toBe(
+      "/pedoman-komunitas",
+    );
   });
 });

@@ -1,6 +1,6 @@
 import { withoutSampleMe, writingGroups } from "@/features/community/groups/group-store";
 import { DEFAULT_ACCOUNT, resetAccount, saveAccount } from "@/features/account/account-store";
-import type { AuthGateway } from "@/features/account/auth-gateway";
+import type { AuthGateway, SignUpMeta } from "@/features/account/auth-gateway";
 import { countryForZone, deviceTimeZone } from "@/features/account/timezones";
 import { setViewer } from "@/lib/viewer";
 
@@ -16,7 +16,7 @@ import { setViewer } from "@/lib/viewer";
  */
 const localPart = (email: string) => email.trim().toLowerCase().split("@")[0] ?? "";
 
-function startAccount(email: string) {
+function startAccount(email: string, meta?: SignUpMeta) {
   const zone = deviceTimeZone();
   resetAccount();
   writingGroups.write(withoutSampleMe(writingGroups.read()));
@@ -34,6 +34,14 @@ function startAccount(email: string) {
       timeZone: zone,
       country: countryForZone(zone),
     },
+    ...(meta?.termsAcceptedAt || meta?.locale
+      ? {
+          prefs: {
+            ...(meta.termsAcceptedAt ? { termsAcceptedAt: meta.termsAcceptedAt } : {}),
+            ...(meta.locale ? { locale: meta.locale } : {}),
+          },
+        }
+      : {}),
   });
 }
 
@@ -47,9 +55,9 @@ export const memoryAuthGateway: AuthGateway = {
     setViewer("masuk");
     return { ok: true, onboarded: true };
   },
-  async signUp(email) {
+  async signUp(email, _password, _next, meta) {
     if (taken(email)) return { ok: false, reason: "exists" };
-    startAccount(email);
+    startAccount(email, meta);
     return { ok: true, verified: false };
   },
   async resendVerification() {

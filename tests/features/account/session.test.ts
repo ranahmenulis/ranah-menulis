@@ -118,4 +118,27 @@ describe("readSession", () => {
     db.fail = true;
     expect((await readSession()).session.status).toBe("guest");
   });
+
+  it("reads locale and termsAcceptedAt from profiles.prefs and falls back to user_metadata", async () => {
+    db.profile = {
+      data: { ...PROFILE, prefs: { locale: "en", termsAcceptedAt: "2026-12-03T09:00:00.000Z" } },
+    };
+    const fromProfile = await readSession();
+    expect(fromProfile.account?.prefs.locale).toBe("en");
+    expect(fromProfile.account?.prefs.termsAcceptedAt).toBe("2026-12-03T09:00:00.000Z");
+
+    db.profile = { data: { ...PROFILE, prefs: {} } };
+    db.claims = {
+      data: {
+        claims: {
+          sub: "u1",
+          email: "u1@contoh.id",
+          user_metadata: { locale: "id", terms_accepted_at: "2026-12-03T09:30:00.000Z" },
+        },
+      },
+    };
+    const fromMeta = await readSession();
+    expect(fromMeta.account?.prefs.locale).toBe("id");
+    expect(fromMeta.account?.prefs.termsAcceptedAt).toBe("2026-12-03T09:30:00.000Z");
+  });
 });

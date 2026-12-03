@@ -53,10 +53,20 @@ describe("SettingsView", () => {
       "Privasi",
       "Notifikasi",
       "Keamanan",
+      "Tentang RanahMenulis",
       "Zona bahaya",
     ]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeTruthy();
     }
+    expect(screen.getByRole("link", { name: "Baca pedoman" }).getAttribute("href")).toBe(
+      "/pedoman-komunitas?dari=pengaturan",
+    );
+    expect(screen.getByRole("link", { name: "Baca ketentuan" }).getAttribute("href")).toBe(
+      "/syarat-ketentuan?dari=pengaturan",
+    );
+    expect(
+      screen.getByRole("link", { name: "support@ranahmenulis.com" }).getAttribute("href"),
+    ).toBe("mailto:support@ranahmenulis.com");
   });
 
   it("starts on the saved profile and shows the email as verified and read-only", () => {
@@ -274,5 +284,15 @@ describe("SettingsView, danger zone", () => {
       fireEvent.click(screen.getAllByRole("button", { name: "Keluar" })[0]);
     });
     expect(nav.push).toHaveBeenCalledWith("/masuk");
+  });
+
+  it("records Terms & Community Guidelines acceptance from Tentang RanahMenulis when missing", async () => {
+    wrap(<SettingsView />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Setujui sekarang" }));
+    });
+    expect(Number.isNaN(Date.parse(saved().prefs.termsAcceptedAt ?? ""))).toBe(false);
+    expect(screen.getByText("Disetujui")).toBeTruthy();
+    expect(screen.getByText(/Disetujui pada/)).toBeTruthy();
   });
 });

@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/text-link";
+import { COMMUNITY_GUIDELINES_HREF } from "@/features/legal/routes";
 import { cn } from "@/lib/cn";
 import { format, useT } from "@/lib/i18n/provider";
 import { TOUR_ICONS } from "../tour-icons";
@@ -78,6 +80,19 @@ export function TourDialog({ id, onDone }: Props) {
         >
           {current.body}
         </p>
+        {id === "ecosystem" && (
+          <div>
+            <TextLink
+              href={COMMUNITY_GUIDELINES_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              prose
+              className="text-sm font-medium text-accent-ink"
+            >
+              {t.controls.readGuidelines}
+            </TextLink>
+          </div>
+        )}
         <span className="sr-only" aria-live="polite">
           {format(t.controls.announce, {
             current: String(step + 1),
@@ -90,9 +105,11 @@ export function TourDialog({ id, onDone }: Props) {
           <Button variant="text" className="mr-auto" onClick={() => onDone("skipped")}>
             {t.controls.skip}
           </Button>
-          <Button variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
-            {t.controls.back}
-          </Button>
+          {total > 1 && (
+            <Button variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
+              {t.controls.back}
+            </Button>
+          )}
           <Button ref={next} onClick={() => (last ? onDone("completed") : setStep(step + 1))}>
             {last ? t.controls.finish : t.controls.next}
           </Button>

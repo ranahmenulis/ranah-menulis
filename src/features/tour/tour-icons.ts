@@ -17,6 +17,7 @@ import {
   Notebook,
   PencilSimpleLine,
   PlusCircle,
+  ShieldCheck,
   SquaresFour,
   Swap,
   Target,
@@ -28,6 +29,7 @@ import type { TourId } from "./tour-state";
 
 /** One icon per step, in the order of the steps in the dictionary (a test keeps the counts equal). */
 export const TOUR_ICONS: Record<TourId, readonly Icon[]> = {
+  ecosystem: [ShieldCheck],
   notes: [Notebook, PencilSimpleLine, Keyboard, FolderSimple, MagnifyingGlass],
   streak: [Flame, Target, CheckCircle, CalendarBlank],
   statistics: [ChartBar, ChartLineUp, CalendarBlank],

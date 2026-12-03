@@ -198,6 +198,7 @@ export const landing = {
     contact: "Kontak",
     privacy: "Kebijakan Privasi",
     terms: "Syarat & Ketentuan",
+    guidelines: "Community Guidelines",
     soon: "Segera tersedia",
     social: "Media sosial",
     copyright: "© 2026 RanahMenulis. All rights reserved.",

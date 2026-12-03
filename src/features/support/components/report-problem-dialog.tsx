@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CheckChoice } from "@/components/ui/choice";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Select, Textarea, describedBy } from "@/components/ui/field";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "../support-contact";
 import { formatNumber } from "@/lib/i18n/format";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { readContext } from "../bug-report-context";
@@ -190,6 +191,13 @@ export function ReportProblemDialog({ onClose }: { onClose: () => void }) {
           </dl>
         )}
         <p className="text-xs text-ink-muted">{t.privacy}</p>
+        <p className="text-xs text-ink-muted">
+          {t.directContact}{" "}
+          <a href={SUPPORT_MAILTO} className="font-medium text-ink underline">
+            {SUPPORT_EMAIL}
+          </a>
+          .
+        </p>
       </div>
     </Dialog>
   );

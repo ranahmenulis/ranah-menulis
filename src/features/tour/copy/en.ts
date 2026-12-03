@@ -9,6 +9,7 @@ export const tour: typeof source = {
     skip: "Skip",
     progress: "{current}/{total}",
     announce: "Step {current} of {total}: {title}",
+    readGuidelines: "Read Community Guidelines",
   },
   picker: {
     title: "Guide",
@@ -23,6 +24,16 @@ export const tour: typeof source = {
     status: { completed: "Done", skipped: "Skipped", new: "Not seen yet" },
   },
   items: {
+    ecosystem: {
+      name: "Keeping RanahMenulis healthy",
+      summary: "A quick reminder to protect our shared writing space.",
+      steps: [
+        {
+          title: "Help keep RanahMenulis healthy",
+          body: "Let us grow together respectfully: welcome differing views, keep your work original, avoid spam or unapproved external promotion, and protect fellow writers' privacy.",
+        },
+      ],
+    },
     notes: {
       name: "Studio: creating a manuscript",
       summary: "Write, save, and manage your manuscripts.",

@@ -7,6 +7,7 @@ export const tour = {
     skip: "Lewati",
     progress: "{current}/{total}",
     announce: "Langkah {current} dari {total}: {title}",
+    readGuidelines: "Baca Community Guidelines",
   },
   picker: {
     title: "Panduan",
@@ -21,6 +22,16 @@ export const tour = {
     status: { completed: "Selesai", skipped: "Dilewati", new: "Belum dilihat" },
   },
   items: {
+    ecosystem: {
+      name: "Menjaga ekosistem RanahMenulis",
+      summary: "Pedoman singkat agar ruang menulis tetap sehat.",
+      steps: [
+        {
+          title: "Jaga ekosistem RanahMenulis",
+          body: "Mari jaga ruang tumbuh ini bersama: saling menghargai pendapat, menjaga orisinalitas karya, tidak melakukan spam atau promosi eksternal tanpa izin, serta menghormati privasi sesama penulis.",
+        },
+      ],
+    },
     notes: {
       name: "Studio: membuat naskah",
       summary: "Menulis, menyimpan, dan mengelola naskah.",

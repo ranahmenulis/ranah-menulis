@@ -27,6 +27,7 @@ export const support: typeof source = {
       browser: "Browser",
     },
     privacy: "Administrators read the report and see your name so the team can reach you.",
+    directContact: "Need to reach us directly? Email",
     cancel: "Cancel",
     send: "Send report",
     close: "Close",

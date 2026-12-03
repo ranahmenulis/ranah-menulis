@@ -11,6 +11,7 @@ import { useAccount } from "../../account-store";
 import { useAuthGateway } from "../../auth-gateway-context";
 import { useHydrated } from "../../hooks/use-hydrated";
 import { SIGN_IN_HREF } from "../../redirect";
+import { AboutSection } from "./about-section";
 import { DangerSection } from "./danger-section";
 import { GuestNotice } from "./guest-notice";
 import { PersonalSection } from "./personal-section";
@@ -63,6 +64,7 @@ export function SettingsView() {
             <WritingSection prefs={account.prefs.writing} />
             <PreferenceSections prefs={account.prefs} isPrivate={account.profile.isPrivate} />
             <SecuritySection account={account} />
+            <AboutSection />
             <DangerSection />
             {/* Phones and tablets have no section menu, so Keluar sits at the end. */}
             <div className="lg:hidden">{signOutButton}</div>

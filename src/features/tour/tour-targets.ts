@@ -8,6 +8,7 @@ import type { TourId } from "./tour-state";
  * also falls back to the middle, so no step can get stuck.
  */
 export const TOUR_TARGETS: Record<TourId, readonly (string | null)[]> = {
+  ecosystem: [null],
   notes: ["studio-tabs", "write", null, "works-list", "studio-search"],
   streak: ["streak-hero", "streak-target", "streak-progress", "streak-calendar"],
   statistics: ["stats-total", "stats-chart", "stats-period"],

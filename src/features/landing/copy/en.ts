@@ -182,6 +182,7 @@ export const landing: typeof source = {
     contact: "Contact",
     privacy: "Privacy Policy",
     terms: "Terms & Conditions",
+    guidelines: "Community Guidelines",
     soon: "Coming soon",
     social: "Social media",
     copyright: "© 2026 RanahMenulis. All rights reserved.",

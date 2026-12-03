@@ -39,10 +39,18 @@ export type TestUser = { id: string; email: string; client: SupabaseClient };
 const created: string[] = [];
 
 /** Creates a confirmed user (the profile row comes from the on_auth_user_created trigger). */
-export async function createTestUser(label: string): Promise<TestUser> {
+export async function createTestUser(
+  label: string,
+  userMetadata?: Record<string, unknown>,
+): Promise<TestUser> {
   const email = `rls-test-${label}-${randomUUID().slice(0, 8)}@example.com`;
   const password = `Aa1-${randomUUID()}`;
-  const made = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const made = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    ...(userMetadata ? { user_metadata: userMetadata } : {}),
+  });
   if (made.error || !made.data.user) throw new Error(`createUser failed: ${made.error?.message}`);
   const id = made.data.user.id;
   created.push(id);

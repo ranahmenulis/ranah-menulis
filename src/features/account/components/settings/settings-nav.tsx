@@ -3,6 +3,7 @@
 import {
   Bell,
   Eye,
+  Info,
   LockKey,
   PenNib,
   Translate,
@@ -29,6 +30,7 @@ export function SettingsNav({ footer }: { footer?: ReactNode }) {
     { id: "privacy", icon: Eye, label: settings.privacy.title },
     { id: "notifications", icon: Bell, label: settings.notifications.title },
     { id: "security", icon: LockKey, label: settings.security.title },
+    { id: "about", icon: Info, label: settings.about.title },
     { id: "danger", icon: Warning, label: settings.danger.title, danger: true },
   ];
   const [active, choose] = useActiveSection(items.map((item) => item.id));

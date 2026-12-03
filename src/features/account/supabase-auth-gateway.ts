@@ -65,12 +65,18 @@ export const supabaseAuthGateway: AuthGateway = {
       return { ok: false, reason: "network" };
     }
   },
-  async signUp(email, password, next) {
+  async signUp(email, password, next, meta) {
     try {
+      const userData: Record<string, string> = {};
+      if (meta?.termsAcceptedAt) userData.terms_accepted_at = meta.termsAcceptedAt;
+      if (meta?.locale) userData.locale = meta.locale;
       const { data, error } = await createClient().auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: verifyLink(next) },
+        options: {
+          emailRedirectTo: verifyLink(next),
+          ...(Object.keys(userData).length > 0 ? { data: userData } : {}),
+        },
       });
       if (error) {
         if (error.code === "user_already_exists") return { ok: false, reason: "exists" };

@@ -65,6 +65,23 @@ describe("TourProvider", () => {
     expect(screen.getByRole("dialog", { name: notes.steps[0].title })).toBeTruthy();
   });
 
+  it("opens the single-slide ecosystem onboarding reminder once on /beranda", () => {
+    path.value = "/beranda";
+    const { rerender } = render(app());
+    settle();
+    const eco = dictionaries.id.tour.items.ecosystem;
+    expect(screen.getByRole("dialog", { name: eco.steps[0].title })).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Baca Community Guidelines" }).getAttribute("href"),
+    ).toBe("/pedoman-komunitas");
+    expect(screen.queryByRole("button", { name: "Kembali" })).toBeNull();
+    click("Selesai");
+    expect(readAccount().prefs.tours.ecosystem).toBe("completed");
+    rerender(app({ ecosystem: "completed" }));
+    settle();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("remembers a finished tour on the account and does not open it again", () => {
     const { rerender } = render(app());
     settle();
@@ -91,7 +108,7 @@ describe("TourProvider", () => {
   });
 
   it("stays quiet on pages with no tour", () => {
-    path.value = "/beranda";
+    path.value = "/tersimpan";
     render(app());
     settle();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -139,7 +156,7 @@ describe("TourPickerDialog", () => {
     path.value = "/studio/streak";
     render(picker({ notes: "completed", post: "skipped" }));
     const rows = screen.getAllByRole("listitem");
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(8);
     expect(rows[0].textContent).toContain("Studio: Streak");
     expect(rows[0].textContent).toContain("Halaman ini");
     expect(screen.getByText(/Studio: membuat naskah/).closest("li")?.textContent).toContain(

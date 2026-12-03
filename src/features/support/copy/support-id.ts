@@ -25,6 +25,7 @@ export const support = {
       browser: "Peramban",
     },
     privacy: "Laporan dibaca Administrator dan memuat namamu supaya tim bisa menghubungimu.",
+    directContact: "Butuh bantuan lain? Hubungi kami di",
     cancel: "Batal",
     send: "Kirim laporan",
     close: "Tutup",

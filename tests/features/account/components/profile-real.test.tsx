@@ -85,12 +85,14 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Mulai with a signed-in account", () => {
-  const fill = () => {
+  const fill = (agree = true) => {
     type("Nama", "Laras Ayu");
     type("Username", "laras_ayu");
+    const box = screen.queryByRole("checkbox");
+    if (agree && box) fireEvent.click(box);
   };
 
-  it("saves the profile, marks it finished, and moves on to the destination", async () => {
+  it("saves the profile, marks it finished, records terms & locale, and moves on to the destination", async () => {
     nav.search = "lanjut=%2Fprojects";
     const gateway = accounts();
     mount(<OnboardingView />, gateway, auth());
@@ -101,12 +103,26 @@ describe("Mulai with a signed-in account", () => {
     expect(gateway.updateProfile.mock.calls[0]?.[1]).toMatchObject({
       display_name: "Laras Ayu",
       username: "laras_ayu",
+      prefs: expect.objectContaining({
+        locale: "id",
+        termsAcceptedAt: expect.any(String),
+      }),
     });
     expect(
       Number.isNaN(Date.parse(gateway.updateProfile.mock.calls[0]?.[1].onboarded_at ?? "")),
     ).toBe(false);
     expect(nav.refresh).toHaveBeenCalled();
     expect(nav.push).toHaveBeenCalledWith("/projects");
+  });
+
+  it("hides the terms checkbox on /mulai when already accepted at sign-up", () => {
+    const acc = emptyAccount("laras@contoh.id");
+    acc.prefs.termsAcceptedAt = "2026-12-03T10:00:00.000Z";
+    mount(<OnboardingView />, accounts(), auth(), {
+      session: { status: "user", userId: "u1", platformRoles: [] },
+      account: acc,
+    });
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
   it("stays put and marks the field when the username was taken meanwhile", async () => {
