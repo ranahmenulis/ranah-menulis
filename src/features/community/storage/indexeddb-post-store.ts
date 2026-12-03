@@ -1,5 +1,5 @@
 import type { Comment } from "../types";
-import type { Marks, PostStore, StoredPost } from "./post-store";
+import { COMMENT_TOMBSTONE, type Marks, type PostStore, type StoredPost } from "./post-store";
 
 const DB_NAME = "ranah-community";
 const DB_VERSION = 1;
@@ -79,6 +79,16 @@ export function createIndexedDbPostStore(): PostStore {
     listComments: () => getAll<Comment>(COMMENTS),
 
     putComment: (comment) => put(COMMENTS, comment),
+
+    async deleteComment(id, mode) {
+      const tx = (await db()).transaction(COMMENTS, "readwrite");
+      const store = tx.objectStore(COMMENTS);
+      const current = (await request(store.get(id))) as Comment | undefined;
+      if (!current) throw new Error("Comment not deleted");
+      if (mode === "remove") store.delete(id);
+      else store.put({ ...current, text: COMMENT_TOMBSTONE });
+      await done(tx);
+    },
 
     async listMarks() {
       const rows = await getAll<MarkRow>(MARKS);

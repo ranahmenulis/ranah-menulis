@@ -11,6 +11,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { formatAgo } from "../../format-time";
 import { AuthorLink } from "@/features/profile/author-link";
 import { authorOf } from "../../post-model";
+import { isDeletedComment } from "../../storage/post-store";
 import type { Comment } from "../../types";
 import { CommentText } from "./comment-text";
 
@@ -97,6 +98,19 @@ export function CommentItem(p: Props) {
   const t = useT().post.comment;
   const author = authorOf(comment.authorId);
 
+  // The author deleted it but others replied: keep the row so the replies stay under a parent.
+  if (isDeletedComment(comment)) {
+    return (
+      <p
+        className={cn(
+          "border-b border-line py-4 text-sm text-ink-muted italic",
+          reply && "ml-6 border-l pl-4",
+        )}
+      >
+        {t.deletedText}
+      </p>
+    );
+  }
   if (view === "hidden") {
     return <QuietRow text={t.hiddenText} action={t.hiddenAction} onAction={p.onShowAgain} />;
   }

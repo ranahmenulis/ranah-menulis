@@ -51,14 +51,15 @@ describe("RLS: profiles", () => {
     );
   });
 
-  it("withholds the bio of a private profile from everyone reading the public view", async () => {
+  it("withholds the bio of a private profile from everyone but its owner (and approved followers)", async () => {
     const res = await b.client
       .from("profiles")
       .update({ is_private: true })
       .eq("id", b.id)
       .select();
     expect(res.error).toBeNull();
-    for (const client of [anonClient(), a.client, b.client]) {
+    // Visitors and users who do not follow B see no bio (migration 0019 keeps it for the owner).
+    for (const client of [anonClient(), a.client]) {
       const seen = await client
         .from("public_profiles")
         .select("username, bio, is_private")
@@ -66,6 +67,12 @@ describe("RLS: profiles", () => {
       expect(seen.data?.[0]).toMatchObject({ bio: null, is_private: true });
       expect(seen.data?.[0]?.username).toBeTruthy();
     }
+    const ownView = await b.client
+      .from("public_profiles")
+      .select("bio, is_private")
+      .eq("id", b.id)
+      .single();
+    expect(ownView.data).toMatchObject({ bio: "bio B", is_private: true });
     const own = await b.client.from("profiles").select("bio, is_private").eq("id", b.id).single();
     expect(own.data).toMatchObject({ bio: "bio B", is_private: true });
     await b.client.from("profiles").update({ is_private: false }).eq("id", b.id);

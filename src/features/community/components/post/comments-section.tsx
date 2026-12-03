@@ -11,7 +11,7 @@ import { ME_ID } from "../../fixtures/authors";
 import type { CommunityData } from "../../hooks/use-community";
 import type { PostActions } from "../../hooks/use-post-actions";
 import { authorOf } from "../../post-model";
-import { mark } from "../../storage/post-store";
+import { isDeletedComment, mark } from "../../storage/post-store";
 import type { Comment, Post, ReportReason } from "../../types";
 import { CommentComposer } from "./comment-composer";
 import { CommentItem, type CommentView } from "./comment-item";
@@ -53,6 +53,17 @@ export function CommentsSection({ post, data, guest, actions }: Props) {
   async function flag(key: string, on: boolean, failure: string) {
     const ok = await data.toggle(key, !on);
     if (!ok) toast({ message: failure, tone: "error", key });
+  }
+
+  /**
+   * Your own comment is really deleted for everyone (RM-26). Someone else's comment, which only
+   * the post's author may remove, is still hidden from your own view alone: the database lets no
+   * one delete another person's words.
+   */
+  async function confirmDelete(comment: Comment) {
+    if (comment.authorId !== ME_ID) return flag(mark.deleted(comment.id), true, t.deleteFailed);
+    const ok = await data.deleteComment(comment.id);
+    if (!ok) toast({ message: t.deleteFailed, tone: "error", key: comment.id });
   }
 
   async function send(text: string, parentId: string | null) {
@@ -129,7 +140,7 @@ export function CommentsSection({ post, data, guest, actions }: Props) {
       <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-ink">
         {t.label}
         <span className="text-sm font-normal text-ink-muted tabular-nums">
-          {data.comments.filter((c) => c.postId === post.id).length}
+          {data.comments.filter((c) => c.postId === post.id && !isDeletedComment(c)).length}
         </span>
       </h2>
 
@@ -213,7 +224,7 @@ export function CommentsSection({ post, data, guest, actions }: Props) {
             <Button
               variant="danger"
               onClick={() => {
-                if (deleting) void flag(mark.deleted(deleting.id), true, t.deleteFailed);
+                if (deleting) void confirmDelete(deleting);
                 setDeleting(null);
               }}
             >

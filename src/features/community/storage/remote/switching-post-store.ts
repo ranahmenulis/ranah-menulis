@@ -15,6 +15,7 @@ export function createSwitchingPostStore(
     deletePost: async (id) => (await active()).deletePost(id),
     listComments: async () => (await active()).listComments(),
     putComment: async (comment) => (await active()).putComment(comment),
+    deleteComment: async (id, mode) => (await active()).deleteComment(id, mode),
     listMarks: async () => (await active()).listMarks(),
     setMark: async (key, value) => (await active()).setMark(key, value),
   };

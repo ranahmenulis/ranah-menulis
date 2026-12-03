@@ -88,6 +88,7 @@ export const post: typeof source = {
     reportedText:
       "You reported this comment. It is hidden from your view while it is being reviewed.",
     reportedAction: "Show",
+    deletedText: "This comment was deleted by its author.",
   },
   composer: {
     cancel: "Cancel",

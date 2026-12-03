@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { registerAuthors } from "../../post-model";
-import type { Marks, PostStore, StoredPost } from "../post-store";
+import { COMMENT_TOMBSTONE, type Marks, type PostStore, type StoredPost } from "../post-store";
 import {
   authorFromProfile,
   commentFromRow,
@@ -104,7 +104,22 @@ export function createSupabasePostStore(
         client,
         rows.map((r) => r.author_id),
       );
-      return rows.map((row) => commentFromRow(row, uid));
+      // The author still reads their own soft-deleted rows (and admins all of them); hide them here.
+      return rows.filter((row) => !row.deleted_at).map((row) => commentFromRow(row, uid));
+    },
+
+    async deleteComment(id, mode) {
+      if (!isUuid(id)) throw new Error("Unknown comment");
+      await requireUser();
+      const patch =
+        mode === "remove"
+          ? { text: COMMENT_TOMBSTONE, deleted_at: new Date().toISOString() }
+          : { text: COMMENT_TOMBSTONE };
+      // Row level security only lets the comment's author update it; anyone else changes 0 rows.
+      const changed = check(
+        await client.from("community_comments").update(patch).eq("id", id).select("id"),
+      );
+      if (!changed || changed.length === 0) throw new Error("Comment not deleted");
     },
 
     async putComment(comment) {

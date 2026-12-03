@@ -12,7 +12,16 @@ import { resolveFixtureComments, resolveFixturePosts } from "../post-model";
 import { removedIds } from "../moderation/removed";
 import { showsSampleContent } from "../sample-content";
 import { useModeration } from "../moderation/report-store";
-import { mark, toPost, type Marks, type PostStore, type StoredPost } from "../storage/post-store";
+import {
+  COMMENT_TOMBSTONE,
+  isDeletedComment,
+  mark,
+  toPost,
+  type CommentDeletion,
+  type Marks,
+  type PostStore,
+  type StoredPost,
+} from "../storage/post-store";
 import type { Comment, Post } from "../types";
 
 export type CommunityData = {
@@ -34,6 +43,11 @@ export type CommunityData = {
   ) => Promise<boolean>;
   /** Permanently deletes a post authored by the current user (FB-0112-07). */
   deletePost: (postId: string) => Promise<boolean>;
+  /**
+   * Deletes a comment the current user wrote (RM-26): gone for everyone, or, when other people
+   * replied to it, a "comment deleted" row that keeps the replies in place.
+   */
+  deleteComment: (commentId: string) => Promise<boolean>;
 };
 
 function applyMarks(posts: Post[], marks: Marks): Post[] {
@@ -154,6 +168,29 @@ export function useCommunity(
     [store],
   );
 
+  const deleteComment = useCallback<CommunityData["deleteComment"]>(
+    async (commentId) => {
+      const target = storedComments.find((c) => c.id === commentId);
+      if (!target) return false;
+      const hasReplies = storedComments.some(
+        (c) => c.parentId === commentId && !isDeletedComment(c),
+      );
+      const mode: CommentDeletion = hasReplies ? "tombstone" : "remove";
+      try {
+        await store.deleteComment(commentId, mode);
+        setStoredComments((list) =>
+          mode === "remove"
+            ? list.filter((c) => c.id !== commentId)
+            : list.map((c) => (c.id === commentId ? { ...c, text: COMMENT_TOMBSTONE } : c)),
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [store, storedComments],
+  );
+
   const deletePost = useCallback<CommunityData["deletePost"]>(
     async (postId) => {
       try {
@@ -181,6 +218,7 @@ export function useCommunity(
     following: (authorId) => isFollowing(marks, authorId),
     toggle,
     addComment,
+    deleteComment,
     deletePost,
   };
 }

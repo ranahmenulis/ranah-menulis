@@ -5,7 +5,7 @@ import { ME_ID, authors } from "./fixtures/authors";
 import { fixtureComments } from "./fixtures/comments";
 import { postsA } from "./fixtures/posts-a";
 import { postsB } from "./fixtures/posts-b";
-import type { StoredPost } from "./storage/post-store";
+import { isDeletedComment, type StoredPost } from "./storage/post-store";
 import type { Author, Comment, Post, PostBlock } from "./types";
 
 /** COM-01: a post is a prolog or an excerpt of at most 500 words. */
@@ -102,7 +102,10 @@ export function resolveFixtureComments(now: number): Comment[] {
 /** How many comments each post has, from a flat list of comments. */
 export function commentCounts(comments: readonly Comment[]): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const c of comments) counts.set(c.postId, (counts.get(c.postId) ?? 0) + 1);
+  for (const c of comments) {
+    if (isDeletedComment(c)) continue;
+    counts.set(c.postId, (counts.get(c.postId) ?? 0) + 1);
+  }
   return counts;
 }
 

@@ -36,6 +36,16 @@ export type StoredPost = {
  */
 export type Marks = Record<string, boolean>;
 
+export type CommentDeletion = "remove" | "tombstone";
+
+/**
+ * What a deleted comment's text becomes. The database requires at least one character, so a single
+ * space stands in for "nothing"; a comment whose text is blank is a deleted one.
+ */
+export const COMMENT_TOMBSTONE = " ";
+
+export const isDeletedComment = (comment: Pick<Comment, "text">) => comment.text.trim() === "";
+
 /**
  * Where Community data written on this device lives. Today: IndexedDB. The Supabase store replaces
  * it after the design is approved; screens only see this interface.
@@ -47,6 +57,12 @@ export interface PostStore {
   deletePost(id: string): Promise<void>;
   listComments(): Promise<Comment[]>;
   putComment(comment: Comment): Promise<void>;
+  /**
+   * Deletes a comment the current user wrote (RM-26). The text is erased either way; "remove" also
+   * takes the row out of sight, "tombstone" keeps a "comment deleted" row so replies keep their
+   * parent. Rejects when nothing was changed (not the author, or already gone).
+   */
+  deleteComment(id: string, mode: CommentDeletion): Promise<void>;
   listMarks(): Promise<Marks>;
   setMark(key: string, value: boolean): Promise<void>;
 }

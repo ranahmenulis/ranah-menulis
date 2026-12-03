@@ -1,5 +1,5 @@
 import type { Comment } from "../types";
-import type { Marks, PostStore, StoredPost } from "./post-store";
+import { COMMENT_TOMBSTONE, type Marks, type PostStore, type StoredPost } from "./post-store";
 
 /** In-memory store with the same behaviour as the IndexedDB one. Used by tests. */
 export function createMemoryPostStore(): PostStore {
@@ -25,6 +25,12 @@ export function createMemoryPostStore(): PostStore {
     },
     async putComment(comment) {
       comments.set(comment.id, comment);
+    },
+    async deleteComment(id, mode) {
+      const current = comments.get(id);
+      if (!current) throw new Error("Comment not deleted");
+      if (mode === "remove") comments.delete(id);
+      else comments.set(id, { ...current, text: COMMENT_TOMBSTONE });
     },
     async listMarks() {
       return { ...marks };

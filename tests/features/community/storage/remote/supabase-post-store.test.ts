@@ -123,3 +123,43 @@ describe("createSupabasePostStore", () => {
     expect(delEq2).toHaveBeenCalledWith("key", `ap:${postId}`);
   });
 });
+
+describe("createSupabasePostStore.deleteComment", () => {
+  const uid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const commentId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+
+  function storeWith(result: { data: { id: string }[] | null; error: { message: string } | null }) {
+    const update = vi.fn(() => ({
+      eq: () => ({ select: async () => result }),
+    }));
+    const client = { from: () => ({ update }) } as unknown as SupabaseClient;
+    return { store: createSupabasePostStore(client, async () => uid), update };
+  }
+
+  it("blanks the text and hides the row when nobody replied", async () => {
+    const { store, update } = storeWith({ data: [{ id: commentId }], error: null });
+    await store.deleteComment(commentId, "remove");
+    const patch = (update.mock.calls[0] as unknown as [Record<string, unknown>])[0];
+    expect(patch.text).toBe(" ");
+    expect(typeof patch.deleted_at).toBe("string");
+  });
+
+  it("only blanks the text, leaving the row visible, when others replied", async () => {
+    const { store, update } = storeWith({ data: [{ id: commentId }], error: null });
+    await store.deleteComment(commentId, "tombstone");
+    expect((update.mock.calls[0] as unknown as [Record<string, unknown>])[0]).toEqual({
+      text: " ",
+    });
+  });
+
+  it("rejects when row level security changed no row (not the author)", async () => {
+    const { store } = storeWith({ data: [], error: null });
+    await expect(store.deleteComment(commentId, "remove")).rejects.toThrow();
+  });
+
+  it("rejects an id that is not a database id", async () => {
+    const { store, update } = storeWith({ data: [], error: null });
+    await expect(store.deleteComment("c-hujan-1", "remove")).rejects.toThrow();
+    expect(update).not.toHaveBeenCalled();
+  });
+});

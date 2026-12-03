@@ -87,6 +87,7 @@ export const post = {
     reportedText:
       "Kamu melaporkan komentar ini. Komentar disembunyikan dari tampilanmu selama ditinjau.",
     reportedAction: "Tampilkan",
+    deletedText: "Komentar ini sudah dihapus penulisnya.",
   },
   composer: {
     cancel: "Batal",
