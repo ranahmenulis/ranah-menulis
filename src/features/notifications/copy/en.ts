@@ -25,7 +25,12 @@ export const notifications: typeof source = {
   requestFailed: "Could not process the request. Please try again.",
   messages: {
     replyComment: "replied to your comment on “{title}”.",
+    replyCommentPlain: "replied to your comment.",
+    commentedPost: "commented on your post “{title}”.",
+    commentedPostPlain: "commented on your post.",
     appreciated: "appreciated the prologue “{title}”.",
+    appreciatedPost: "appreciated your post “{title}”.",
+    appreciatedPostPlain: "appreciated your post.",
     followed: "started following you.",
     followRequest: "requested to follow you.",
     followAccepted: "accepted your follow request.",

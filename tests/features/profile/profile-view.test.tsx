@@ -66,6 +66,16 @@ describe("ProfileView, another author", () => {
     expect(screen.queryByText(/^Streak/)).toBeNull();
   });
 
+  it("does not make another writer's followers or following counts clickable", async () => {
+    renderProfile("hafizrahman");
+    const hero = (await screen.findByRole("heading", { level: 1 })).closest(
+      "header",
+    ) as HTMLElement;
+    expect(within(hero).queryByRole("button", { name: /^\d+ (pengikut|mengikuti)$/i })).toBeNull();
+    expect(within(hero).getByText("pengikut").closest("button")).toBeNull();
+    expect(within(hero).getByText("mengikuti").closest("button")).toBeNull();
+  });
+
   it("switches between Karya, Tentang, and Proyek", async () => {
     renderProfile("hafizrahman");
     await screen.findAllByRole("article");
@@ -103,13 +113,16 @@ describe("ProfileView, your own", () => {
     );
   });
 
-  it("counts who you follow from your own choices", async () => {
+  it("counts who you follow from your own choices and opens the list modal on own profile", async () => {
     renderProfile("rinjaniputri");
     const hero = (await screen.findByRole("heading", { level: 1 })).closest(
       "header",
     ) as HTMLElement;
-    const following = within(hero).getByText("mengikuti").parentElement as HTMLElement;
-    expect(within(following).getByText("4")).toBeTruthy();
+    const followingBtn = within(hero).getByRole("button", { name: "4 mengikuti" });
+    expect(within(followingBtn).getByText("4")).toBeTruthy();
+
+    fireEvent.click(followingBtn);
+    expect(await screen.findByRole("dialog", { name: "Mengikuti" })).toBeTruthy();
   });
 
   it("lists your own Publik post on Karya", async () => {

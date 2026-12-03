@@ -23,7 +23,12 @@ export const notifications = {
   requestFailed: "Permintaan belum bisa diproses. Coba lagi.",
   messages: {
     replyComment: "membalas komentarmu di “{title}”.",
+    replyCommentPlain: "membalas komentarmu.",
+    commentedPost: "mengomentari tulisanmu “{title}”.",
+    commentedPostPlain: "mengomentari tulisanmu.",
     appreciated: "mengapresiasi prolog “{title}”.",
+    appreciatedPost: "mengapresiasi tulisanmu “{title}”.",
+    appreciatedPostPlain: "mengapresiasi tulisanmu.",
     followed: "mulai mengikutimu.",
     followRequest: "meminta untuk mengikutimu.",
     followAccepted: "menerima permintaan mengikutimu.",

@@ -12,11 +12,13 @@ import { useCommunity } from "@/features/community/hooks/use-community";
 import { usePostActions } from "@/features/community/hooks/use-post-actions";
 import { authorByHandle, commentCounts } from "@/features/community/post-model";
 import { mark } from "@/features/community/storage/post-store";
+import type { FollowListKind } from "@/features/community/storage/remote/follow-counts";
 import { isUuid } from "@/features/community/storage/remote/row-mapping";
 import { postStore } from "@/features/community/storage/store";
 import { FeedList, feedCardClass } from "@/features/home/feed-card";
 import { FeedItem } from "@/features/home/feed-item";
 import { followerCount, followingCount, profileOf, publicWorks } from "../profile-model";
+import { FollowListDialog } from "./follow-list-dialog";
 import { ProfileHero } from "./profile-hero";
 import { useAuthorLookup } from "../use-author-lookup";
 import { useFollowCounts } from "../use-follow-counts";
@@ -71,6 +73,7 @@ export function ProfileView({ handle }: { handle: string }) {
   const guest = useViewer() === "tamu";
   const actions = usePostActions(data, guest);
   const [tab, setTab] = useState("karya");
+  const [followModal, setFollowModal] = useState<FollowListKind | null>(null);
 
   // Usernames are lowercase, so /penulis/HafizRahman reaches the same profile.
   const account = useAccount();
@@ -135,6 +138,7 @@ export function ProfileView({ handle }: { handle: string }) {
         own={own}
         isFollowing={isFollowingAuthor}
         onFollow={() => actions.follow(author.id, author.name)}
+        onOpenFollowList={own ? (kind) => setFollowModal(kind) : undefined}
       />
 
       <div className={cn(feedCardClass, "min-w-0 lg:col-start-1")}>
@@ -177,6 +181,22 @@ export function ProfileView({ handle }: { handle: string }) {
         profile={profile}
         className="max-lg:hidden lg:col-start-2 lg:row-start-2"
       />
+      {own && (
+        <FollowListDialog
+          open={followModal !== null}
+          kind={followModal ?? "followers"}
+          onKindChange={(next) => setFollowModal(next)}
+          onClose={() => setFollowModal(null)}
+          profileName={author.name}
+          authorId={author.id}
+          own
+          sampleWorld={showsSampleWorld(account)}
+          marks={data.marks}
+          isFollowingAuthor={data.following}
+          isRequestedAuthor={actions.requested}
+          onToggleFollow={actions.follow}
+        />
+      )}
       {actions.guestDialog}
     </div>
   );

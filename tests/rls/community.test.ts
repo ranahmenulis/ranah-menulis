@@ -242,14 +242,21 @@ describe("RLS: Community", () => {
     expect(byId.get(a.id)).toMatchObject({ user_id: a.id, followers: 1, following: 0 });
     expect(byId.get(b.id)).toMatchObject({ user_id: b.id, followers: 0, following: 1 });
 
-    const aFollowers = await anonClient().rpc("community_follow_list", {
+    const aFollowers = await a.client.rpc("community_follow_list", {
       p_user_id: a.id,
       p_kind: "followers",
     });
     expect(aFollowers.error).toBeNull();
     expect((aFollowers.data as { id: string }[]).map((r) => r.id)).toEqual([b.id]);
 
-    const bFollowing = await anonClient().rpc("community_follow_list", {
+    const bSnoopsList = await b.client.rpc("community_follow_list", {
+      p_user_id: a.id,
+      p_kind: "followers",
+    });
+    expect(bSnoopsList.error).toBeNull();
+    expect(bSnoopsList.data).toEqual([]);
+
+    const bFollowing = await b.client.rpc("community_follow_list", {
       p_user_id: b.id,
       p_kind: "following",
     });
@@ -363,10 +370,100 @@ describe("RLS: Community", () => {
       p_user_id: a.id,
       p_kind: "followers",
     });
-    expect((listAfter.data as { id: string }[]).map((r) => r.id)).toEqual([b.id]);
+    expect(listAfter.data).toEqual([]);
+
+    const ownListAfter = await a.client.rpc("community_follow_list", {
+      p_user_id: a.id,
+      p_kind: "followers",
+    });
+    expect((ownListAfter.data as { id: string }[]).map((r) => r.id)).toEqual([b.id]);
 
     // Clean up follow & restore public state.
     await b.client.from("community_marks").delete().eq("user_id", b.id).eq("key", `fo:${a.id}`);
     await a.client.from("profiles").update({ is_private: false, bio: "" }).eq("id", a.id);
+  });
+
+  it("syncs like, unlike, comment, and reply notifications privately per user", async () => {
+    // Create a fresh visible public post (publicPostId was hidden by mod in an earlier test).
+    const postId = randomUUID();
+    const postIns = await a.client.from("community_posts").insert({
+      id: postId,
+      author_id: a.id,
+      status: "published",
+      title: "Tulisan Notifikasi",
+      kind: "prolog",
+      blocks: [{ type: "paragraph", text: "Isi tulisan uji" }],
+      visibility: "publik",
+      published_at: new Date().toISOString(),
+    });
+    expect(postIns.error).toBeNull();
+
+    // B likes A's public post -> A gets a 'like' notification; unlike removes it.
+    const like = await b.client
+      .from("community_marks")
+      .upsert(
+        { user_id: b.id, key: `ap:${postId}` },
+        { onConflict: "user_id,key", ignoreDuplicates: true },
+      );
+    expect(like.error).toBeNull();
+
+    const aLikes = await a.client
+      .from("user_notifications")
+      .select("actor_id, kind, post_id")
+      .eq("actor_id", b.id)
+      .eq("post_id", postId)
+      .eq("kind", "like");
+    expect(aLikes.data).toEqual([{ actor_id: b.id, kind: "like", post_id: postId }]);
+
+    await b.client.from("community_marks").delete().eq("user_id", b.id).eq("key", `ap:${postId}`);
+
+    const aLikesAfter = await a.client
+      .from("user_notifications")
+      .select("id")
+      .eq("actor_id", b.id)
+      .eq("post_id", postId)
+      .eq("kind", "like");
+    expect(aLikesAfter.data).toEqual([]);
+
+    // B comments on A's post -> A receives 'comment'; A replies -> B receives 'reply'.
+    const cId = randomUUID();
+    const rId = randomUUID();
+    const cIns = await b.client.from("community_comments").insert({
+      id: cId,
+      post_id: postId,
+      author_id: b.id,
+      text: "Bagus sekali!",
+    });
+    expect(cIns.error).toBeNull();
+
+    const aComments = await a.client
+      .from("user_notifications")
+      .select("actor_id, kind, post_id, comment_id")
+      .eq("comment_id", cId);
+    expect(aComments.data).toEqual([
+      { actor_id: b.id, kind: "comment", post_id: postId, comment_id: cId },
+    ]);
+
+    const rIns = await a.client.from("community_comments").insert({
+      id: rId,
+      post_id: postId,
+      parent_id: cId,
+      author_id: a.id,
+      text: "Terima kasih!",
+    });
+    expect(rIns.error).toBeNull();
+
+    const bReplies = await b.client
+      .from("user_notifications")
+      .select("actor_id, kind, post_id, comment_id")
+      .eq("comment_id", rId);
+    expect(bReplies.data).toEqual([
+      { actor_id: a.id, kind: "reply", post_id: postId, comment_id: rId },
+    ]);
+
+    // Clean up comments & post.
+    await a.client.from("community_comments").delete().eq("id", rId);
+    await b.client.from("community_comments").delete().eq("id", cId);
+    await a.client.from("community_posts").delete().eq("id", postId);
   });
 });
