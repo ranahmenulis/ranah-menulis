@@ -4,9 +4,15 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **2 Desember 2026** (paling akhir: **`FB-0212-05` & `FB-0212-06` selesai di lokal** — project dummy dicabut dari katalog Projects & fallback QRIS, serta durasi toast pindah ke Sampah dipersingkat menjadi `2000ms` (2 detik), dicatat ke Google Sheets & CSV; sebelumnya **Tahap 12 (`FB-0212-01`..`04`) selesai & di-push** serta 4 postingan uji `seed_penulis` sudah dihapus dari DB).
+Terakhir diperbarui: **3 Desember 2026** (paling akhir: `FB-0312-01` dan `FB-0312-02` dikerjakan di lokal, `FB-0212-11` ditunda; sebelumnya antrean **`FB-0212-11`, `FB-0312-01`, `FB-0312-02`** dicatat dari WhatsApp Web; sebelumnya `FB-0212-07`..`FB-0212-10` selesai & di-push ke `main`).
 
 ## 1. Posisi sekarang
+
+- **Feedback 2–3 Desember 2026 (`FB-0312-01`, `FB-0312-02` selesai dan di-push, commit `b3e347d`; `FB-0212-11` ditunda).**
+  1. `FB-0312-01`: tombol Lanjutkan (atau "Mulai menulis" bila belum ada dokumen) kini di dalam kartu hero Continue writing (`home/today-block.tsx`, di bawah teks; satu tombol terisi tetap). Tes baru memastikan tombol berada di dalam kartu. Chrome CDP (390 dan 1280, mode gelap): tombol di dalam kartu, tanpa overflow.
+  2. `FB-0312-02`: **belum terverifikasi di iPhone**. Tangkapan layar Wafiy menunjukkan dokumen berakhir tepat di bilah dengan kanvas kosong di bawahnya, cocok dengan bilah `fixed` yang ikut rubber-band overscroll iOS. Perbaikan: `html { overscroll-behavior-y: none }` (`globals.css`). Perbaikan `FB-0112-03` (`transform-gpu`, lepas `h-full`) tidak menyelesaikannya. Bila Wafiy masih melihatnya, ganti bilah ke `sticky bottom-0` di dalam kolom flex `min-h-dvh`. Chrome CDP (390×844): `overscroll-behavior-y` terpasang `none` dan bilah menempel di tepi bawah layar, di atas halaman maupun di ujung scroll (bounce iOS tidak bisa ditiru di Chrome). Efek samping: pull-to-refresh bawaan peramban ponsel mati.
+  3. `FB-0212-11` (Agile Fahmi): ringkasan Leaderboard di Beranda menunggu keputusan Wafiy/tim (lingkar mana, bentuk, penempatan); belum dikerjakan.
+  - **Gate:** Prettier, `tsc`, ESLint berkas tersentuh, Vitest `tests/features/home` (10 berkas, 52 tes) lulus. Chrome CDP 8 dari 8 lulus, nol error JS (`next dev` port 4000, akun seed penulis, klik mouse). Belum: iPhone fisik, mode terang, tes penuh, Google Sheets (`gsheets` tidak ada di mesin ini; laporan untuk Antigravity sudah dibuat, CSV sudah diperbarui).
 
 - **Feedback `FB-0212-06` (2 Desember 2026 pukul `12.45–12.47`) selesai di lokal, belum di-commit/push, tanpa migrasi.**
   - `ToastInput` (`src/components/ui/toast.tsx`) mendukung `durationMs?: number` (default tetap `LIFETIME_MS = 4000`); toast pindah ke Sampah pada `use-move-to-trash.ts`, `document-menu.ts`, dan `works-list.tsx` disetel ke `durationMs: 2000` (2 detik).
