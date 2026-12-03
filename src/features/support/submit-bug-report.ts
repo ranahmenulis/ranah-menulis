@@ -22,7 +22,7 @@ export function submitBugReport(
   if (Object.keys(problems).length > 0) return { ok: false, problems };
   const all = bugReports.read();
   const steps = input.steps.trim();
-  const id = `bug-${at}-${all.length}`;
+  const id = crypto.randomUUID();
   bugReports.write([
     ...all,
     {

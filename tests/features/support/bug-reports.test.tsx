@@ -42,7 +42,9 @@ describe("submitBugReport", () => {
     expect(sent.ok).toBe(true);
     expect(bugReports.read()).toEqual([
       {
-        id: "bug-10-0",
+        id: expect.stringMatching(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+        ),
         category: "display",
         description: "Tombol terpotong",
         context,
