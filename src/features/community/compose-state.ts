@@ -1,5 +1,5 @@
 import { compose as idCompose } from "./copy/compose-id";
-import { MAX_POST_WORDS, wordsOf } from "./post-model";
+import { charsOf, MAX_POST_CHARS } from "./post-model";
 import type { StoredPost } from "./storage/post-store";
 import type { PostBlock, PostImage } from "./types";
 
@@ -75,10 +75,11 @@ export function missingFor(state: ComposeState): Missing[] {
   return missing;
 }
 
-export const isTooLong = (state: ComposeState) => wordsOf(publicBlocks(state)) > MAX_POST_WORDS;
+export const isTooLong = (state: ComposeState) => charsOf(publicBlocks(state)) > MAX_POST_CHARS;
 
-/** Publishing requires body text (and image alt text if attached); no 500-word cap (FB-0112-02). */
-export const canPublish = (state: ComposeState) => missingFor(state).length === 0;
+/** Publishing requires body text within the 1,500-character limit (and image alt text if attached). */
+export const canPublish = (state: ComposeState) =>
+  missingFor(state).length === 0 && !isTooLong(state);
 
 type HintCopy = { missingHint: string; missing: Record<Missing, string> };
 

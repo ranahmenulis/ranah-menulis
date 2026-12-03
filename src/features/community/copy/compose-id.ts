@@ -74,6 +74,9 @@ export const compose = {
     titleLabel: "Judul postingan",
     hintLabel: "Panduan format penulisan",
     hint: "Awali baris dengan > untuk kutipan. Tekan Shift+Enter untuk pindah baris di dalam satu bagian, misalnya pada puisi.",
+    charCount: "{count} / {max} karakter",
+    charOver:
+      "Lebih {by} karakter dari batas {max}. Kurangi teks untuk menerbitkan, atau simpan sebagai draf.",
   },
   preview: {
     label: "Pratinjau untuk pembaca",

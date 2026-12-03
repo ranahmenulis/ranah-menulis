@@ -11,10 +11,15 @@ import type { Author, Comment, Post, PostBlock } from "./types";
 /** COM-01: a post is a prolog or an excerpt of at most 500 words. */
 export const MAX_POST_WORDS = 500;
 
+/** Maximum character count for a published community post body. */
+export const MAX_POST_CHARS = 1500;
+
 /** A note is a short text shown before its title (DESIGN.md 6.8). [usulan] threshold. */
 const NOTE_MAX_WORDS = 45;
 
 export const blocksText = (blocks: PostBlock[]) => blocks.map((b) => b.text).join(" ");
+
+export const charsOf = (blocks: PostBlock[]) => blocksText(blocks).length;
 
 export const wordsOf = (blocks: PostBlock[]) => countWords(blocksText(blocks));
 

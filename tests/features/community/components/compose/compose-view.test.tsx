@@ -29,7 +29,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const longText = Array.from({ length: 300 }, () => "kata").join(" ");
+const overLimitText = "a".repeat(800);
 
 const draft = (over: Partial<StoredPost> = {}): StoredPost => ({
   id: "draf-1",
@@ -110,20 +110,21 @@ describe("ComposeView, the simple form", () => {
     expect(stored.groupId).toBeUndefined();
   });
 
-  it("allows publishing above 500 words without blocking Terbitkan (FB-0112-02)", async () => {
+  it("shows the 1500-character limit alert and blocks Terbitkan while allowing Simpan sebagai draf", async () => {
     await holder.store.putPost(
       draft({
         title: "",
         blocks: [
-          { type: "paragraph", text: longText },
-          { type: "paragraph", text: longText },
+          { type: "paragraph", text: overLimitText },
+          { type: "paragraph", text: overLimitText },
         ],
       }),
     );
     renderCompose("draf-1");
 
-    await waitFor(() => expect(publish().disabled).toBe(false));
-    expect(screen.queryByText(/Lebih 100 kata dari batas 500/)).toBeNull();
+    await screen.findByRole("alert");
+    expect(screen.getByRole("alert").textContent).toContain("Lebih 101 karakter dari batas 1.500");
+    expect(publish().disabled).toBe(true);
     const save = screen.getByRole("button", { name: "Simpan sebagai draf" }) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     fireEvent.click(save);

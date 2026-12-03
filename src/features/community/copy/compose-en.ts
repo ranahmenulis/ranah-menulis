@@ -76,6 +76,9 @@ export const compose: typeof source = {
     titleLabel: "Post title",
     hintLabel: "Formatting tips",
     hint: "Start a line with > for a quote. Press Shift+Enter to break a line inside one part, for example in a poem.",
+    charCount: "{count} / {max} characters",
+    charOver:
+      "{by} characters over the {max}-character limit. Shorten the text to publish, or save as a draft.",
   },
   preview: {
     label: "Preview for readers",

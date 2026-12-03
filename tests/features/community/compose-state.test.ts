@@ -17,7 +17,7 @@ const run = (actions: ComposeAction[], from: ComposeState = initialCompose) =>
   actions.reduce(composeReducer, from);
 
 const para = (text: string): PostBlock => ({ type: "paragraph", text });
-const words = (n: number) => para(Array.from({ length: n }, () => "kata").join(" "));
+const chars = (n: number) => para("a".repeat(n));
 
 const complete = run([
   { type: "title", value: "Lampu Tempel" },
@@ -33,11 +33,14 @@ describe("publishing rules", () => {
     expect(missingHint(initialCompose)).toBe("Untuk menerbitkan, lengkapi teks.");
   });
 
-  it("allows publishing above 500 words without a word cap (FB-0112-02)", () => {
-    const long = run([{ type: "direct", blocks: [words(501)] }], complete);
-    expect(canPublish(long)).toBe(true);
-    expect(canSaveDraft(long)).toBe(true);
-    expect(publicBlocks(long)[0].text.split(" ")).toHaveLength(501);
+  it("allows publishing up to 1500 characters and blocks publishing above 1500 characters while allowing drafts", () => {
+    const exact = run([{ type: "direct", blocks: [chars(1500)] }], complete);
+    expect(canPublish(exact)).toBe(true);
+
+    const over = run([{ type: "direct", blocks: [chars(1501)] }], complete);
+    expect(canPublish(over)).toBe(false);
+    expect(canSaveDraft(over)).toBe(true);
+    expect(publicBlocks(over)[0].text).toHaveLength(1501);
   });
 
   it("lets a draft be saved with only a title or only some text", () => {

@@ -10,8 +10,15 @@ import { useAccount } from "@/features/account/account-store";
 import { ownAuthor } from "@/features/account/own-identity";
 import { NEW_POST_HREF } from "@/features/app-shell/nav";
 import { cn } from "@/lib/cn";
-import { useLocale, useT } from "@/lib/i18n/provider";
-import { canSaveDraft, type ComposeAction, type ComposeState } from "../../compose-state";
+import { format, useLocale, useT } from "@/lib/i18n/provider";
+import { useFormat } from "@/lib/i18n/use-format";
+import {
+  canSaveDraft,
+  publicBlocks,
+  type ComposeAction,
+  type ComposeState,
+} from "../../compose-state";
+import { charsOf, MAX_POST_CHARS } from "../../post-model";
 import type { StoredPost } from "../../storage/post-store";
 import { AuthorAvatar } from "../author-avatar";
 import { CoverImageField } from "./cover-image-field";
@@ -87,8 +94,12 @@ export function ComposeForm(props: Props) {
   const { state, dispatch } = props;
   const dict = useT().compose;
   const locale = useLocale();
+  const { number } = useFormat();
   const author = ownAuthor(useAccount());
   const [showHint, setShowHint] = useState(false);
+  const chars = charsOf(publicBlocks(state));
+  const over = chars > MAX_POST_CHARS;
+  const by = chars - MAX_POST_CHARS;
 
   return (
     <>
@@ -112,9 +123,9 @@ export function ComposeForm(props: Props) {
               onBlocksChange={(next) => dispatch({ type: "direct", blocks: next })}
             />
 
-            {/* One quiet row of tools: image picker and clickable format info button (FB-0112-02). */}
+            {/* One quiet row of tools: image picker, format info button, and character counter. */}
             <div className="grid gap-2">
-              <div className="flex flex-wrap items-start gap-1 text-ink-muted">
+              <div className="flex flex-wrap items-center gap-1 text-ink-muted">
                 <CoverImageField image={state.image} dispatch={dispatch} />
                 <button
                   type="button"
@@ -131,7 +142,27 @@ export function ComposeForm(props: Props) {
                 >
                   <Info size={22} aria-hidden />
                 </button>
+                <span
+                  role="status"
+                  className={cn(
+                    "ml-auto text-xs tabular-nums",
+                    over ? "font-medium text-danger" : "text-ink-muted",
+                  )}
+                >
+                  {format(dict.direct.charCount, {
+                    count: number(chars),
+                    max: number(MAX_POST_CHARS),
+                  })}
+                </span>
               </div>
+              {over && (
+                <p role="alert" className="text-xs leading-5 text-danger">
+                  {format(dict.direct.charOver, {
+                    by: number(by),
+                    max: number(MAX_POST_CHARS),
+                  })}
+                </p>
+              )}
               {showHint && (
                 <p
                   id="compose-format-hint"
