@@ -154,6 +154,7 @@ export function DiscoverView() {
                 appreciated={data.marks[mark.appreciated(post.id)] ?? false}
                 saved={data.marks[mark.saved(post.id)] ?? false}
                 following={data.following(post.authorId)}
+                requested={actions.requested(post.authorId)}
                 showFollow={post.authorId !== ME_ID}
                 handlers={{
                   onAppreciate: () => actions.appreciate(post.id),

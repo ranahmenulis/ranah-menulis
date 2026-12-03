@@ -68,6 +68,7 @@ export function mayActivateNotification(item: Notification) {
       editorPicks.read().some((pick) => pick.postId === target.postId && pick.at === item.at),
     );
   }
+  if (target.kind === "follow_request") return true;
   return isStaffRecipient(target.kind, target.slug, currentAudience());
 }
 
@@ -76,7 +77,9 @@ type Stores = { community: PostStore; submissions: SubmissionStore; assignments:
 /** Re-read asynchronous objects before normal navigation, then check their latest audience. */
 export async function verifyNotification(item: Notification, stores: Stores, catalogTime: number) {
   const target = item.target;
-  if (!target || target.kind === "report") return mayActivateNotification(item);
+  if (!target || target.kind === "report" || target.kind === "follow_request") {
+    return mayActivateNotification(item);
+  }
   if (target.kind === "pick") {
     const post = await readNotificationPost(stores.community, target.postId);
     const pick = editorPicks.read().find((p) => p.postId === target.postId);

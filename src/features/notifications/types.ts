@@ -8,7 +8,8 @@ export type NotificationTab = "semua" | "komentar" | "proyek";
 export type NotificationTarget =
   | { kind: "editor" | "mentor" | "juri"; slug: string }
   | { kind: "report" }
-  | { kind: "pick"; postId: string };
+  | { kind: "pick"; postId: string }
+  | { kind: "follow_request"; requesterId: string };
 
 /** A key of `notifications.messages` in the dictionary and the values for its `{placeholders}`. */
 export type NotificationMessage = { key: string; params?: Record<string, string> };

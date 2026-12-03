@@ -27,6 +27,17 @@ export const shell: typeof source = {
     myProfile: "My profile",
     saved: "Saved",
   },
+  userSearch: {
+    open: "Search writers",
+    title: "Search writers",
+    placeholder: "Type a name or @username…",
+    emptyQuery: "Type a name or @username to find other writers.",
+    noResults: "No matching writers.",
+    loading: "Searching writers…",
+    error: "Search could not be loaded. Check your connection, then try again.",
+    close: "Close",
+    privateLabel: "Private account",
+  },
   resume: {
     label: "Continue writing",
     short: "Continue",

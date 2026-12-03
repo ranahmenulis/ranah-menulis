@@ -130,6 +130,7 @@ export function PostView({ postId }: { postId: string }) {
           now={data.now}
           showFollow={post.authorId !== ME_ID}
           following={data.following(post.authorId)}
+          requested={actions.requested(post.authorId)}
           onFollow={(a) => actions.follow(a.id, a.name)}
         />
         <PostActionBar {...bar} />

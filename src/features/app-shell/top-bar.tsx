@@ -14,6 +14,7 @@ import { ManagerMenu } from "@/features/kelola/components/manager-menu";
 import { useUnreadCount } from "@/features/notifications/use-notifications";
 import { StudioTopBarSearch } from "@/features/studio/components/studio-top-bar-search";
 import { AccountMenu } from "./account-menu";
+import { HomeUserSearch } from "./home-user-search";
 import { DISCOVER_HREF, HOME_HREF, NOTIFICATIONS_HREF } from "./nav";
 
 const studioSearchPaths = new Set(["/studio", "/studio/streak", "/studio/statistik"]);
@@ -94,8 +95,15 @@ export function TopBar({
       />
       {title && <span className={cn("ml-2 heading-sm md:hidden", phoneOnly)}>{title}</span>}
       {studioSearch && <StudioTopBarSearch key={pathname} />}
-      <span className={cn("flex-1", studioSearch && "max-md:hidden")} />
-      <Button variant="text" aria-haspopup="dialog" className="max-md:hidden" onClick={onWrite}>
+      {isHome && <HomeUserSearch />}
+      <span className={cn("flex-1", (studioSearch || isHome) && "max-md:hidden")} />
+      <Button
+        variant="text"
+        aria-haspopup="dialog"
+        data-tour="write"
+        className="max-md:hidden"
+        onClick={onWrite}
+      >
         <PencilSimpleLine size={20} aria-hidden />
         {topBar.write}
       </Button>

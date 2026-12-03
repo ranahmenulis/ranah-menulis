@@ -11,7 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 import { useLocale, useT } from "@/lib/i18n/provider";
@@ -25,6 +25,7 @@ import { agoLabel, leadOf, textOf } from "./notification-text";
 type LinkActions = {
   confirmOpen?: (item: NotificationView) => Promise<boolean>;
   onUnavailable?: (item: NotificationView) => void;
+  onRespondFollowRequest?: (item: NotificationView, requesterId: string, accept: boolean) => void;
 };
 
 function checkLink(
@@ -106,6 +107,7 @@ function NotificationRow({
   onOpen,
   confirmOpen,
   onUnavailable,
+  onRespondFollowRequest,
 }: {
   item: NotificationView;
   intent: RefObject<number>;
@@ -159,6 +161,45 @@ function NotificationRow({
       </span>
     </>
   );
+
+  if (item.target?.kind === "follow_request" && onRespondFollowRequest) {
+    const { requesterId } = item.target;
+    return (
+      <div
+        className={cn(
+          "relative flex w-full flex-wrap items-center justify-between gap-3 px-5 py-4 md:px-6",
+          unread && "bg-accent-subtle/50",
+        )}
+      >
+        {item.href ? (
+          <Link
+            href={item.href}
+            className="flex min-w-0 flex-1 items-start gap-3 text-left no-underline"
+            onClick={(event) => {
+              if (checkLink(event, item, onUnavailable)) onOpen(item.id);
+            }}
+            onAuxClick={(event) => checkLink(event, item, onUnavailable)}
+          >
+            {content}
+          </Link>
+        ) : (
+          <div className="flex min-w-0 flex-1 items-start gap-3 text-left">{content}</div>
+        )}
+        <div className="flex shrink-0 items-center gap-1.5 pl-11 sm:pl-0">
+          <Button size="sm" onClick={() => onRespondFollowRequest(item, requesterId, true)}>
+            {copy.acceptRequest}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onRespondFollowRequest(item, requesterId, false)}
+          >
+            {copy.declineRequest}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (!item.href) {
     return (

@@ -64,6 +64,7 @@ type Props = {
   /** Hidden for your own post: you do not follow yourself. */
   showFollow: boolean;
   following: boolean;
+  requested?: boolean;
   onFollow: (author: Author) => void;
 };
 
@@ -71,7 +72,14 @@ type Props = {
  * Clean Substack/Threads-style post header and body (client Wafiy, 30 November 2026):
  * author row on top, clean title and readable text without a drop cap, then optional photo.
  */
-export function PostArticle({ post, now, showFollow, following, onFollow }: Props) {
+export function PostArticle({
+  post,
+  now,
+  showFollow,
+  following,
+  requested = false,
+  onFollow,
+}: Props) {
   const locale = useLocale();
   const updatedWord = useT().community.updated;
   const t = useT().post;
@@ -103,13 +111,13 @@ export function PostArticle({ post, now, showFollow, following, onFollow }: Prop
         </div>
         {showFollow && (
           <Button
-            variant={following ? "secondary" : "primary"}
+            variant={following || requested ? "secondary" : "primary"}
             size="sm"
-            aria-pressed={following}
+            aria-pressed={following || requested}
             onClick={() => onFollow(author)}
             className="shrink-0"
           >
-            {following ? t.following : t.follow}
+            {following ? t.following : requested ? t.requested : t.follow}
           </Button>
         )}
       </div>

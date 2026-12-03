@@ -218,4 +218,155 @@ describe("RLS: Community", () => {
       .upload(`${a.id}/hijack.png`, PNG, { contentType: "image/png" });
     expect(intoOther.error).not.toBeNull();
   });
+
+  it("exposes aggregate follow counts via RPC and syncs private follow notifications", async () => {
+    // B follows A via community_marks.
+    const follow = await b.client
+      .from("community_marks")
+      .upsert(
+        { user_id: b.id, key: `fo:${a.id}` },
+        { onConflict: "user_id,key", ignoreDuplicates: true },
+      );
+    expect(follow.error).toBeNull();
+
+    const counts = await anonClient().rpc("community_follow_counts", {
+      p_user_ids: [a.id, b.id],
+    });
+    expect(counts.error).toBeNull();
+    const byId = new Map(
+      (counts.data as { user_id: string; followers: number; following: number }[]).map((r) => [
+        r.user_id,
+        r,
+      ]),
+    );
+    expect(byId.get(a.id)).toMatchObject({ user_id: a.id, followers: 1, following: 0 });
+    expect(byId.get(b.id)).toMatchObject({ user_id: b.id, followers: 0, following: 1 });
+
+    const aFollowers = await anonClient().rpc("community_follow_list", {
+      p_user_id: a.id,
+      p_kind: "followers",
+    });
+    expect(aFollowers.error).toBeNull();
+    expect((aFollowers.data as { id: string }[]).map((r) => r.id)).toEqual([b.id]);
+
+    const bFollowing = await anonClient().rpc("community_follow_list", {
+      p_user_id: b.id,
+      p_kind: "following",
+    });
+    expect(bFollowing.error).toBeNull();
+    expect((bFollowing.data as { id: string }[]).map((r) => r.id)).toEqual([a.id]);
+
+    // A receives a follow notification; B cannot read A's notifications.
+    const aNotifs = await a.client
+      .from("user_notifications")
+      .select("recipient_id, actor_id, kind")
+      .eq("actor_id", b.id)
+      .eq("kind", "follow");
+    expect(aNotifs.error).toBeNull();
+    expect(aNotifs.data).toEqual([{ recipient_id: a.id, actor_id: b.id, kind: "follow" }]);
+
+    const bSnoops = await b.client.from("user_notifications").select("id").eq("recipient_id", a.id);
+    expect(bSnoops.error).toBeNull();
+    expect(bSnoops.data).toEqual([]);
+
+    // Unfollowing removes the follow notification.
+    const unfollow = await b.client
+      .from("community_marks")
+      .delete()
+      .eq("user_id", b.id)
+      .eq("key", `fo:${a.id}`);
+    expect(unfollow.error).toBeNull();
+
+    const aAfter = await a.client
+      .from("user_notifications")
+      .select("id")
+      .eq("actor_id", b.id)
+      .eq("kind", "follow");
+    expect(aAfter.error).toBeNull();
+    expect(aAfter.data).toEqual([]);
+  });
+
+  it("requires approval to follow a private profile and unlocks profile access once accepted", async () => {
+    const priv = await a.client
+      .from("profiles")
+      .update({ is_private: true, bio: "Bio rahasia A" })
+      .eq("id", a.id);
+    expect(priv.error).toBeNull();
+
+    // Non-follower B cannot read A's bio or follower list, nor bypass via direct mark insert.
+    const bioBefore = await b.client
+      .from("public_profiles")
+      .select("is_private, bio")
+      .eq("id", a.id)
+      .single();
+    expect(bioBefore.data).toEqual({ is_private: true, bio: null });
+
+    const listBefore = await b.client.rpc("community_follow_list", {
+      p_user_id: a.id,
+      p_kind: "followers",
+    });
+    expect(listBefore.data).toEqual([]);
+
+    const bypass = await b.client
+      .from("community_marks")
+      .insert({ user_id: b.id, key: `fo:${a.id}` });
+    expect(bypass.error).not.toBeNull();
+
+    // B sends follow request -> A gets follow_request notification -> A declines first.
+    const req1 = await b.client
+      .from("follow_requests")
+      .insert({ requester_id: b.id, target_id: a.id });
+    expect(req1.error).toBeNull();
+
+    const aReqNotif = await a.client
+      .from("user_notifications")
+      .select("actor_id, kind")
+      .eq("actor_id", b.id)
+      .eq("kind", "follow_request");
+    expect(aReqNotif.data).toEqual([{ actor_id: b.id, kind: "follow_request" }]);
+
+    const declined = await a.client.rpc("respond_follow_request", {
+      p_requester_id: b.id,
+      p_accept: false,
+    });
+    expect(declined.error).toBeNull();
+    expect(declined.data).toBe(true);
+
+    // B sends again -> A accepts -> B receives follow_accepted and unlocks A's bio & follower list.
+    const req2 = await b.client
+      .from("follow_requests")
+      .insert({ requester_id: b.id, target_id: a.id });
+    expect(req2.error).toBeNull();
+
+    const accepted = await a.client.rpc("respond_follow_request", {
+      p_requester_id: b.id,
+      p_accept: true,
+    });
+    expect(accepted.error).toBeNull();
+    expect(accepted.data).toBe(true);
+
+    const bAcceptedNotif = await b.client
+      .from("user_notifications")
+      .select("actor_id, kind")
+      .eq("actor_id", a.id)
+      .eq("kind", "follow_accepted");
+    expect(bAcceptedNotif.data).toEqual([{ actor_id: a.id, kind: "follow_accepted" }]);
+
+    const bioAfter = await b.client
+      .from("public_profiles")
+      .select("is_private, bio")
+      .eq("id", a.id)
+      .single();
+    expect(bioAfter.data).toEqual({ is_private: true, bio: "Bio rahasia A" });
+
+    const listAfter = await b.client.rpc("community_follow_list", {
+      p_user_id: a.id,
+      p_kind: "followers",
+    });
+    expect((listAfter.data as { id: string }[]).map((r) => r.id)).toEqual([b.id]);
+
+    // Clean up follow & restore public state.
+    await b.client.from("community_marks").delete().eq("user_id", b.id).eq("key", `fo:${a.id}`);
+    await a.client.from("profiles").update({ is_private: false, bio: "" }).eq("id", a.id);
+  });
 });

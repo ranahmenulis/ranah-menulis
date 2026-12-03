@@ -27,3 +27,36 @@ export async function lookupAuthorByHandle(handle: string): Promise<Author | nul
     return null;
   }
 }
+
+/**
+ * Searches registered writers in `public_profiles` by username or public display name.
+ * Private profiles only match by username so a hidden display name cannot be inferred via search.
+ */
+export async function searchAuthors(
+  query: string,
+  sampleAuthors: readonly Author[] = [],
+): Promise<Author[]> {
+  const clean = query.trim().replace(/^@+/, "").toLowerCase();
+  const escaped = clean.replace(/[\\%_,()*]/g, "");
+  if (!escaped) return [];
+
+  const matchedSamples = sampleAuthors.filter(
+    (a) =>
+      a.handle.toLowerCase().includes(escaped) ||
+      (!a.private && a.name.toLowerCase().includes(escaped)),
+  );
+
+  if (!readSupabasePublicEnv()) return matchedSamples;
+
+  const { data, error } = await createClient()
+    .from("public_profiles")
+    .select(PROFILE_SUMMARY_COLUMNS)
+    .or(`username.ilike.%${escaped}%,and(is_private.eq.false,display_name.ilike.%${escaped}%)`)
+    .limit(20);
+  if (error) throw new Error(error.message, { cause: error });
+
+  const remote = ((data ?? []) as ProfileSummaryRow[]).map(authorFromProfile);
+  registerAuthors(remote);
+  const seen = new Set(remote.map((a) => a.id));
+  return [...remote, ...matchedSamples.filter((a) => !seen.has(a.id))];
+}

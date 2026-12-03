@@ -25,6 +25,17 @@ export const shell = {
     myProfile: "Profil saya",
     saved: "Tersimpan",
   },
+  userSearch: {
+    open: "Cari penulis",
+    title: "Cari penulis",
+    placeholder: "Ketik nama atau @username…",
+    emptyQuery: "Ketik nama atau @username untuk mencari penulis lain.",
+    noResults: "Tidak ada penulis yang cocok.",
+    loading: "Mencari penulis…",
+    error: "Pencarian gagal dimuat. Periksa koneksimu, lalu coba lagi.",
+    close: "Tutup",
+    privateLabel: "Akun privat",
+  },
   resume: {
     label: "Lanjutkan menulis",
     short: "Lanjutkan",

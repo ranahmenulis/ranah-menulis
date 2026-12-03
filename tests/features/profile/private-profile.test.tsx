@@ -1,10 +1,11 @@
-import { cleanup, configure, render, screen } from "@testing-library/react";
+import { cleanup, configure, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/toast";
 import { resetAccount, saveAccount } from "@/features/account/account-store";
+import { resetFollowRequestsStore } from "@/features/community/hooks/use-follow-requests";
 import { registerAuthors } from "@/features/community/post-model";
 import { createMemoryPostStore } from "@/features/community/storage/memory-store";
-import type { PostStore } from "@/features/community/storage/post-store";
+import { mark, type PostStore } from "@/features/community/storage/post-store";
 import { ProfileView } from "@/features/profile/components/profile-view";
 import { installDialogShim } from "@/test/dialog-shim";
 
@@ -27,6 +28,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   resetAccount();
+  resetFollowRequestsStore();
 });
 
 const renderProfile = (handle: string) =>
@@ -37,7 +39,7 @@ const renderProfile = (handle: string) =>
   );
 
 describe("ProfileView, private profile (FB-0112-14)", () => {
-  it("shows another reader only the username and a lock", async () => {
+  it("shows another reader only the username, lock, and follow request toggle until approved", async () => {
     registerAuthors([
       { id: WRITER_ID, name: "Sekar Ayu", handle: "sekarayu", country: "ID", private: true },
     ]);
@@ -46,9 +48,27 @@ describe("ProfileView, private profile (FB-0112-14)", () => {
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("@sekarayu");
     expect(screen.getByText("Profil ini privat")).toBeTruthy();
     expect(screen.queryByText("Sekar Ayu")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Ikuti|Mengikuti/ })).toBeNull();
+    const followButton = screen.getByRole("button", { name: "Ikuti" });
+    fireEvent.click(followButton);
+    expect(await screen.findByRole("button", { name: "Diminta" })).toBeTruthy();
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.queryByText("pengikut")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Diminta" }));
+    expect(await screen.findByRole("button", { name: "Ikuti" })).toBeTruthy();
+  });
+
+  it("reveals the full profile to an approved follower", async () => {
+    registerAuthors([
+      { id: WRITER_ID, name: "Sekar Ayu", handle: "sekarayu", country: "ID", private: true },
+    ]);
+    await holder.store.setMark(mark.following(WRITER_ID), true);
+    renderProfile("sekarayu");
+
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Sekar Ayu");
+    expect(screen.queryByText("Profil ini privat")).toBeNull();
+    expect(screen.getByRole("button", { name: "Mengikuti" })).toBeTruthy();
+    expect(screen.getByRole("tablist")).toBeTruthy();
   });
 
   it("keeps the whole page for the owner, with a small private mark", async () => {

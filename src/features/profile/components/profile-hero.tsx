@@ -10,6 +10,7 @@ import { format, useT } from "@/lib/i18n/provider";
 import { SETTINGS_HREF } from "@/features/account/redirect";
 import { SAVED_HREF } from "@/features/app-shell/nav";
 import { AuthorAvatar } from "@/features/community/components/author-avatar";
+import type { FollowListKind } from "@/features/community/storage/remote/follow-counts";
 import type { Author } from "@/features/community/types";
 import { PrivateBadge } from "./private-profile";
 
@@ -24,6 +25,7 @@ type Props = {
   own: boolean;
   isFollowing: boolean;
   onFollow: () => void;
+  onOpenFollowList?: (kind: FollowListKind) => void;
 };
 
 /**
@@ -55,20 +57,42 @@ export function ProfileHero(p: Props) {
       </div>
 
       <dl className="flex max-w-md flex-wrap gap-x-8 gap-y-2">
+        <div className="grid gap-0.5">
+          <dt className="order-2 text-xs text-ink-muted">{t.counts.works}</dt>
+          <dd className="order-1 text-[28px] leading-8 font-bold tracking-tight tabular-nums md:text-[32px] md:leading-9">
+            <CountUp value={p.works} />
+          </dd>
+        </div>
         {(
           [
-            [t.counts.works, p.works],
-            [t.counts.followers, p.followers],
-            [t.counts.following, p.following],
+            ["followers", t.counts.followers, p.followers],
+            ["following", t.counts.following, p.following],
           ] as const
-        ).map(([label, value]) => (
-          <div key={label} className="grid gap-0.5">
-            <dt className="order-2 text-xs text-ink-muted">{label}</dt>
-            <dd className="order-1 text-[28px] leading-8 font-bold tracking-tight tabular-nums md:text-[32px] md:leading-9">
-              <CountUp value={value} />
-            </dd>
-          </div>
-        ))}
+        ).map(([kind, label, value]) =>
+          p.onOpenFollowList ? (
+            <button
+              key={kind}
+              type="button"
+              aria-label={`${value} ${label}`}
+              onClick={() => p.onOpenFollowList?.(kind)}
+              className="group focus-visible:outline-ring grid cursor-pointer gap-0.5 rounded-lg text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              <dt className="order-2 text-xs text-ink-muted transition-colors group-hover:text-ink">
+                {label}
+              </dt>
+              <dd className="order-1 text-[28px] leading-8 font-bold tracking-tight tabular-nums md:text-[32px] md:leading-9">
+                <CountUp value={value} />
+              </dd>
+            </button>
+          ) : (
+            <div key={kind} className="grid gap-0.5">
+              <dt className="order-2 text-xs text-ink-muted">{label}</dt>
+              <dd className="order-1 text-[28px] leading-8 font-bold tracking-tight tabular-nums md:text-[32px] md:leading-9">
+                <CountUp value={value} />
+              </dd>
+            </div>
+          ),
+        )}
       </dl>
 
       <div className="flex flex-wrap items-center gap-3">

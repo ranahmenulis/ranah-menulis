@@ -6,6 +6,7 @@ import { EmptyState, ErrorBanner, RetryButton, Skeleton } from "@/components/ui/
 import { NoticeLantern } from "@/components/illustrations/letter-art";
 import { PageHero } from "@/components/ui/page-hero";
 import { Tabs } from "@/components/ui/tabs";
+import { answerFollowRequest } from "@/features/community/hooks/use-follow-requests";
 import { feedCardClass } from "@/features/home/feed-card";
 import { cn } from "@/lib/cn";
 import type { PostStore } from "@/features/community/storage/post-store";
@@ -53,6 +54,7 @@ export function NotificationsView({
   } = useNotifications(store, tasks, solo, posts);
   const [tab, setTab] = useState<NotificationTab>("semua");
   const [unavailable, setUnavailable] = useState(false);
+  const [requestFailed, setRequestFailed] = useState(false);
   const status = useRef<HTMLParagraphElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusedRow = useRef<string | null>(null);
@@ -112,6 +114,9 @@ export function NotificationsView({
             items={NOTIFICATION_TABS.map((t) => ({ id: t.id, label: copy.tabs[t.id] }))}
           />
           <div className="pb-1">
+            {requestFailed && (
+              <ErrorBanner className="mx-5 mt-4 md:mx-6">{copy.requestFailed}</ErrorBanner>
+            )}
             {failed && (
               <ErrorBanner className="mx-5 mt-4 md:mx-6" action={<RetryButton onClick={retry} />}>
                 {copy.partialFailed}
@@ -135,6 +140,13 @@ export function NotificationsView({
                   setUnavailable(true);
                   status.current?.focus();
                   refreshTarget(item);
+                }}
+                onRespondFollowRequest={(item, requesterId, accept) => {
+                  setRequestFailed(false);
+                  markRead(item.id);
+                  void answerFollowRequest(requesterId, accept).then((ok) => {
+                    if (!ok) setRequestFailed(true);
+                  });
                 }}
               />
             )}

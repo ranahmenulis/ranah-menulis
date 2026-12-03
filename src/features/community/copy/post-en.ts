@@ -22,6 +22,7 @@ export const post: typeof source = {
   },
   authorCard: { label: "About the writer", writtenBy: "Written by" },
   follow: "Follow",
+  requested: "Requested",
   following: "Following",
   meta: "{appreciations} appreciations · {comments} comments · {time}",
   linkCopied: "Link copied.",

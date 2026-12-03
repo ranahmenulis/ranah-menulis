@@ -20,6 +20,7 @@ type Props = {
   appreciated: boolean;
   saved: boolean;
   following: boolean;
+  requested?: boolean;
   /** Hidden for your own post: you do not follow yourself. */
   showFollow: boolean;
   handlers: TileHandlers;
@@ -36,7 +37,7 @@ export function AuthorLine({
 }: {
   authorId: string;
   size?: 20 | 32;
-  follow?: { following: boolean; onToggle: () => void };
+  follow?: { following: boolean; requested?: boolean; onToggle: () => void };
 }) {
   const author = authorOf(authorId);
   return (
@@ -48,7 +49,13 @@ export function AuthorLine({
         </AuthorLink>
         {author.place && <span className="text-ink-muted"> · {author.place}</span>}
       </span>
-      {follow && <FollowPill following={follow.following} onClick={follow.onToggle} />}
+      {follow && (
+        <FollowPill
+          following={follow.following}
+          requested={follow.requested}
+          onClick={follow.onToggle}
+        />
+      )}
     </div>
   );
 }
@@ -161,6 +168,7 @@ export function DiscoverTile({
   appreciated,
   saved,
   following,
+  requested = false,
   showFollow,
   handlers,
 }: Props) {
@@ -195,7 +203,7 @@ export function DiscoverTile({
       <div className="grid min-w-0 gap-2 px-5 pt-5 pb-3 @max-xl:col-start-1 @max-xl:row-start-1 @max-xl:px-0 @max-xl:pt-7">
         <AuthorLine
           authorId={post.authorId}
-          follow={showFollow ? { following, onToggle: handlers.onFollow } : undefined}
+          follow={showFollow ? { following, requested, onToggle: handlers.onFollow } : undefined}
         />
         <Text post={post} form={form} href={href} />
       </div>

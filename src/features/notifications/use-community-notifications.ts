@@ -8,6 +8,8 @@ import { writingGroups } from "@/features/community/groups/group-store";
 import { useGroupReader } from "@/features/community/groups/group-viewer";
 import { useModeration, useReports } from "@/features/community/moderation/report-store";
 import type { PostStore } from "@/features/community/storage/post-store";
+import { subscribeFollowRequestsChanged } from "@/features/community/hooks/use-follow-requests";
+import { readSupabasePublicEnv } from "@/lib/env";
 import type { ManagerRole } from "@/lib/roles";
 import {
   activeHides,
@@ -17,9 +19,10 @@ import {
   reportNotifications,
   visibleFixtureNotifications,
 } from "./community-notifications";
+import { fetchFollowNotifications } from "./remote-follow-notifications";
 import type { Notification } from "./types";
 
-/** Read actual Community objects only when a curation or hide event needs them. */
+/** Read actual Community objects only when a curation, hide, or follow event needs them. */
 export function useCommunityNotifications(store: PostStore, roles: readonly ManagerRole[]) {
   const reader = useGroupReader();
   const groups = writingGroups.use();
@@ -29,13 +32,14 @@ export function useCommunityNotifications(store: PostStore, roles: readonly Mana
   const allPicks = editorPicks.use();
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const hasRemoteFollow = Boolean(!sampleWorld && readSupabasePublicEnv());
   const request = useMemo(() => {
     const picks = allPicks.filter((pick) => pick.at > 0);
     const hasHides = activeHides(entries).length > 0;
-    return reader && (picks.length > 0 || hasHides)
-      ? { store, entries, picks, hasHides, attempt }
+    return reader && (picks.length > 0 || hasHides || hasRemoteFollow)
+      ? { store, entries, picks, hasHides, hasRemoteFollow, attempt }
       : null;
-  }, [store, entries, allPicks, reader, attempt]);
+  }, [store, entries, allPicks, reader, hasRemoteFollow, attempt]);
   const [result, setResult] = useState<{
     request: NonNullable<typeof request>;
     items: Notification[];
@@ -45,7 +49,7 @@ export function useCommunityNotifications(store: PostStore, roles: readonly Mana
   useEffect(() => {
     if (!request) return;
     let disposed = false;
-    const jobs = request.picks.map(async (pick) =>
+    const jobs: Promise<Notification[]>[] = request.picks.map(async (pick) =>
       pickNotification(
         pick,
         await readNotificationPost(request.store, pick.postId),
@@ -53,6 +57,7 @@ export function useCommunityNotifications(store: PostStore, roles: readonly Mana
       ),
     );
     if (request.hasHides) jobs.push(hiddenNotifications(request.store, request.entries));
+    if (request.hasRemoteFollow) jobs.push(fetchFollowNotifications());
     void Promise.allSettled(jobs).then((settled) => {
       if (disposed) return;
       setResult({
@@ -69,7 +74,11 @@ export function useCommunityNotifications(store: PostStore, roles: readonly Mana
   useEffect(() => {
     if (!request) return;
     window.addEventListener("focus", reload);
-    return () => window.removeEventListener("focus", reload);
+    const unsub = subscribeFollowRequestsChanged(reload);
+    return () => {
+      window.removeEventListener("focus", reload);
+      unsub();
+    };
   }, [request, reload]);
 
   const current = result?.request === request ? result : null;

@@ -21,6 +21,7 @@ export const post = {
   },
   authorCard: { label: "Tentang penulis", writtenBy: "Ditulis oleh" },
   follow: "Ikuti",
+  requested: "Diminta",
   following: "Mengikuti",
   meta: "{appreciations} apresiasi · {comments} komentar · {time}",
   linkCopied: "Tautan disalin.",

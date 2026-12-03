@@ -12,16 +12,54 @@ import { useCommunity } from "@/features/community/hooks/use-community";
 import { usePostActions } from "@/features/community/hooks/use-post-actions";
 import { authorByHandle, commentCounts } from "@/features/community/post-model";
 import { mark } from "@/features/community/storage/post-store";
+import { isUuid } from "@/features/community/storage/remote/row-mapping";
 import { postStore } from "@/features/community/storage/store";
 import { FeedList, feedCardClass } from "@/features/home/feed-card";
 import { FeedItem } from "@/features/home/feed-item";
 import { followerCount, followingCount, profileOf, publicWorks } from "../profile-model";
 import { ProfileHero } from "./profile-hero";
 import { useAuthorLookup } from "../use-author-lookup";
+import { useFollowCounts } from "../use-follow-counts";
 import { ProfileIdentity } from "./profile-identity";
 import { PrivateProfile } from "./private-profile";
 import { ProfileError, ProfileGone, ProfileSkeleton } from "./profile-states";
 import { AboutTab, ProjectsTab, WorksEmpty } from "./profile-tabs-content";
+import type { FollowCounts } from "@/features/community/storage/remote/follow-counts";
+import type { Marks } from "@/features/community/storage/post-store";
+
+function resolveCounts({
+  authorId,
+  own,
+  fresh,
+  isFollowingAuthor,
+  marks,
+  remoteCounts,
+}: {
+  authorId: string;
+  own: boolean;
+  fresh: boolean;
+  isFollowingAuthor: boolean;
+  marks: Marks;
+  remoteCounts: FollowCounts | null;
+}) {
+  const realOther = !own && isUuid(authorId);
+  if (fresh) {
+    return {
+      followers: remoteCounts?.followers ?? 0,
+      following: followingCount(authorId, marks),
+    };
+  }
+  if (realOther) {
+    return {
+      followers: remoteCounts?.followers ?? (isFollowingAuthor ? 1 : 0),
+      following: remoteCounts?.following ?? 0,
+    };
+  }
+  return {
+    followers: followerCount(authorId, marks),
+    following: followingCount(authorId, marks),
+  };
+}
 
 /**
  * Public author profile (COM-10, DESIGN.md 6.5): name, tabs Karya · Tentang · Proyek, and the
@@ -43,31 +81,59 @@ export function ProfileView({ handle }: { handle: string }) {
     [author, data.posts],
   );
   const counts = useMemo(() => commentCounts(data.comments), [data.comments]);
+  const authorId = author?.id;
+  const own = authorId === ME_ID;
+  const isFollowingAuthor = authorId ? data.following(authorId) : false;
+  const remoteCounts = useFollowCounts({
+    authorId,
+    own,
+    ready: data.status === "ready" && Boolean(authorId) && !showsSampleWorld(account),
+    isFollowingNow: isFollowingAuthor,
+  });
 
   // Real writers are known once posts load (or after a lookup), so wait before saying "not found".
   if (data.status === "loading" || (!author && lookup === "looking")) return <ProfileSkeleton />;
   if (!author) return <ProfileGone />;
   if (data.status === "error") return <ProfileError onRetry={data.reload} />;
 
-  const own = author.id === ME_ID;
-  // Others see only the photo, username, and a lock; the owner keeps the whole page (FB-0112-14).
-  if (author.private && !own) return <PrivateProfile author={author} />;
+  // Others see photo, username, lock, and Follow/Requested until approved; owner & approved followers see all.
+  if (author.private && !own && !isFollowingAuthor) {
+    return (
+      <>
+        <PrivateProfile
+          author={author}
+          isFollowing={isFollowingAuthor}
+          requested={actions.requested(author.id)}
+          onFollow={() => actions.follow(author.id, author.name)}
+        />
+        {actions.guestDialog}
+      </>
+    );
+  }
   // A registered account has the bio it wrote and no followers yet, not the dummy reader's.
   const fresh = own && !showsSampleWorld(account);
   const profile = fresh
     ? { bio: account.profile.bio, followers: 0, following: 0 }
     : profileOf(author.id);
+  const { followers, following } = resolveCounts({
+    authorId: author.id,
+    own,
+    fresh,
+    isFollowingAuthor,
+    marks: data.marks,
+    remoteCounts,
+  });
 
   return (
     <div className="mx-auto grid w-full max-w-320 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <ProfileHero
         author={author}
         works={works.length}
-        followers={fresh ? 0 : followerCount(author.id, data.marks)}
-        following={followingCount(author.id, data.marks)}
+        followers={followers}
+        following={following}
         streak={profile.streak}
         own={own}
-        isFollowing={data.following(author.id)}
+        isFollowing={isFollowingAuthor}
         onFollow={() => actions.follow(author.id, author.name)}
       />
 

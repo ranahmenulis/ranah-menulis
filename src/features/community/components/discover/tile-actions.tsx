@@ -23,17 +23,27 @@ export type TileHandlers = {
 };
 
 /** Follow beside the writer's name; hidden for your own posts. */
-export function FollowPill({ following, onClick }: { following: boolean; onClick: () => void }) {
+export function FollowPill({
+  following,
+  requested = false,
+  onClick,
+}: {
+  following: boolean;
+  requested?: boolean;
+  onClick: () => void;
+}) {
   const t = useT().post;
+  const active = following || requested;
+  const label = following ? t.following : requested ? t.requested : t.follow;
   return (
     <Button
-      variant={following ? "secondary" : "primary"}
+      variant={active ? "secondary" : "primary"}
       size="sm"
-      aria-pressed={following}
+      aria-pressed={active}
       onClick={onClick}
       className="relative z-10 ml-auto h-7! shrink-0 px-3! text-xs!"
     >
-      {following ? t.following : t.follow}
+      {label}
     </Button>
   );
 }
@@ -87,7 +97,7 @@ export function TileActions({
   const discover = useT().discover;
   const bar = useT().post.bar;
   return (
-    <div className="flex items-center gap-3 @max-xl:gap-4">
+    <div data-tour="post-actions" className="flex items-center gap-3 @max-xl:gap-4">
       <IconAction
         label={format(bar.appreciateAria, { count: String(post.appreciations) })}
         pressed={appreciated}
