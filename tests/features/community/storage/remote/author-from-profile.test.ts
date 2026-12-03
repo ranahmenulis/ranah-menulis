@@ -36,4 +36,13 @@ describe("authorFromProfile avatar", () => {
       authorFromProfile({ ...base, avatar_path: `${ID}/avatar.webp` }).avatarUrl,
     ).toBeUndefined();
   });
+
+  it("maps trimmed bio when present and omits it when null or whitespace", () => {
+    const base = { id: ID, display_name: "A", username: "a", country: "ID", avatar_path: null };
+    expect(authorFromProfile({ ...base, bio: "  Menulis di tepi senja.  " }).bio).toBe(
+      "Menulis di tepi senja.",
+    );
+    expect("bio" in authorFromProfile({ ...base, bio: null })).toBe(false);
+    expect("bio" in authorFromProfile({ ...base, bio: "   " })).toBe(false);
+  });
 });

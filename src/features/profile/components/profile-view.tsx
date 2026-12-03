@@ -114,10 +114,14 @@ export function ProfileView({ handle }: { handle: string }) {
     );
   }
   // A registered account has the bio it wrote and no followers yet, not the dummy reader's.
+  // Another registered writer's bio comes from `public_profiles` via `author.bio` (FB-0312-11).
   const fresh = own && !showsSampleWorld(account);
+  const baseProfile = profileOf(author.id);
   const profile = fresh
     ? { bio: account.profile.bio, followers: 0, following: 0 }
-    : profileOf(author.id);
+    : author.bio !== undefined
+      ? { ...baseProfile, bio: author.bio }
+      : baseProfile;
   const { followers, following } = resolveCounts({
     authorId: author.id,
     own,

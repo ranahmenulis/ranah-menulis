@@ -48,6 +48,8 @@ export type ProfileSummaryRow = {
   display_name: string | null;
   username: string | null;
   country: string | null;
+  /** Profile bio; `public_profiles` exposes it when public, own, or approved follower. */
+  bio?: string | null;
   /** From `public_profiles` (migration 0018). */
   is_private?: boolean | null;
   /** Path in the public `avatars` bucket; the view exposes it even for private profiles. */
@@ -55,7 +57,8 @@ export type ProfileSummaryRow = {
 };
 
 /** The columns read about other writers; they come from the public view, never `profiles`. */
-export const PROFILE_SUMMARY_COLUMNS = "id,display_name,username,country,is_private,avatar_path";
+export const PROFILE_SUMMARY_COLUMNS =
+  "id,display_name,username,country,bio,is_private,avatar_path";
 
 export type PostCountsRow = {
   post_id: string;
@@ -91,11 +94,13 @@ export function authorFromProfile(row: ProfileSummaryRow): Author {
     row.avatar_path ?? null,
     "",
   );
+  const bio = row.bio?.trim();
   return {
     id: row.id,
     name,
     handle,
     country: row.country === "MY" ? "MY" : "ID",
+    ...(bio ? { bio } : {}),
     ...(row.is_private ? { private: true } : {}),
     ...(avatar ? { avatarUrl: avatar } : {}),
   };

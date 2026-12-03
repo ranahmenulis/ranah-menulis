@@ -19,6 +19,8 @@ export type Author = {
   country: Country;
   /** City shown next to the name, e.g. "Kuala Lumpur". */
   place?: string;
+  /** Short bio written by the author on their profile. */
+  bio?: string;
   /** The writer made their profile private: others see only the photo, username, and a lock. */
   private?: boolean;
   /** Address of the writer's own photo in the public `avatars` bucket; none means initials. */

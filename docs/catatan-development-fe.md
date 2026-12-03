@@ -4,9 +4,14 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **3 Desember 2026** (paling akhir: **`FB-0312-09` & `FB-0312-10` selesai & di-push `271e7eb`** — notifikasi nyata komentar/balasan/like + backfill, modal Pengikut/Mengikuti aktif khusus di profil sendiri, serta perbaikan `42P10` follow request via migrasi `0021`–`0023` di production; sebelumnya **`FB-0312-06` selesai & di-push `91dc6e5`**).
+Terakhir diperbarui: **3 Desember 2026** (paling akhir: **`FB-0312-11` selesai di lokal** — bio profil penulis lain dari `public_profiles` kini tampil di `/penulis/[handle]`; sebelumnya **`FB-0312-09` & `FB-0312-10` selesai & di-push `271e7eb`** — notifikasi nyata komentar/balasan/like + backfill, modal Pengikut/Mengikuti aktif khusus di profil sendiri, serta perbaikan `42P10` follow request via migrasi `0021`–`0023` di production; sebelumnya **`FB-0312-06` selesai & di-push `91dc6e5`**).
 
 ## 1. Posisi sekarang
+
+- **Feedback `FB-0312-11` (3 Desember 2026 pukul `14.13`, Feysal Wafiy) selesai di lokal (belum di-commit/push), tanpa migrasi:**
+  - **Masalah:** Bio profil baru terlihat di profil sendiri, sedangkan saat membuka profil penulis lain (`/penulis/[handle]`) bio tidak muncul.
+  - **Akar masalah & perbaikan:** View `public.public_profiles` di Supabase sudah menyediakan kolom `bio` (hanya terisi untuk akun publik, pemilik sendiri, atau pengikut yang disetujui), tetapi `PROFILE_SUMMARY_COLUMNS` di `src/features/community/storage/remote/row-mapping.ts` belum memilih `bio`, tipe `Author` (`src/features/community/types.ts`) dan `authorFromProfile` belum memetakannya, dan `ProfileView` (`src/features/profile/components/profile-view.tsx`) hanya mengambil `profileOf(author.id)` statis untuk profil penulis lain. Kini `bio` dipilih, dipetakan saat tidak kosong, dan diteruskan ke `ProfileIdentity` serta `AboutTab` sambil tetap menjaga gerbang privasi `PrivateProfile`.
+  - **Gate:** Prettier, `npm run typecheck` (0 error), ESLint 5 berkas tersentuh (0 error), Vitest `tests/features/profile/` & `tests/features/community/storage/remote/` (**9 berkas / 46 tes lulus**). Google Sheets (`Feedback!A82:K82`) & `docs/monitoring-feedback.csv` sudah diperbarui.
 
 - **Feedback `FB-0312-10` (3 Desember 2026 pukul `13.44–13.45`, Feysal Wafiy) selesai (`271e7eb`), perlu cek ulang Android Chrome:**
   - **Masalah:** Video Android Chrome di profil privat `@ibnulwafiy` menunjukkan klik `Ikuti` berubah jadi `Diminta` lalu langsung batal kembali ke `Ikuti` dengan toast `"Pilihan mengikuti belum tersimpan."`.
