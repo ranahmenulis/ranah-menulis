@@ -112,8 +112,8 @@ export function CommentItem(p: Props) {
       )}
     >
       <AuthorAvatar author={author} size={32} />
-      <div className="min-w-0 pr-8">
-        <div className="flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-ink-muted">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 pr-8 text-[13px] leading-[18px] text-ink-muted">
           <AuthorLink handle={author.handle} className="text-sm font-medium">
             {author.name}
           </AuthorLink>

@@ -5,6 +5,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { useAccount } from "@/features/account/account-store";
+import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
 
 type Props = {
@@ -35,6 +36,7 @@ export function CommentComposer({
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const empty = text.trim().length === 0;
+  const inlineReply = Boolean(onCancel);
 
   async function send() {
     if (empty || sending) return;
@@ -54,7 +56,14 @@ export function CommentComposer({
         void send();
       }}
     >
-      <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3">
+      <div
+        className={cn(
+          "grid items-center gap-x-3 gap-y-2",
+          inlineReply
+            ? "grid-cols-[2rem_minmax(0,1fr)]"
+            : "grid-cols-[2rem_minmax(0,1fr)] sm:grid-cols-[2rem_minmax(0,1fr)_auto]",
+        )}
+      >
         <Avatar name={profile.name} src={profile.avatar} size={32} />
         <label className="contents">
           <span className="sr-only">{label}</span>
@@ -68,7 +77,12 @@ export function CommentComposer({
             onKeyDown={(e) => e.key === "Escape" && onCancel?.()}
           />
         </label>
-        <div className="flex items-center gap-1">
+        <div
+          className={cn(
+            "flex items-center justify-end gap-2",
+            inlineReply ? "col-span-full" : "col-span-full sm:col-span-1",
+          )}
+        >
           {onCancel && (
             <Button variant="text" size="sm" onClick={onCancel}>
               {t.cancel}

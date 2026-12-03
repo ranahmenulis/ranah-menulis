@@ -92,6 +92,33 @@ describe("PostView", () => {
     expect(await holder.store.listComments()).toHaveLength(1);
   });
 
+  it("opens an inline reply composer without auto-inserting @username when replying to a reply", async () => {
+    renderPost(POST);
+    await heading();
+    // Second "Balas" belongs to the first indented reply (c-hujan-1a by Rinjani Putri).
+    fireEvent.click(screen.getAllByRole("button", { name: "Balas" })[1]);
+    const input = screen.getByLabelText("Balas Rinjani Putri") as HTMLInputElement;
+    expect(input.value).toBe("");
+
+    const replyForm = input.closest("form")!;
+    expect(within(replyForm).getByRole("button", { name: "Batal" })).toBeTruthy();
+    fireEvent.click(within(replyForm).getByRole("button", { name: "Batal" }));
+    expect(screen.queryByLabelText("Balas Rinjani Putri")).toBeNull();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Balas" })[1]);
+    const reopened = screen.getByLabelText("Balas Rinjani Putri") as HTMLInputElement;
+    expect(reopened.value).toBe("");
+    fireEvent.change(reopened, { target: { value: "Setuju sekali." } });
+    fireEvent.click(within(reopened.closest("form")!).getByRole("button", { name: "Kirim" }));
+
+    await screen.findByText("Setuju sekali.");
+    const saved = await holder.store.listComments();
+    expect(saved).toHaveLength(1);
+    expect(saved[0].parentId).toBe("c-hujan-1");
+    expect(saved[0].text).toBe("Setuju sekali.");
+    expect(saved[0].mention).toBeUndefined();
+  });
+
   it("lets the author hide a comment and shows a quiet row in its place", async () => {
     renderPost(POST);
     await heading();

@@ -29,9 +29,6 @@ type Props = {
   actions: PostActions;
 };
 
-/** The comment being answered. Replies always attach to its top-level comment (one level only). */
-type Replying = { commentId: string; mention?: string } | null;
-
 /** Comments and replies of a post (COM-05, DESIGN.md 6.9). Dummy comments plus your own, locally. */
 export function CommentsSection({ post, data, guest, actions }: Props) {
   const toast = useToast();
@@ -42,7 +39,7 @@ export function CommentsSection({ post, data, guest, actions }: Props) {
 
   const [visibleThreads, setVisibleThreads] = useState(FIRST_THREADS);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const [replying, setReplying] = useState<Replying>(null);
+  const [replyingToId, setReplyingToId] = useState<string | null>(null);
   const [reporting, setReporting] = useState<Comment | null>(null);
   const [deleting, setDeleting] = useState<Comment | null>(null);
 
@@ -58,20 +55,20 @@ export function CommentsSection({ post, data, guest, actions }: Props) {
     if (!ok) toast({ message: failure, tone: "error", key });
   }
 
-  async function send(text: string, parentId: string | null, mention?: string) {
-    const ok = await data.addComment({ postId: post.id, parentId, text, mention });
-    if (ok && parentId) setReplying(null);
+  async function send(text: string, parentId: string | null) {
+    const ok = await data.addComment({ postId: post.id, parentId, text });
+    if (ok && parentId) {
+      setReplyingToId(null);
+      setExpanded((prev) => (prev.has(parentId) ? prev : new Set(prev).add(parentId)));
+    }
     if (!ok) toast({ message: t.sendFailed, tone: "error", key: "comment" });
     return ok;
   }
 
-  function startReply(thread: Thread, to: Comment) {
+  function startReply(to: Comment) {
     if (actions.requireAccount(t.askReply)) return;
-    // Answering a reply stays in the same thread and names who it is aimed at.
-    setReplying({
-      commentId: to.id,
-      mention: to.parentId ? authorOf(to.authorId).handle : undefined,
-    });
+    // Indented reply threads already indicate nesting, so replies do not auto-insert @username.
+    setReplyingToId(to.id);
   }
 
   function submitReport(reason: ReportReason) {
@@ -97,7 +94,7 @@ export function CommentsSection({ post, data, guest, actions }: Props) {
         mine={c.authorId === ME_ID}
         iAmPostAuthor={iAmPostAuthor && !guest}
         view={view}
-        onReply={() => startReply(thread, c)}
+        onReply={() => startReply(c)}
         onHide={() => void flag(mark.hidden(c.id), true, t.hideFailed)}
         onShowAgain={() =>
           void flag(
@@ -109,16 +106,15 @@ export function CommentsSection({ post, data, guest, actions }: Props) {
         onReport={() => (actions.requireAccount(t.askReport) ? null : setReporting(c))}
         onDelete={() => setDeleting(c)}
       >
-        {replying?.commentId === c.id && (
+        {replyingToId === c.id && (
           <div className="mt-3">
             <CommentComposer
               label={format(t.replyTo, { name: authorOf(c.authorId).name })}
               placeholder={format(t.replyTo, { name: authorOf(c.authorId).name })}
-              initialText={replying.mention ? `@${replying.mention} ` : ""}
               primary={false}
               autoFocus
-              onSubmit={(text) => send(text, thread.root.id, replying.mention)}
-              onCancel={() => setReplying(null)}
+              onSubmit={(text) => send(text, thread.root.id)}
+              onCancel={() => setReplyingToId(null)}
             />
           </div>
         )}
