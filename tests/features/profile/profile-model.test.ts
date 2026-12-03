@@ -76,6 +76,12 @@ describe("followerCount and followingCount", () => {
     expect(followingCount(ME_ID, {})).toBe(4);
     expect(followingCount(ME_ID, { [mark.following("laras")]: true })).toBe(5);
     expect(followingCount(ME_ID, { [mark.following("hafiz-rahman")]: false })).toBe(3);
+    expect(
+      followingCount(ME_ID, {
+        [mark.following("00000000-0000-4000-8000-000000000011")]: true,
+        [mark.following(ME_ID)]: true,
+      }),
+    ).toBe(5);
     expect(followingCount("hafiz-rahman", {})).toBe(profileOf("hafiz-rahman").following);
   });
 });

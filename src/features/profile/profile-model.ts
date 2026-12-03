@@ -1,6 +1,6 @@
 import { isFollowing } from "@/features/community/feed";
 import { ME_ID, authors } from "@/features/community/fixtures/authors";
-import type { Marks } from "@/features/community/storage/post-store";
+import { mark, type Marks } from "@/features/community/storage/post-store";
 import { type Author, type Country, type Post } from "@/features/community/types";
 import { profiles, type ProfileFixture } from "./fixtures";
 
@@ -28,8 +28,18 @@ export function publicWorks(posts: readonly Post[], authorId: string): Post[] {
 export const followerCount = (authorId: string, marks: Marks) =>
   profileOf(authorId).followers + (authorId !== ME_ID && isFollowing(marks, authorId) ? 1 : 0);
 
-/** The reader's own "following" follows their marks; everyone else's is the stored number. */
+const FOLLOW_PREFIX = mark.following("");
+
+/** The reader's own "following" follows their marks (including real users); everyone else's is the stored number. */
 export function followingCount(authorId: string, marks: Marks): number {
   if (authorId !== ME_ID) return profileOf(authorId).following;
-  return authors.filter((a) => a.id !== ME_ID && isFollowing(marks, a.id)).length;
+  const ids = new Set(authors.map((a) => a.id));
+  for (const key of Object.keys(marks)) {
+    if (key.startsWith(FOLLOW_PREFIX)) ids.add(key.slice(FOLLOW_PREFIX.length));
+  }
+  let count = 0;
+  for (const id of ids) {
+    if (id !== ME_ID && isFollowing(marks, id)) count += 1;
+  }
+  return count;
 }
