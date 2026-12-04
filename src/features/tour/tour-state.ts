@@ -19,6 +19,8 @@ export type Tours = Partial<Record<TourId, TourStatus>>;
 
 type TourRoute = {
   id: TourId;
+  /** Default path to open when the user starts this tour from another page. */
+  href: string;
   /** Whether the page the reader is on is the home of this tour. */
   matches: (pathname: string) => boolean;
   /**
@@ -32,14 +34,19 @@ const GROUP_DETAIL = /^\/grup\/[^/]+\/?$/;
 
 /** In the order the Panduan menu lists them. */
 export const TOUR_ROUTES: readonly TourRoute[] = [
-  { id: "ecosystem", matches: (p) => p === "/beranda", start: "route" },
-  { id: "notes", matches: (p) => p === "/studio", start: "route" },
-  { id: "streak", matches: (p) => p === "/studio/streak", start: "route" },
-  { id: "statistics", matches: (p) => p === "/studio/statistik", start: "route" },
-  { id: "post", matches: (p) => p === "/jelajahi", start: "route" },
-  { id: "circle", matches: (p) => p === "/grup", start: "route" },
-  { id: "leaderboard", matches: (p) => GROUP_DETAIL.test(p), start: "trigger" },
-  { id: "projects", matches: (p) => p === "/projects", start: "route" },
+  { id: "ecosystem", href: "/beranda", matches: (p) => p === "/beranda", start: "route" },
+  { id: "notes", href: "/studio", matches: (p) => p === "/studio", start: "route" },
+  { id: "streak", href: "/studio/streak", matches: (p) => p === "/studio/streak", start: "route" },
+  {
+    id: "statistics",
+    href: "/studio/statistik",
+    matches: (p) => p === "/studio/statistik",
+    start: "route",
+  },
+  { id: "post", href: "/jelajahi", matches: (p) => p === "/jelajahi", start: "route" },
+  { id: "circle", href: "/grup", matches: (p) => p === "/grup", start: "route" },
+  { id: "leaderboard", href: "/grup", matches: (p) => GROUP_DETAIL.test(p), start: "trigger" },
+  { id: "projects", href: "/projects", matches: (p) => p === "/projects", start: "route" },
 ];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -96,4 +103,9 @@ export function dueTour(
 /** The tour that belongs to the page, for the menu to list it first. */
 export function tourOfPage(pathname: string): TourId | null {
   return TOUR_ROUTES.find((route) => route.matches(pathname))?.id ?? null;
+}
+
+/** Destination path for starting a tour from the Panduan menu on another page. */
+export function tourHref(id: TourId): string {
+  return TOUR_ROUTES.find((route) => route.id === id)?.href ?? "/beranda";
 }

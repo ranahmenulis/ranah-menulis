@@ -15,7 +15,11 @@ import { installDialogShim } from "@/test/dialog-shim";
 installDialogShim();
 
 const path = vi.hoisted(() => ({ value: "/studio" }));
-vi.mock("next/navigation", () => ({ usePathname: () => path.value }));
+const pushMock = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({
+  usePathname: () => path.value,
+  useRouter: () => ({ push: pushMock }),
+}));
 
 const notes = dictionaries.id.tour.items.notes;
 const board = dictionaries.id.tour.items.leaderboard;
@@ -182,5 +186,24 @@ describe("TourPickerDialog", () => {
     click(`Mulai: ${notes.name}`);
     click("Lewati");
     expect(readAccount().prefs.tours.notes).toBe("skipped");
+  });
+
+  it("navigates to another tour's page when started from TourPickerDialog inside TourProvider", () => {
+    pushMock.mockClear();
+    path.value = "/postingan/abc";
+    const onClose = vi.fn();
+    const { rerender } = render(
+      app({ post: "completed" }, user, <TourPickerDialog onClose={onClose} />),
+    );
+    click(`Ulangi: ${dictionaries.id.tour.items.post.name}`);
+    expect(onClose).toHaveBeenCalled();
+    expect(pushMock).toHaveBeenCalledWith("/jelajahi");
+
+    path.value = "/jelajahi";
+    rerender(app({ post: "completed" }, user, <p>jelajahi</p>));
+    act(() => vi.advanceTimersByTime(800));
+    expect(
+      screen.getByRole("dialog", { name: dictionaries.id.tour.items.post.steps[0].title }),
+    ).toBeTruthy();
   });
 });

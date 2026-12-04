@@ -150,8 +150,9 @@ export function DiscoverView() {
             {visible.map((post, index) => (
               <DiscoverTile
                 key={post.id}
-                index={index}
                 post={post}
+                now={data.now}
+                index={index}
                 comments={commentCounts.get(post.id) ?? 0}
                 appreciated={data.marks[mark.appreciated(post.id)] ?? false}
                 saved={data.marks[mark.saved(post.id)] ?? false}

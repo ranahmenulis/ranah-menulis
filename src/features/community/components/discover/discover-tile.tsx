@@ -3,7 +3,8 @@
 import { AuthorAvatar } from "../author-avatar";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { useT } from "@/lib/i18n/provider";
+import { useLocale, useT } from "@/lib/i18n/provider";
+import { formatAgo } from "../../format-time";
 import { AuthorLink } from "@/features/profile/author-link";
 import { revealDelay, useRevealOnce } from "@/lib/use-reveal-once";
 import { useRowSpan } from "../../hooks/use-row-span";
@@ -14,6 +15,8 @@ import { FollowPill, TileActions, type TileHandlers } from "./tile-actions";
 
 type Props = {
   post: Post;
+  /** Current clock timestamp for relative publish time; 0 before mount. */
+  now?: number;
   /** Position in the list; only sets how long the tile waits behind its neighbours. */
   index: number;
   comments: number;
@@ -33,26 +36,43 @@ type Props = {
 export function AuthorLine({
   authorId,
   size = 20,
+  publishedAt,
+  now = 0,
   edited = false,
   follow,
 }: {
   authorId: string;
   size?: 20 | 32;
+  publishedAt?: number;
+  now?: number;
   edited?: boolean;
   follow?: { following: boolean; requested?: boolean; onToggle: () => void };
 }) {
   const author = authorOf(authorId);
+  const locale = useLocale();
   const editedWord = useT().post.article.edited;
+  const timeLabel =
+    publishedAt !== undefined && now > 0 ? formatAgo(publishedAt, now, locale) : null;
+  const hasMeta = timeLabel !== null || edited;
+  const avatarSize = hasMeta && size === 20 ? 32 : size;
+
   return (
-    <div className="flex min-w-0 items-center gap-2 text-xs @max-xl:text-[13px]">
-      <AuthorAvatar author={author} size={size} />
-      <span className="min-w-0 truncate">
-        <AuthorLink handle={author.handle} className="font-medium">
-          {author.name}
-        </AuthorLink>
-        {author.place && <span className="text-ink-muted"> · {author.place}</span>}
-        {edited && <span className="text-ink-muted"> · {editedWord}</span>}
-      </span>
+    <div className="flex min-w-0 items-center gap-2.5 text-xs @max-xl:text-[13px]">
+      <AuthorAvatar author={author} size={avatarSize} />
+      <div className="grid min-w-0 flex-1">
+        <span className="min-w-0 truncate">
+          <AuthorLink handle={author.handle} className="font-medium">
+            {author.name}
+          </AuthorLink>
+          {author.place && <span className="text-ink-muted"> · {author.place}</span>}
+        </span>
+        {hasMeta && (
+          <span className="truncate text-[11px] leading-4 text-ink-muted">
+            {timeLabel}
+            {edited && (timeLabel ? ` · ${editedWord}` : editedWord)}
+          </span>
+        )}
+      </div>
       {follow && (
         <FollowPill
           following={follow.following}
@@ -167,6 +187,7 @@ function Text({ post, form, href }: { post: Post; form: TileForm; href: string }
  */
 export function DiscoverTile({
   post,
+  now = 0,
   index,
   comments,
   appreciated,
@@ -207,6 +228,8 @@ export function DiscoverTile({
       <div className="grid min-w-0 gap-2 px-5 pt-5 pb-3 @max-xl:col-start-1 @max-xl:row-start-1 @max-xl:px-0 @max-xl:pt-7">
         <AuthorLine
           authorId={post.authorId}
+          publishedAt={post.publishedAt}
+          now={now}
           edited={isPostEdited(post)}
           follow={showFollow ? { following, requested, onToggle: handlers.onFollow } : undefined}
         />

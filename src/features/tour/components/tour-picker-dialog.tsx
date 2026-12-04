@@ -7,6 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { useAccount } from "@/features/account/account-store";
 import { format, useT } from "@/lib/i18n/provider";
 import { recordTour } from "../record-tour";
+import { useStartTour } from "../tour-context";
 import { TOUR_IDS, tourOfPage, type TourId } from "../tour-state";
 import { TourDialog } from "./tour-dialog";
 
@@ -18,6 +19,7 @@ export function TourPickerDialog({ onClose }: { onClose: () => void }) {
   const t = useT().tour;
   const pathname = usePathname();
   const tours = useAccount().prefs.tours;
+  const startTour = useStartTour();
   const [running, setRunning] = useState<TourId | null>(null);
 
   if (running) {
@@ -68,7 +70,14 @@ export function TourPickerDialog({ onClose }: { onClose: () => void }) {
                 size="sm"
                 variant={status === "new" ? "primary" : "secondary"}
                 aria-label={`${status === "new" ? t.picker.start : t.picker.again}: ${item.name}`}
-                onClick={() => setRunning(id)}
+                onClick={() => {
+                  if (id === here || !startTour) {
+                    setRunning(id);
+                  } else {
+                    onClose();
+                    startTour(id);
+                  }
+                }}
               >
                 {status === "new" ? t.picker.start : t.picker.again}
               </Button>
