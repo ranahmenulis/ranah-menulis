@@ -53,13 +53,14 @@ export async function syncGroupRow(
   const officialChanged = Boolean(old.official) !== Boolean(g.official);
   const logoChanged = (old.logoUrl ?? null) !== (g.logoUrl ?? null);
   const codeEnabledChanged = (old.codeEnabled ?? true) !== (g.codeEnabled ?? true);
+  const codeChanged = old.code !== g.code;
   const tokenChanged = (old.inviteToken ?? null) !== (g.inviteToken ?? null);
   const linkEnabledChanged = (old.inviteLinkEnabled ?? true) !== (g.inviteLinkEnabled ?? true);
   const changed =
     old.name !== g.name ||
     old.description !== g.description ||
     old.visibility !== g.visibility ||
-    old.code !== g.code ||
+    codeChanged ||
     old.finalBoard !== g.finalBoard ||
     officialChanged ||
     logoChanged ||
@@ -73,7 +74,8 @@ export async function syncGroupRow(
       name: g.name,
       description: g.description,
       visibility: g.visibility,
-      code: g.code,
+      // Non-managers load an empty code; never write it back over the real one.
+      ...(codeChanged && g.code ? { code: g.code } : {}),
       final_board: g.finalBoard ?? null,
       ...(logoChanged ? { logo_url: g.logoUrl ?? null } : {}),
       ...(codeEnabledChanged ? { code_enabled: g.codeEnabled ?? true } : {}),

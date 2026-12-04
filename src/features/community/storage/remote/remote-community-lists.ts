@@ -139,21 +139,36 @@ function groupMap<T, R>(
   return out;
 }
 
+// writing_groups.code and .invite_token are not selectable by clients (migration 0028).
+const GROUP_PUBLIC_COLUMNS =
+  "id, name, description, visibility, kind, starts_on, ends_on, final_board, created_by, created_at, official, logo_url, code_enabled, invite_link_enabled";
+
+type GroupAccessRow = { group_id: string; code: string; invite_token: string | null };
+
 export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
   async load() {
     const session = await accountSession();
     if (!session) return null;
     const uid = session.userId;
     const asAuthor = (id: string) => (id === uid ? ME_ID : id);
-    const [groupsRes, membersRes, invitesRes, reqRes, wordsRes, hiddenRes] = await Promise.all([
-      session.client.from("writing_groups").select("*").order("created_at", { ascending: true }),
-      session.client.from("group_members").select("*"),
-      session.client.from("group_invites").select("*"),
-      session.client.from("group_join_requests").select("*"),
-      session.client.from("group_board_words").select("*"),
-      session.client.from("group_hidden_posts").select("*"),
-    ]);
+    const [groupsRes, accessRes, membersRes, invitesRes, reqRes, wordsRes, hiddenRes] =
+      await Promise.all([
+        session.client
+          .from("writing_groups")
+          .select(GROUP_PUBLIC_COLUMNS)
+          .order("created_at", { ascending: true }),
+        session.client.rpc("get_my_group_access"),
+        session.client.from("group_members").select("*"),
+        session.client.from("group_invites").select("*"),
+        session.client.from("group_join_requests").select("*"),
+        session.client.from("group_board_words").select("*"),
+        session.client.from("group_hidden_posts").select("*"),
+      ]);
     if (groupsRes.error || !groupsRes.data) return [];
+    // Code and invite token are hidden from the table (RM-08); only managers receive them.
+    const access = new Map(
+      ((accessRes.data as GroupAccessRow[] | null) ?? []).map((row) => [row.group_id, row]),
+    );
     const profileIds = [
       ...new Set(
         [
@@ -233,10 +248,12 @@ export const groupsRemoteSync: RemoteListSync<WritingGroup> = {
       name: g.name as string,
       description: (g.description as string) ?? "",
       visibility: g.visibility as WritingGroup["visibility"],
-      code: g.code as string,
+      code: access.get(g.id as string)?.code ?? "",
       ...(g.logo_url ? { logoUrl: g.logo_url as string } : {}),
       codeEnabled: g.code_enabled !== false,
-      ...(g.invite_token ? { inviteToken: g.invite_token as string } : {}),
+      ...(access.get(g.id as string)?.invite_token
+        ? { inviteToken: access.get(g.id as string)!.invite_token as string }
+        : {}),
       inviteLinkEnabled: g.invite_link_enabled !== false,
       ...(g.kind ? { kind: g.kind as WritingGroup["kind"] } : {}),
       ...(g.starts_on ? { startsOn: g.starts_on as string } : {}),
