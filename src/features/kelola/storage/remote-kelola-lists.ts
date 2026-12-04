@@ -5,7 +5,8 @@ import { isUuid } from "@/features/community/storage/remote/row-mapping";
 import type { RemoteListSync } from "@/lib/local-list-store";
 import type { ManagerRole } from "@/lib/roles";
 import type { RoleGrant, Suspension } from "../admin/role-store";
-import { isAuditAction, type AuditAction, type AuditEntry } from "../audit/audit-log";
+import { isAuditAction, type AuditAction } from "../audit/audit-actions";
+import type { AuditEntry } from "../audit/audit-log";
 import type { JudgingEntry, JuryScore } from "../juri/score-store";
 import type { StaffAssignment, StaffRole } from "../staff-assignments";
 

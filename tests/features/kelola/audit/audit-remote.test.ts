@@ -55,3 +55,11 @@ describe("audit log from the database", () => {
     expect(entries.map((e) => e.action)).toEqual(["role.grant"]);
   });
 });
+
+describe("module loading order", () => {
+  it("loads the storage module first without a circular import crash", async () => {
+    vi.resetModules();
+    await expect(import("@/features/kelola/storage/remote-kelola-lists")).resolves.toBeDefined();
+    await expect(import("@/features/kelola/audit/audit-log")).resolves.toBeDefined();
+  });
+});
