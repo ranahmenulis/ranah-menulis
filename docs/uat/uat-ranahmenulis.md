@@ -35,7 +35,7 @@ Sebelum mengeksekusi UAT di `https://www.ranahmenulis.com`, pastikan kondisi ril
   3. Ranah Studio (editor rich text, format & tata letak dokumen, Page Preview A5, Mode Fokus, sprint timer, riwayat versi 3 hari, ekspor PDF/DOCX, impor `.docx`, Buku & urutan bab, arsip/sampah, salin naskah tamu, sinkron lintas perangkat, konflik dua tab), Streak, dan Statistik.
   4. Ranah Community (Ruang Kata, tulis/edit/hapus postingan, apresiasi, simpan, komentar/balasan/hapus komentar, lapor konten), Profil publik/privat (termasuk persetujuan permintaan mengikuti), Tersimpan, dan Notifikasi.
   5. Lingkar Menulis (publik, privat, unlisted, Tantangan Admin RM 30/45/60/90/kustom hari, leaderboard otomatis, hubungkan naskah Studio).
-  6. Ranah Projects end-to-end untuk 4 kategori (**Antologi**, **Solo**, **Kelas Menulis**, **Lomba**) termasuk pembayaran tahanan kuota 2 jam dan seluruh alur pengelola (**Organizer**, **Editor**, **Mentor**, **Juri**).
+  6. Ranah Projects end-to-end untuk **Kelas Menulis** (termasuk pembayaran tahanan kuota 2 jam dan alur pengelola **Organizer** & **Mentor**). *(Catatan `FB-0412-03`: kategori **Antologi**, **Solo**, dan **Lomba** dikecualikan karena akan diganti menjadi Writing Challenge & Writing Class).*
   7. Panel **Administrator** & **Super Admin** (manajemen peran, penangguhan akun, moderasi, kurasi, pengaturan platform, kelola lingkar, laporan masalah, audit log).
   8. Pengujian keamanan akses negatif (*negative testing*), responsif ponsel (`390 px`), mode terang/gelap, dan multi-bahasa (`ID` / `EN`).
 - **Di Luar Cakupan (Out-of-Scope):**
@@ -43,6 +43,7 @@ Sebelum mengeksekusi UAT di `https://www.ranahmenulis.com`, pastikan kondisi ril
   2. Modul **Marketplace** (dijadwalkan Fase 2 pasca-MVP).
   3. Fitur AI di dalam aplikasi (sesuai keputusan client: tidak dibangun).
   4. Pembayaran mata uang Ringgit (`MYR`) & pengembalian dana otomatis (Fase 2).
+  5. Modul **Solo**, **Antologi**, dan **Lomba** (`UAT-PRJ-07`, `08`, `10`–`14`, `UAT-SEC-05`) — dikecualikan dari UAT saat ini (`N/A`) sesuai keputusan client (`FB-0412-03`) untuk diganti menjadi **Writing Challenge** dan **Writing Class**.
 
 ### 2.2 Kriteria Kelulusan (*Acceptance Criteria*)
 
