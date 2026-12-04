@@ -4,6 +4,7 @@ import {
   createGoogleOAuthSecrets,
   GOOGLE_OAUTH_COOKIE,
   GOOGLE_OAUTH_MAX_AGE,
+  resolveGoogleOAuthOrigin,
 } from "@/features/account/google-oauth";
 import { internalPath, SIGN_IN_HREF } from "@/features/account/redirect";
 import { readGoogleOAuthEnv } from "@/lib/env";
@@ -16,6 +17,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin, protocol } = new URL(request.url);
+  const oauthOrigin = resolveGoogleOAuthOrigin(request.url, process.env.NEXT_PUBLIC_SITE_URL);
   const rawNext = internalPath(searchParams.get("next"), "/beranda");
   const next = rawNext.split(/[?#]/)[0] === "/" ? "/beranda" : rawNext;
   const fail = internalPath(searchParams.get("fail"), SIGN_IN_HREF);
@@ -23,8 +25,15 @@ export async function GET(request: NextRequest) {
 
   const google = readGoogleOAuthEnv();
   if (google) {
+    // If the user landed on an alias (e.g. apex ranahmenulis.com), bounce to the canonical origin
+    // first so the HttpOnly OAuth state cookie is set on the exact same host Google calls back.
+    if (oauthOrigin !== origin) {
+      const canonicalStart = new URL("/api/auth/google", oauthOrigin);
+      canonicalStart.search = searchParams.toString();
+      return NextResponse.redirect(canonicalStart);
+    }
     const { state, verifier, nonce } = createGoogleOAuthSecrets();
-    const redirectUri = `${origin}/api/auth/google/callback`;
+    const redirectUri = `${oauthOrigin}/api/auth/google/callback`;
     const authUrl = buildGoogleAuthorizeUrl({
       clientId: google.clientId,
       redirectUri,

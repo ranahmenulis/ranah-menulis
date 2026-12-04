@@ -55,4 +55,29 @@ describe("useScrollCollapse", () => {
     scrollTo(397);
     expect(result.current).toBe(true);
   });
+
+  it("tracks inner [data-app-scroll] container scrolling on mobile layout", () => {
+    const scroller = document.createElement("div");
+    scroller.setAttribute("data-app-scroll", "");
+    document.body.appendChild(scroller);
+    try {
+      const { result } = renderHook(() => useScrollCollapse(160));
+      const scrollContainer = (y: number) => {
+        Object.defineProperty(scroller, "scrollTop", { configurable: true, value: y });
+        act(() => {
+          scroller.dispatchEvent(new Event("scroll"));
+        });
+      };
+      scrollContainer(280);
+      expect(result.current).toBe(true);
+      scrollContainer(220);
+      expect(result.current).toBe(false);
+      scrollContainer(400);
+      expect(result.current).toBe(true);
+      scrollContainer(0);
+      expect(result.current).toBe(false);
+    } finally {
+      scroller.remove();
+    }
+  });
 });

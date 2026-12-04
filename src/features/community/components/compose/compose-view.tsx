@@ -88,7 +88,7 @@ export function ComposeView({ draftId }: { draftId: string | null }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col max-md:h-dvh max-md:overflow-hidden">
       {barElement}
       <ComposeForm
         state={state}
@@ -124,6 +124,6 @@ export function ComposeView({ draftId }: { draftId: string | null }) {
           </>
         }
       />
-    </>
+    </div>
   );
 }

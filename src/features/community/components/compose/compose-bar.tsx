@@ -30,7 +30,7 @@ export function ComposeBar(p: Props) {
   // Once the post is out there is nothing left that "without publishing" could refer to.
   const closeLabel = p.actions ? t.closeNoPublish : t.close;
   return (
-    <header className="sticky top-0 z-40 flex h-[calc(3.25rem+var(--safe-top))] items-center gap-2 border-b border-line bg-surface pt-(--safe-top) pr-3 pl-2 md:h-[calc(3.5rem+var(--safe-top))] md:gap-3 md:px-4">
+    <header className="z-40 flex h-[calc(3.25rem+var(--safe-top))] shrink-0 items-center gap-2 border-b border-line bg-surface pt-(--safe-top) pr-3 pl-2 md:sticky md:top-0 md:h-[calc(3.5rem+var(--safe-top))] md:gap-3 md:px-4">
       {/* From md the icon carries the word "Tutup", so the way out never depends on guessing an X. */}
       <button
         type="button"

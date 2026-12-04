@@ -6,6 +6,7 @@ import {
   hashNonce,
   parseGoogleOAuthCookie,
   pkceChallenge,
+  resolveGoogleOAuthOrigin,
   safeEqualText,
 } from "@/features/account/google-oauth";
 
@@ -31,6 +32,7 @@ import { GET as googleAuthCallback } from "@/app/api/auth/google/callback/route"
 
 const prevId = process.env.GOOGLE_CLIENT_ID;
 const prevSecret = process.env.GOOGLE_CLIENT_SECRET;
+const prevSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 beforeEach(() => {
   mockAuth.signInWithOAuth.mockReset();
@@ -38,6 +40,7 @@ beforeEach(() => {
   mockProfile.data = { onboarded_at: null };
   delete process.env.GOOGLE_CLIENT_ID;
   delete process.env.GOOGLE_CLIENT_SECRET;
+  delete process.env.NEXT_PUBLIC_SITE_URL;
 });
 
 afterEach(() => {
@@ -46,6 +49,8 @@ afterEach(() => {
   else process.env.GOOGLE_CLIENT_ID = prevId;
   if (prevSecret === undefined) delete process.env.GOOGLE_CLIENT_SECRET;
   else process.env.GOOGLE_CLIENT_SECRET = prevSecret;
+  if (prevSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+  else process.env.NEXT_PUBLIC_SITE_URL = prevSiteUrl;
 });
 
 describe("google-oauth helpers", () => {
@@ -72,6 +77,25 @@ describe("google-oauth helpers", () => {
     expect(safeEqualText("state-abc", "state-abd")).toBe(false);
     expect(parseGoogleOAuthCookie("not-json")).toBeNull();
   });
+
+  it("canonicalizes apex and vercel alias origins to NEXT_PUBLIC_SITE_URL", () => {
+    const siteUrl = "https://www.ranahmenulis.com";
+    expect(resolveGoogleOAuthOrigin("https://ranahmenulis.com/api/auth/google", siteUrl)).toBe(
+      "https://www.ranahmenulis.com",
+    );
+    expect(
+      resolveGoogleOAuthOrigin("https://ranah-menulis.vercel.app/api/auth/google", siteUrl),
+    ).toBe("https://www.ranahmenulis.com");
+    expect(resolveGoogleOAuthOrigin("https://www.ranahmenulis.com/api/auth/google", siteUrl)).toBe(
+      "https://www.ranahmenulis.com",
+    );
+    expect(resolveGoogleOAuthOrigin("http://localhost:3000/api/auth/google", siteUrl)).toBe(
+      "http://localhost:3000",
+    );
+    expect(resolveGoogleOAuthOrigin("https://ranahmenulis.com/api/auth/google")).toBe(
+      "https://ranahmenulis.com",
+    );
+  });
 });
 
 describe("GET /api/auth/google", () => {
@@ -97,6 +121,21 @@ describe("GET /api/auth/google", () => {
         skipBrowserRedirect: true,
       },
     });
+  });
+
+  it("bounces apex/alias requests to canonical origin before starting Google OAuth", async () => {
+    process.env.GOOGLE_CLIENT_ID = "google-client-1";
+    process.env.GOOGLE_CLIENT_SECRET = "google-secret-1";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.ranahmenulis.com";
+    const req = new NextRequest(
+      "https://ranahmenulis.com/api/auth/google?next=%2Fstudio&fail=%2Fmasuk",
+    );
+    const res = await startGoogleAuth(req);
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(
+      "https://www.ranahmenulis.com/api/auth/google?next=%2Fstudio&fail=%2Fmasuk",
+    );
+    expect(res.cookies.get(GOOGLE_OAUTH_COOKIE)).toBeUndefined();
   });
 
   it("redirects directly to Google and sets an HttpOnly OAuth cookie when configured", async () => {

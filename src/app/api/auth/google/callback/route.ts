@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   GOOGLE_OAUTH_COOKIE,
   parseGoogleOAuthCookie,
+  resolveGoogleOAuthOrigin,
   safeEqualText,
 } from "@/features/account/google-oauth";
 import { internalPath, ONBOARDING_HREF, SIGN_IN_HREF, withNext } from "@/features/account/redirect";
@@ -65,10 +66,12 @@ async function resolvePostAuthPath(
  * `signInWithIdToken` without exposing `*.supabase.co` on Google's consent screen.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const oauthOrigin = resolveGoogleOAuthOrigin(request.url, process.env.NEXT_PUBLIC_SITE_URL);
   const payload = parseGoogleOAuthCookie(request.cookies.get(GOOGLE_OAUTH_COOKIE)?.value);
   const fallbackFail = internalPath(payload?.fail, SIGN_IN_HREF);
-  const failRedirect = () => clearOAuthCookie(NextResponse.redirect(`${origin}${fallbackFail}`));
+  const failRedirect = () =>
+    clearOAuthCookie(NextResponse.redirect(`${oauthOrigin}${fallbackFail}`));
 
   const google = readGoogleOAuthEnv();
   const code = searchParams.get("code");
@@ -88,7 +91,7 @@ export async function GET(request: NextRequest) {
     const idToken = await exchangeGoogleIdToken(
       code,
       payload.verifier,
-      `${origin}/api/auth/google/callback`,
+      `${oauthOrigin}/api/auth/google/callback`,
       google,
     );
     if (!idToken) return failRedirect();
@@ -107,7 +110,7 @@ export async function GET(request: NextRequest) {
       payload.next,
       payload.onboarding,
     );
-    return clearOAuthCookie(NextResponse.redirect(`${origin}${destination}`));
+    return clearOAuthCookie(NextResponse.redirect(`${oauthOrigin}${destination}`));
   } catch {
     return failRedirect();
   }

@@ -73,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col max-md:[--toast-offset:calc(5rem+env(safe-area-inset-bottom))]">
+    <div className="relative flex min-h-dvh flex-col max-md:h-dvh max-md:overflow-hidden max-md:[--toast-offset:calc(5rem+env(safe-area-inset-bottom))]">
       <TopBar
         title={mobileTitle(pathname)}
         notificationsActive={active === "notifikasi"}
@@ -82,7 +82,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         onWrite={() => setChoosing(true)}
       />
 
-      <div className="flex min-w-0 flex-1">
+      <div
+        data-app-scroll
+        className="flex min-w-0 flex-1 max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-y-contain"
+      >
         {/* The sidebar stays mounted so it can slide: the column narrows while the list slides
             out to the left (200ms). Closed, it is inert, so neither Tab nor a screen reader
             reaches it. Instant under reduced motion. */}
@@ -125,7 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ResumeWriting variant="icon" doc={lastDocument} />
         </nav>
 
-        <main className="min-w-0 flex-1 px-4 py-4 max-md:pb-40 md:px-12 md:py-10">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-4 max-md:pb-24 md:px-12 md:py-10">{children}</main>
       </div>
 
       {showsWriteButton(pathname) && (
@@ -136,7 +139,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-tour="write"
           onClick={() => setChoosing(true)}
           className={cn(
-            "fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 md:hidden",
+            "absolute right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 md:hidden",
             "grid size-14 cursor-pointer place-items-center rounded-full bg-accent text-on-accent shadow-float",
             "transition-opacity duration-120 hover:opacity-(--opacity-hover) active:opacity-press",
           )}
@@ -149,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {!onPost && (
         <nav
           aria-label={nav.label}
-          className="fixed inset-x-0 bottom-0 z-30 grid min-h-14 transform-gpu grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] [backface-visibility:hidden] md:hidden"
+          className="z-30 grid min-h-14 shrink-0 grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
         >
           {bottomNav.map((entry) => (
             <NavLink key={entry.id} entry={entry} variant="tab" active={active === entry.id} />

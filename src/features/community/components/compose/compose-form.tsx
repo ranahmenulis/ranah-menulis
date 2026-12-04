@@ -73,7 +73,7 @@ function DraftLinks({ drafts }: { drafts: StoredPost[] }) {
 function PhoneFooter(p: { draftDisabled: boolean; onSaveDraft: () => void }) {
   const t = useT().compose.form;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex min-h-14 transform-gpu items-center justify-end gap-3 border-t border-line bg-surface px-4 pb-[env(safe-area-inset-bottom)] [backface-visibility:hidden] md:hidden">
+    <div className="z-30 flex min-h-14 shrink-0 items-center justify-end gap-3 border-t border-line bg-surface px-4 pb-[env(safe-area-inset-bottom)] md:hidden">
       <Button
         variant="text"
         disabled={p.draftDisabled}
@@ -105,7 +105,7 @@ export function ComposeForm(props: Props) {
 
   return (
     <>
-      <main className="px-4 pt-5 pb-28 md:px-6 md:pt-8 md:pb-16">
+      <main className="px-4 pt-5 pb-10 max-md:min-h-0 max-md:flex-1 max-md:overflow-y-auto max-md:overscroll-y-contain md:px-6 md:pt-8 md:pb-16">
         <div className="mx-auto max-w-164">
           {!state.draftId && <DraftLinks drafts={props.drafts} />}
           {isEdit && <p className="mt-2 text-xs text-ink-muted">{dict.direct.editWindowHint}</p>}

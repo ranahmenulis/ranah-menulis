@@ -63,6 +63,35 @@ export function safeEqualText(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB);
 }
 
+/**
+ * Resolves the canonical origin for Google OAuth `redirect_uri` (`FB-0412-01`).
+ * When a user hits an apex or Vercel alias (`ranahmenulis.com`, `ranah-menulis.vercel.app`)
+ * while `NEXT_PUBLIC_SITE_URL` is configured (e.g. `https://www.ranahmenulis.com`), normalize
+ * to the canonical origin so Google never rejects the request with `redirect_uri_mismatch`.
+ */
+export function resolveGoogleOAuthOrigin(requestUrl: string, siteUrl?: string): string {
+  const req = new URL(requestUrl);
+  if (!siteUrl) return req.origin;
+  try {
+    const canonical = new URL(siteUrl.trim());
+    if (canonical.protocol !== "https:") return req.origin;
+    const reqHost = req.hostname.toLowerCase();
+    const canonHost = canonical.hostname.toLowerCase();
+    const bareCanon = canonHost.replace(/^www\./, "");
+    if (
+      reqHost === canonHost ||
+      reqHost === bareCanon ||
+      reqHost === `www.${bareCanon}` ||
+      reqHost === "ranah-menulis.vercel.app"
+    ) {
+      return canonical.origin;
+    }
+    return req.origin;
+  } catch {
+    return req.origin;
+  }
+}
+
 export function parseGoogleOAuthCookie(raw: string | undefined): GoogleOAuthCookiePayload | null {
   if (!raw) return null;
   try {
