@@ -77,7 +77,7 @@ export function KelolaFrame({ children }: { children: ReactNode }) {
           "lg:top-[calc(5.5rem+var(--safe-top))] lg:self-start lg:border-b-0",
         )}
       >
-        <ul className="scroll-edge-fade flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-3 md:px-0 lg:grid lg:gap-1 lg:p-0 [&::-webkit-scrollbar]:hidden">
+        <ul className="scroll-edge-fade flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-3 md:px-0 lg:grid lg:gap-1 lg:overflow-visible lg:[mask-image:none] lg:p-0 [&::-webkit-scrollbar]:hidden">
           {items.map((item) => {
             const ItemIcon = ICONS[item.id];
             const on =
