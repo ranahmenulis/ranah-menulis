@@ -99,6 +99,7 @@ export function createLocalListStore<T>(
       void remote.save(items, prev).catch(() => undefined);
       return;
     }
+    const prev = read();
     const raw = JSON.stringify(items);
     try {
       window.localStorage.setItem(key, raw);
@@ -107,6 +108,11 @@ export function createLocalListStore<T>(
       fallback = raw;
     }
     listeners.forEach((l) => l());
+    // Even when no screen has subscribed to load `remoteItems` yet (e.g. submitting a bug report
+    // from a regular page before Admin mounts `useBugReports`), persist the diff remotely.
+    if (remote) {
+      void remote.save(items, prev).catch(() => undefined);
+    }
   }
 
   async function refresh() {

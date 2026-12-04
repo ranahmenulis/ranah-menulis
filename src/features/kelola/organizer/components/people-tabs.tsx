@@ -9,50 +9,62 @@ import { formatProjectDateTime } from "@/features/projects/project-model";
 import { paymentState } from "@/features/projects/payment-model";
 import type { Submission } from "@/features/projects/submission-types";
 import type { Project, Registration } from "@/features/projects/types";
+import { personLabel } from "../../admin/people";
+import { usePeople } from "../../admin/people-directory";
 import { listCardClass } from "../../components/list-card";
 
-/**
- * Who registered. Registrations exist only on this device for now, so the list is honest: at most
- * the one made here, never invented people.
- */
+/** Who registered for this project across accounts (or on this device in offline/test mode). */
 export function ParticipantsTab({
   project,
   registration,
+  registrations,
   now,
 }: {
   project: Project;
-  registration: Registration | undefined;
+  registration?: Registration;
+  registrations?: readonly Registration[];
   now: number;
 }) {
   const t = useT().kelolaOrganizer.people;
   const f = useFormat();
+  usePeople();
+  const list = registrations ?? (registration ? [registration] : []);
   return (
     <section aria-labelledby="peserta-title" className="grid max-w-170 gap-4">
       <h2 id="peserta-title" className="heading-md">
         {t.participantsTitle}
       </h2>
       <p className="text-sm text-ink-muted">{t.participantsNote}</p>
-      {!registration ? (
+      {list.length === 0 ? (
         <EmptyState>{t.participantsEmpty}</EmptyState>
       ) : (
         <ul className={listCardClass}>
-          <li className="grid gap-1 border-b border-line py-3">
-            <span className="font-medium">{t.registrant}</span>
-            <span className="text-sm text-ink-muted">
-              {paymentState(registration, now) === "lunas" || registration.status === "terdaftar"
-                ? t.registered
-                : t.waiting}{" "}
-              · {formatProjectDateTime(registration.registeredAt, project.timeZone, f.locale)}
-              {registration.packageName
-                ? ` · ${format(t.package, { name: registration.packageName })}`
-                : ""}
-            </span>
-            <span className="text-xs text-ink-muted">
-              {format(t.terms, { version: registration.termsVersion })}
-              {registration.termsVersion !== project.terms.version &&
-                format(t.termsNow, { version: project.terms.version })}
-            </span>
-          </li>
+          {list.map((item, index) => (
+            <li
+              key={
+                item.userId
+                  ? `${item.userId}-${item.registeredAt}`
+                  : `${item.registeredAt}-${index}`
+              }
+              className="grid gap-1 border-b border-line py-3"
+            >
+              <span className="font-medium wrap-anywhere">
+                {item.userId ? personLabel(item.userId, f.locale) : t.registrant}
+              </span>
+              <span className="text-sm text-ink-muted">
+                {paymentState(item, now) === "lunas" || item.status === "terdaftar"
+                  ? t.registered
+                  : t.waiting}{" "}
+                · {formatProjectDateTime(item.registeredAt, project.timeZone, f.locale)}
+                {item.packageName ? ` · ${format(t.package, { name: item.packageName })}` : ""}
+              </span>
+              <span className="text-xs text-ink-muted">
+                {format(t.terms, { version: item.termsVersion })}
+                {item.termsVersion !== project.terms.version &&
+                  format(t.termsNow, { version: project.terms.version })}
+              </span>
+            </li>
+          ))}
         </ul>
       )}
     </section>

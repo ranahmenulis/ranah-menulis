@@ -27,6 +27,8 @@ export type StoredPost = {
   publishedAt?: number;
   appreciations?: number;
   saves?: number;
+  /** True when `appreciations`/`saves` came from server totals that already include own marks. */
+  countsIncludeOwnMarks?: boolean;
 };
 
 /**
@@ -95,6 +97,7 @@ export function toPost(stored: StoredPost): Post | null {
     appreciations: stored.appreciations ?? 0,
     saves: stored.saves ?? 0,
     publishedAt: stored.publishedAt ?? stored.updatedAt,
+    updatedAt: stored.updatedAt,
     local: true,
   };
 }

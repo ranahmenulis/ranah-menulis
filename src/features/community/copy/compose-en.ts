@@ -23,6 +23,9 @@ export const compose: typeof source = {
     missingBody: "It may have been published, or opened from another device.",
     expiredTitle: "Edit window has expired.",
     expiredBody: "Posts can only be edited within 10 minutes of publishing.",
+    suspendedTitle: "Your account is currently suspended.",
+    suspendedBody:
+      "You cannot write or publish posts while a suspension is active. Contact {email} if you need help.",
     writeNew: "Write a new post",
     backToCommunity: "Back to Community",
   },

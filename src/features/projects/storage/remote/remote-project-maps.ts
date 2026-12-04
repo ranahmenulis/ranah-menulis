@@ -1,3 +1,4 @@
+import { ME_ID } from "@/features/community/fixtures/authors";
 import { accountSession } from "@/features/studio/storage/store";
 import type { Marks } from "../../kelas/material-progress";
 import type { MentorTask } from "../../kelas/mentor-tasks";
@@ -27,6 +28,51 @@ export async function loadRemoteRegistrations(): Promise<RegistrationMap | null>
     };
   }
   return map;
+}
+
+export async function loadRemoteManagedRegistrations(): Promise<readonly Registration[] | null> {
+  const session = await accountSession();
+  if (!session) return null;
+  const { data, error } = await session.client
+    .from("project_registrations")
+    .select(
+      "slug,user_id,status,package_name,terms_version,agreed_at,registered_at,paid_at,paid_by",
+    )
+    .order("registered_at", { ascending: false });
+  if (error || !data) return [];
+  return data.map((r) => ({
+    slug: r.slug as string,
+    userId: r.user_id === session.userId ? ME_ID : (r.user_id as string),
+    status: r.status as Registration["status"],
+    termsVersion: r.terms_version as string,
+    agreedAt: Date.parse(r.agreed_at as string),
+    registeredAt: Date.parse(r.registered_at as string),
+    ...(r.package_name ? { packageName: r.package_name as string } : {}),
+    ...(r.paid_at ? { paidAt: Date.parse(r.paid_at as string) } : {}),
+    ...(r.paid_by ? { paidBy: r.paid_by as Registration["paidBy"] } : {}),
+  }));
+}
+
+export async function confirmRemoteRegistration(
+  slug: string,
+  userId: string,
+  paid: Registration,
+): Promise<boolean> {
+  const session = await accountSession();
+  if (!session) return false;
+  const targetUid = userId === ME_ID ? session.userId : userId;
+  const { data, error } = await session.client
+    .from("project_registrations")
+    .update({
+      status: paid.status,
+      paid_at: paid.paidAt ? new Date(paid.paidAt).toISOString() : null,
+      paid_by: paid.paidBy ?? "organizer",
+    })
+    .eq("slug", slug)
+    .eq("user_id", targetUid)
+    .eq("status", "menunggu-pembayaran")
+    .select("id");
+  return !error && Array.isArray(data) && data.length > 0;
 }
 
 export async function saveRemoteRegistration(r: Registration): Promise<void> {

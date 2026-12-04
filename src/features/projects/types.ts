@@ -118,6 +118,8 @@ export type RegistrationStatus = "menunggu-pembayaran" | "terdaftar";
 /** A registration kept on this device. Becomes a database row when the backend exists. */
 export type Registration = {
   slug: string;
+  /** Participant id (`ME_ID` for the signed-in account, or another user's UUID in Organizer views). */
+  userId?: string;
   registeredAt: number;
   /** When the terms were accepted, and which version (BR-PRJ-02). */
   agreedAt: number;

@@ -50,6 +50,25 @@ export type CommunityData = {
   deleteComment: (commentId: string) => Promise<boolean>;
 };
 
+/**
+ * Server aggregate counts (`community_post_counts`) already include the signed-in reader's own
+ * marks. Strip them once when loading so `applyMarks` never double-counts after reload (FB-UAT-03).
+ */
+export function stripLoadedOwnMarks(posts: StoredPost[], loadedMarks: Marks): StoredPost[] {
+  return posts.map((p) => {
+    if (!p.countsIncludeOwnMarks) return p;
+    return {
+      ...p,
+      appreciations: Math.max(
+        0,
+        (p.appreciations ?? 0) - (loadedMarks[mark.appreciated(p.id)] ? 1 : 0),
+      ),
+      saves: Math.max(0, (p.saves ?? 0) - (loadedMarks[mark.saved(p.id)] ? 1 : 0)),
+      countsIncludeOwnMarks: false,
+    };
+  });
+}
+
 function applyMarks(posts: Post[], marks: Marks): Post[] {
   return posts.map((p) => ({
     ...p,
@@ -83,7 +102,7 @@ export function useCommunity(
     Promise.all([store.listPosts(), store.listComments(), store.listMarks()])
       .then(([postList, commentList, markMap]) => {
         if (cancelled) return;
-        setStored(postList);
+        setStored(stripLoadedOwnMarks(postList, markMap));
         setStoredComments(commentList);
         setMarks(markMap);
         setNow(Date.now());

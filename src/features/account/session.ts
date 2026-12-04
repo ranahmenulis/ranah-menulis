@@ -92,6 +92,7 @@ export const readSession = cache(async (): Promise<SessionSnapshot> => {
         userId: claims.sub,
         platformRoles,
         onboarded: Boolean(row?.onboarded_at),
+        suspended: isSuspended,
       },
       account,
     };

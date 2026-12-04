@@ -14,6 +14,7 @@ import { tabsCopy } from "./copy/tabs-copy";
 export const takesPayment = (project: Project): boolean => !isFree(project);
 
 export type PaymentRow = {
+  userId?: string;
   state: PaymentState;
   registeredAt: number;
   dueAt: number;
@@ -25,8 +26,8 @@ export type PaymentRow = {
 };
 
 /**
- * The payment of the registration made on this device, or `null` when there is none. An expired
- * hold is still a row: the Organizer should see it ran out, not find it gone.
+ * One payment row for a registration, or `null` when there is none. An expired hold is still a
+ * row: the Organizer should see it ran out, not find it gone.
  */
 export function paymentRow(
   project: Project,
@@ -35,6 +36,7 @@ export function paymentRow(
 ): PaymentRow | null {
   if (!registration || !takesPayment(project)) return null;
   return {
+    ...(registration.userId ? { userId: registration.userId } : {}),
     state: paymentState(registration, now),
     registeredAt: registration.registeredAt,
     dueAt: paymentDueAt(registration),
@@ -43,6 +45,19 @@ export function paymentRow(
     paidAt: registration.paidAt,
     paidBy: registration.paidBy,
   };
+}
+
+/** Payment rows for every registrant of a paid project, newest first. */
+export function paymentRows(
+  project: Project,
+  registrations: readonly Registration[],
+  now: number,
+): PaymentRow[] {
+  if (!takesPayment(project)) return [];
+  return registrations
+    .map((r) => paymentRow(project, r, now))
+    .filter((row): row is PaymentRow => row !== null)
+    .sort((a, b) => b.registeredAt - a.registeredAt);
 }
 
 export const paymentStateLabel: Record<PaymentState, string> = tabsCopy("id").payments.state;

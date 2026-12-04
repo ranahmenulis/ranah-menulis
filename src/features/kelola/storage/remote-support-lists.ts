@@ -29,14 +29,17 @@ export const bugReportsRemoteSync: RemoteListSync<BugReport> = {
     if (!session) return;
     for (const r of next.slice(prev.length)) {
       if (!isUuid(r.id)) continue;
-      await session.client.from("bug_reports").insert({
-        id: r.id,
-        reporter_id: session.userId,
-        category: r.category,
-        description: r.description,
-        steps: r.steps ?? null,
-        context: r.context ?? null,
-      });
+      await session.client.from("bug_reports").upsert(
+        {
+          id: r.id,
+          reporter_id: session.userId,
+          category: r.category,
+          description: r.description,
+          steps: r.steps ?? null,
+          context: r.context ?? null,
+        },
+        { onConflict: "id", ignoreDuplicates: true },
+      );
     }
   },
 };

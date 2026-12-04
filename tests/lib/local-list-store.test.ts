@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createLocalListStore } from "@/lib/local-list-store";
 
 const isString = (value: unknown): value is string => typeof value === "string";
@@ -50,5 +50,20 @@ describe("createLocalListStore settled flag", () => {
     });
     await store.refresh();
     expect(store.isSettled()).toBe(true);
+  });
+
+  it("still calls remote.save when write() runs before any component subscribes (FB-UAT-07)", () => {
+    const save = vi.fn(async () => undefined);
+    const store = createLocalListStore("t.writeBeforeLoad", isString, [], {
+      load: async () => [],
+      save,
+    });
+    store.write(["first"]);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(["first"], []);
+
+    store.write(["first", "second"]);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save).toHaveBeenLastCalledWith(["first", "second"], ["first"]);
   });
 });

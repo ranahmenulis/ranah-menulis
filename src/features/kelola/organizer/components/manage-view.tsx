@@ -121,7 +121,16 @@ function TabBody({
 }) {
   const router = useRouter();
   const t = useT().kelolaOrganizer;
-  const { row, works, registration, rawRegistration, fixture, now } = data;
+  const {
+    row,
+    works,
+    registration,
+    rawRegistration,
+    registrations,
+    rawRegistrations,
+    fixture,
+    now,
+  } = data;
   const { project } = row;
   return (
     <>
@@ -146,10 +155,20 @@ function TabBody({
         <StaffTab slug={slug} category={project.category} archived={row.status === "arsip"} />
       )}
       {tab === "peserta" && (
-        <ParticipantsTab project={project} registration={registration} now={now} />
+        <ParticipantsTab
+          project={project}
+          registration={registration}
+          registrations={registrations}
+          now={now}
+        />
       )}
       {tab === "pembayaran" && (
-        <PaymentsTab project={project} registration={rawRegistration} now={now} />
+        <PaymentsTab
+          project={project}
+          registration={rawRegistration}
+          registrations={rawRegistrations}
+          now={now}
+        />
       )}
       {tab === "tahap" && (
         <StageTab

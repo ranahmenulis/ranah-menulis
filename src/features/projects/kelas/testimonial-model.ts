@@ -35,8 +35,8 @@ export type TestimonialDecision = {
   reason?: string;
 };
 
-export const testimonialId = (slug: string, authorId: string, createdAt: number) =>
-  `${slug}:${authorId}:${createdAt}`;
+/** Valid UUID so `class_testimonials.id` and `testimonial_decisions` sync to Supabase (FB-UAT-05). */
+export const testimonialId = (): string => crypto.randomUUID();
 
 export type TestimonialProblem = "kosong" | "terlalu-panjang";
 

@@ -4,6 +4,7 @@ import { ME_ID } from "@/features/community/fixtures/authors";
 import { groupSeeds } from "@/features/community/groups/group-store";
 import {
   MAX_POST_WORDS,
+  isPostEdited,
   postLabel,
   relatedPosts,
   sharedDocumentIds,
@@ -11,7 +12,8 @@ import {
   tileForm,
   wordsOf,
 } from "@/features/community/post-model";
-import { mark, type StoredPost } from "@/features/community/storage/post-store";
+import { stripLoadedOwnMarks } from "@/features/community/hooks/use-community";
+import { mark, toPost, type StoredPost } from "@/features/community/storage/post-store";
 
 const posts = resolveFixturePosts(Date.now());
 const byId = (id: string) => posts.find((p) => p.id === id)!;
@@ -107,5 +109,40 @@ describe("sharedDocumentIds", () => {
       stored({ id: "d", sourceDocId: "d1" }),
     ]);
     expect([...ids]).toEqual(["d1"]);
+  });
+
+  it("carries updatedAt through toPost so isPostEdited detects post-publish edits (FB-UAT-02)", () => {
+    const publishedAt = 1_700_000_000_000;
+    const untouched = toPost(stored({ id: "p1", publishedAt, updatedAt: publishedAt + 1_000 }))!;
+    const edited = toPost(stored({ id: "p2", publishedAt, updatedAt: publishedAt + 60_000 }))!;
+    expect(untouched.updatedAt).toBe(publishedAt + 1_000);
+    expect(isPostEdited(untouched)).toBe(false);
+    expect(edited.updatedAt).toBe(publishedAt + 60_000);
+    expect(isPostEdited(edited)).toBe(true);
+  });
+
+  it("strips the signed-in reader's own marks from remote counts to prevent double-counting (FB-UAT-03)", () => {
+    const serverPost = stored({
+      id: "p-remote",
+      appreciations: 1,
+      saves: 1,
+      countsIncludeOwnMarks: true,
+    });
+    const localPost = stored({
+      id: "p-local",
+      appreciations: 0,
+      saves: 0,
+    });
+    const marks = { [mark.appreciated("p-remote")]: true, [mark.saved("p-remote")]: true };
+    const [strippedRemote, strippedLocal] = stripLoadedOwnMarks([serverPost, localPost], marks);
+    expect(strippedRemote.appreciations).toBe(0);
+    expect(strippedRemote.saves).toBe(0);
+    expect(strippedRemote.countsIncludeOwnMarks).toBe(false);
+    expect(strippedLocal.appreciations).toBe(0);
+
+    // Another reader who has not appreciated keeps the full server count.
+    const [otherView] = stripLoadedOwnMarks([serverPost], {});
+    expect(otherView.appreciations).toBe(1);
+    expect(otherView.saves).toBe(1);
   });
 });

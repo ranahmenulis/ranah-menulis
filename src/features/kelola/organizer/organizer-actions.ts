@@ -1,10 +1,10 @@
-import { readRegistrations, settlePayment } from "@/features/projects/registration-store";
 import { projectPosterStore } from "@/lib/files/project-file-store";
 import { mergeCatalog } from "@/features/projects/use-catalog";
 import { storedProjects } from "@/features/projects/stored-projects";
 import { liveRegistration } from "@/features/projects/payment-model";
 import type { ProjectFixture, Publication } from "@/features/projects/types";
 import { staffAssignments } from "../staff-assignments";
+import { confirmManagedPayment, readManagedRegistrations } from "./managed-registrations";
 import { OWNER_ID } from "./organizer-access";
 import { buildProject, type BuildResult } from "./project-build";
 import { discardImage } from "@/lib/files/store-image";
@@ -12,9 +12,11 @@ import type { ProjectInput } from "./project-input";
 import { renderProblem } from "./project-problem";
 import type { StatusAction } from "./project-status";
 
-/** Seats this device knows about for a project: a registration that still holds one. */
+/** Seats currently held for a project: every active registration visible to the Organizer. */
 export function registrantsOf(slug: string, now: number): number {
-  return liveRegistration(readRegistrations()[slug], now) ? 1 : 0;
+  return readManagedRegistrations().filter(
+    (r) => r.slug === slug && Boolean(liveRegistration(r, now)),
+  ).length;
 }
 
 /** Writes a new draft, or the changes to a stored project. Returns the build result as it is. */
@@ -89,5 +91,5 @@ export function applyAction(
  * An Organizer or Administrator confirms that payment arrived (PLT-07). Reads the registration again
  * now: refused when it is already paid or its hold ran out (the seat may be gone).
  */
-export const confirmPaymentFor = (slug: string, now: number): boolean =>
-  settlePayment(slug, now, "organizer");
+export const confirmPaymentFor = (slug: string, now: number, userId?: string): boolean =>
+  confirmManagedPayment(slug, now, userId);

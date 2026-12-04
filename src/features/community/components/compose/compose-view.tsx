@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { DISCOVER_HREF } from "@/features/app-shell/nav";
+import { useSession } from "@/lib/auth/session-context";
 import { useT } from "@/lib/i18n/provider";
 import { canPublish, canSaveDraft } from "../../compose-state";
 import { useCommunity } from "../../hooks/use-community";
@@ -13,7 +14,7 @@ import { useCompose } from "../../hooks/use-compose";
 import { postStore } from "../../storage/store";
 import { ComposeBar } from "./compose-bar";
 import { ComposeForm } from "./compose-form";
-import { ComposeLoading, ComposeMissing } from "./compose-states";
+import { ComposeLoading, ComposeMissing, ComposeSuspended } from "./compose-states";
 import { PublishDone } from "./publish-done";
 
 /**
@@ -24,6 +25,7 @@ export function ComposeView({ draftId }: { draftId: string | null }) {
   const dict = useT().compose;
   const t = dict.view;
   const bar = dict.bar;
+  const suspended = useSession()?.suspended === true;
   const c = useCompose(postStore, draftId);
   const { state, dispatch } = c;
   const router = useRouter();
@@ -48,6 +50,7 @@ export function ComposeView({ draftId }: { draftId: string | null }) {
     }
   }
 
+  if (suspended) return <ComposeSuspended />;
   if (c.load === "loading") return <ComposeLoading />;
   if (c.load !== "ready") {
     return <ComposeMissing failed={c.load === "error"} expired={c.load === "expired"} />;

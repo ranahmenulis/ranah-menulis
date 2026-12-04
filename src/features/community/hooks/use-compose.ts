@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useState } from "react";
+import { readSessionNow } from "@/lib/auth/session-context";
 import {
   canPublish,
   canSaveDraft,
@@ -66,6 +67,10 @@ export function useCompose(store: PostStore, draftId: string | null) {
 
   const write = useCallback(
     async (status: StoredPost["status"]) => {
+      if (readSessionNow()?.suspended) {
+        setFailed(status === "draft" ? "draft" : "publish");
+        return null;
+      }
       setBusy(true);
       setFailed(null);
       const id = state.draftId ?? crypto.randomUUID();

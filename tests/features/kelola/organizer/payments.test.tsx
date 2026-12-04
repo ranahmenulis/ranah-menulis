@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { ManageView } from "@/features/kelola/organizer/components/manage-view";
-import { paymentRow } from "@/features/kelola/organizer/payment-rows";
+import { paymentRow, paymentRows } from "@/features/kelola/organizer/payment-rows";
 import { projectFixtures } from "@/features/projects/fixtures/all-projects";
 import { resolveProjects } from "@/features/projects/project-model";
 import { parseRegistrations, settlePayment } from "@/features/projects/registration-store";
@@ -116,5 +116,25 @@ describe("paymentRow", () => {
     expect(paymentRow(project, waiting, now)).toMatchObject({ state: "menunggu", amount: 35_000 });
     const paid = registration(CERPEN, { paidAt: now, paidBy: "organizer" });
     expect(paymentRow(project, paid, now)).toMatchObject({ state: "lunas", paidBy: "organizer" });
+  });
+
+  it("builds paymentRows for multiple cross-account registrants newest first (FB-UAT-04)", () => {
+    const older = registration(CERPEN, {
+      userId: "user-1",
+      status: "menunggu-pembayaran",
+      registeredAt: now - 10_000,
+    });
+    const newer = registration(CERPEN, {
+      userId: "user-2",
+      status: "terdaftar",
+      registeredAt: now - 1_000,
+      paidAt: now - 500,
+      paidBy: "organizer",
+    });
+    const rows = paymentRows(project, [older, newer], now);
+    expect(rows.map((r) => ({ userId: r.userId, state: r.state }))).toEqual([
+      { userId: "user-2", state: "lunas" },
+      { userId: "user-1", state: "menunggu" },
+    ]);
   });
 });

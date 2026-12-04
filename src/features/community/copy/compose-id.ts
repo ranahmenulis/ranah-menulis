@@ -21,6 +21,9 @@ export const compose = {
     missingBody: "Mungkin sudah diterbitkan atau dibuka dari perangkat lain.",
     expiredTitle: "Waktu edit sudah habis.",
     expiredBody: "Postingan hanya dapat diedit maksimal 10 menit setelah terbit.",
+    suspendedTitle: "Akunmu sedang ditangguhkan.",
+    suspendedBody:
+      "Kamu tidak dapat menulis atau menerbitkan postingan selama penangguhan aktif. Hubungi {email} jika butuh bantuan.",
     writeNew: "Tulis postingan baru",
     backToCommunity: "Kembali ke Community",
   },

@@ -82,7 +82,7 @@ export async function saveTestimonial(
     return done("updated");
   }
   const fresh: Testimonial = {
-    id: testimonialId(slug, ME_ID, now),
+    id: testimonialId(),
     slug,
     authorId: ME_ID,
     name,

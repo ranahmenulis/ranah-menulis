@@ -14,6 +14,8 @@ export type SessionInfo = {
   platformRoles: readonly ManagerRole[];
   /** False while a signed-in user has not finished `/mulai` (`profiles.onboarded_at` is null). */
   onboarded?: boolean;
+  /** True while the account has an active row in `account_suspensions` (FB-UAT-06). */
+  suspended?: boolean;
 };
 
 export const GUEST_SESSION: SessionInfo = { status: "guest", userId: null, platformRoles: [] };

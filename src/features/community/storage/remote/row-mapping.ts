@@ -130,7 +130,13 @@ export function postFromRow(
     ...(row.group_membership_id ? { groupMembershipId: row.group_membership_id } : {}),
     updatedAt: Date.parse(row.updated_at),
     ...(row.published_at ? { publishedAt: Date.parse(row.published_at) } : {}),
-    ...(counts ? { appreciations: Number(counts.appreciations), saves: Number(counts.saves) } : {}),
+    ...(counts
+      ? {
+          appreciations: Number(counts.appreciations),
+          saves: Number(counts.saves),
+          countsIncludeOwnMarks: true,
+        }
+      : {}),
   };
 }
 

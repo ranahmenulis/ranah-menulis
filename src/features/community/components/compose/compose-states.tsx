@@ -1,9 +1,10 @@
 "use client";
 
 import { ButtonLink } from "@/components/ui/button";
-import { ErrorBanner, Skeleton } from "@/components/ui/states";
+import { ErrorBanner, Notice, Skeleton } from "@/components/ui/states";
 import { DISCOVER_HREF, NEW_POST_HREF } from "@/features/app-shell/nav";
-import { useT } from "@/lib/i18n/provider";
+import { SUPPORT_EMAIL } from "@/features/support/support-contact";
+import { format, useT } from "@/lib/i18n/provider";
 
 /** Shown only if opening a draft takes more than 300ms (DESIGN.md 8). */
 export function ComposeLoading() {
@@ -54,6 +55,22 @@ export function ComposeMissing({
             {t.backToCommunity}
           </ButtonLink>
         </div>
+      </div>
+    </main>
+  );
+}
+
+/** Shown at `/tulis` when the signed-in account is suspended (UAT-ADM-03 / FB-UAT-06). */
+export function ComposeSuspended() {
+  const t = useT().compose.states;
+  return (
+    <main className="px-4 pt-24">
+      <div className="mx-auto grid w-full max-w-170 justify-items-start gap-4">
+        <p className="font-serif text-xl leading-7 font-semibold">{t.suspendedTitle}</p>
+        <Notice className="w-full">{format(t.suspendedBody, { email: SUPPORT_EMAIL })}</Notice>
+        <ButtonLink href={DISCOVER_HREF} variant="secondary">
+          {t.backToCommunity}
+        </ButtonLink>
       </div>
     </main>
   );

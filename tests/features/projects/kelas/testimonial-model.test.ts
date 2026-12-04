@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { AssignmentRow } from "@/features/projects/kelas/class-model";
+import { isUuid } from "@/features/community/storage/remote/row-mapping";
 import {
   ANONYMOUS_NAME,
   TESTIMONIAL_LIMIT,
   isHidden,
   publicName,
+  testimonialId,
   validateTestimonial,
   visibleTestimonials,
   writeBlock,
@@ -68,6 +70,16 @@ describe("hiding", () => {
     ];
     const shown = visibleTestimonials(all, [decision("disembunyikan", 1, "gone")], "kelas");
     expect(shown.map((x) => x.id)).toEqual(["new", "old"]);
+  });
+});
+
+describe("testimonialId", () => {
+  it("generates a valid UUID so Supabase class_testimonials sync accepts it (FB-UAT-05)", () => {
+    const first = testimonialId();
+    const second = testimonialId();
+    expect(isUuid(first)).toBe(true);
+    expect(isUuid(second)).toBe(true);
+    expect(first).not.toBe(second);
   });
 });
 

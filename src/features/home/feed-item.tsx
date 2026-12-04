@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { formatAgo } from "@/features/community/format-time";
 import { usePostLabel } from "@/features/community/hooks/use-post-label";
-import { authorOf, excerptOf, isNote } from "@/features/community/post-model";
+import { authorOf, excerptOf, isNote, isPostEdited } from "@/features/community/post-model";
 import type { Post } from "@/features/community/types";
 import { AuthorLink } from "@/features/profile/author-link";
 
@@ -65,6 +65,7 @@ type Props = {
  */
 export function FeedItem({ post, now, comments, appreciated, saved, onAppreciate, onSave }: Props) {
   const t = useT().home.item;
+  const editedWord = useT().post.article.edited;
   const locale = useLocale();
   const toast = useOptionalToast();
   const postLabel = usePostLabel();
@@ -109,7 +110,11 @@ export function FeedItem({ post, now, comments, appreciated, saved, onAppreciate
           <AuthorLink handle={author.handle} className="font-medium">
             {author.name}
           </AuthorLink>
-          <span className="text-ink-muted"> · {formatAgo(post.publishedAt, now, locale)}</span>
+          <span className="text-ink-muted">
+            {" "}
+            · {formatAgo(post.publishedAt, now, locale)}
+            {isPostEdited(post) && ` · ${editedWord}`}
+          </span>
         </span>
       </div>
 
