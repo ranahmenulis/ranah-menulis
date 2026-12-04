@@ -14,6 +14,8 @@ const AUDIT_ACTIONS = [
   "role.revoke",
   "account.suspend",
   "account.restore",
+  /** Written by the account itself when its owner deletes it; the actor is gone afterwards. */
+  "account.delete",
   "staff.assign",
   "staff.unassign",
   "report.dismiss",
@@ -56,6 +58,9 @@ const AUDIT_ACTIONS = [
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
+export const isAuditAction = (value: unknown): value is AuditAction =>
+  (AUDIT_ACTIONS as readonly unknown[]).includes(value);
+
 export type AuditEntry = {
   id: string;
   at: number;
@@ -83,7 +88,7 @@ const isEntry = (value: unknown): value is AuditEntry => {
     typeof e.id === "string" &&
     Number.isFinite(e.at) &&
     typeof e.actorId === "string" &&
-    (AUDIT_ACTIONS as readonly string[]).includes(e.action as string) &&
+    isAuditAction(e.action) &&
     optionalText(e.targetId) &&
     optionalText(e.ref) &&
     optionalText(e.label) &&

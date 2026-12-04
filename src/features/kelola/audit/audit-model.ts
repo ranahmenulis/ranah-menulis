@@ -16,6 +16,7 @@ const KIND_OF: Record<AuditAction, Exclude<AuditKind, "semua">> = {
   "role.revoke": "role",
   "account.suspend": "role",
   "account.restore": "role",
+  "account.delete": "role",
   "staff.assign": "penugasan",
   "staff.unassign": "penugasan",
   "report.dismiss": "moderasi",

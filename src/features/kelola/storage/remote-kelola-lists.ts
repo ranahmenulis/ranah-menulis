@@ -5,7 +5,7 @@ import { isUuid } from "@/features/community/storage/remote/row-mapping";
 import type { RemoteListSync } from "@/lib/local-list-store";
 import type { ManagerRole } from "@/lib/roles";
 import type { RoleGrant, Suspension } from "../admin/role-store";
-import type { AuditAction, AuditEntry } from "../audit/audit-log";
+import { isAuditAction, type AuditAction, type AuditEntry } from "../audit/audit-log";
 import type { JudgingEntry, JuryScore } from "../juri/score-store";
 import type { StaffAssignment, StaffRole } from "../staff-assignments";
 
@@ -241,21 +241,24 @@ export const auditLogRemoteSync: RemoteListSync<AuditEntry> = {
       .order("created_at", { ascending: true })
       .limit(500);
     if (error || !data) return [];
-    return data.map((r) => {
-      const d = (r.detail as Record<string, unknown>) ?? {};
-      return {
-        id: String(r.id),
-        at: Date.parse(r.created_at as string),
-        actorId: (r.actor_id as string) ?? "setup",
-        action: r.action as AuditAction,
-        ...(r.target_id ? { targetId: r.target_id as string } : {}),
-        ...(typeof d.ref === "string" ? { ref: d.ref } : {}),
-        ...(typeof d.label === "string" ? { label: d.label } : {}),
-        ...(typeof d.role === "string" ? { role: d.role } : {}),
-        ...(typeof d.slug === "string" ? { slug: d.slug } : {}),
-        ...(typeof d.reason === "string" ? { reason: d.reason } : {}),
-      };
-    });
+    // A row whose action this screen has no sentence for would break the page: leave it out.
+    return data
+      .filter((r) => isAuditAction(r.action))
+      .map((r) => {
+        const d = (r.detail as Record<string, unknown>) ?? {};
+        return {
+          id: String(r.id),
+          at: Date.parse(r.created_at as string),
+          actorId: (r.actor_id as string) ?? "setup",
+          action: r.action as AuditAction,
+          ...(r.target_id ? { targetId: r.target_id as string } : {}),
+          ...(typeof d.ref === "string" ? { ref: d.ref } : {}),
+          ...(typeof d.label === "string" ? { label: d.label } : {}),
+          ...(typeof d.role === "string" ? { role: d.role } : {}),
+          ...(typeof d.slug === "string" ? { slug: d.slug } : {}),
+          ...(typeof d.reason === "string" ? { reason: d.reason } : {}),
+        };
+      });
   },
   async save() {
     // Audit log is server/RPC-written only; clients cannot insert directly under RLS.

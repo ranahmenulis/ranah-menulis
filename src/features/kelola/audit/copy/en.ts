@@ -41,6 +41,7 @@ export const kelolaAudit: typeof source = {
     "role.revoke": "{actor} removed the {role} role from {target}.",
     "account.suspend": "{actor} suspended the account of {target}.",
     "account.restore": "{actor} restored the account of {target}.",
+    "account.delete": "The account of {target} was deleted by its owner.",
     "staff.assign": "{actor} assigned {target} as {role} on {project}.",
     "staff.unassign": "{actor} removed the {role} assignment of {target} on {project}.",
     "report.dismiss": "{actor} dismissed the report on the {content} by {target}.",

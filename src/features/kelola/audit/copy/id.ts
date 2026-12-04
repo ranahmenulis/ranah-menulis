@@ -39,6 +39,7 @@ export const kelolaAudit = {
     "role.revoke": "{actor} mencabut role {role} dari {target}.",
     "account.suspend": "{actor} menangguhkan akun {target}.",
     "account.restore": "{actor} memulihkan akun {target}.",
+    "account.delete": "Akun {target} dihapus oleh pemiliknya.",
     "staff.assign": "{actor} menugaskan {target} sebagai {role} di {project}.",
     "staff.unassign": "{actor} mencabut penugasan {role} {target} di {project}.",
     "report.dismiss": "{actor} mengabaikan laporan atas {content} {target}.",
