@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dokumen UAT RanahMenulis (RM-UAT-v1.0)</title>
+<style>
+@page {
+  size: A4 landscape;
+  margin: 12mm 13mm 14mm 13mm;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-size: 9.2pt;
+  line-height: 1.45;
+  color: #171B22;
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 16px 20px;
+  background: #ffffff;
+}
+.doc-title {
+  border-bottom: 3px solid #0D0F13;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+h1 {
+  font-size: 19pt;
+  margin: 0 0 4px 0;
+  color: #0D0F13;
+  letter-spacing: -0.02em;
+}
+.doc-subtitle {
+  margin: 0;
+  color: #3D5F82;
+  font-weight: 600;
+  font-size: 9.5pt;
+}
+h2 {
+  font-size: 12.5pt;
+  color: #0D0F13;
+  border-bottom: 1.5px solid #3D5F82;
+  padding-bottom: 3px;
+  margin: 20px 0 8px 0;
+  break-after: avoid;
+}
+h2.page-break {
+  break-before: page;
+}
+h3 {
+  font-size: 10.5pt;
+  color: #242C36;
+  margin: 16px 0 6px 0;
+  break-after: avoid;
+}
+p, li { margin: 4px 0; }
+ul, ol { margin: 4px 0 8px 0; padding-left: 20px; }
+hr { border: 0; border-top: 1px solid #D5DCE4; margin: 14px 0; }
+a { color: #2D5378; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 8.2pt;
+  background: #F1F4F8;
+  border: 1px solid #E2E8F0;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+th code {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #F3F6F9;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 6px 0 14px 0;
+  font-size: 8.4pt;
+  table-layout: fixed;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th {
+  background: #171B22;
+  color: #F3F6F9;
+  text-align: left;
+  font-weight: 600;
+  padding: 6px 7px;
+  border: 1px solid #242C36;
+  vertical-align: top;
+}
+td {
+  border: 1px solid #CBD5E1;
+  padding: 6px 7px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+tbody tr:nth-child(even) { background: #F8FAFC; }
+.info-table td:first-child { width: 24%; font-weight: 600; background: #F1F5F9; }
+.uat-table th:nth-child(1), .uat-table td:nth-child(1) { width: 8%; font-weight: 600; white-space: nowrap; }
+.uat-table th:nth-child(2), .uat-table td:nth-child(2) { width: 12%; }
+.uat-table th:nth-child(3), .uat-table td:nth-child(3) { width: 11%; }
+.uat-table th:nth-child(4), .uat-table td:nth-child(4) { width: 22%; }
+.uat-table th:nth-child(5), .uat-table td:nth-child(5) { width: 22%; }
+.uat-table th:nth-child(6), .uat-table td:nth-child(6) { width: 9%; }
+.uat-table th:nth-child(7), .uat-table td:nth-child(7) { width: 8%; white-space: nowrap; }
+.uat-table th:nth-child(8), .uat-table td:nth-child(8) { width: 8%; }
+.defect-table th:nth-child(1), .defect-table td:nth-child(1) { width: 9%; font-weight: 600; }
+.defect-table th:nth-child(2), .defect-table td:nth-child(2) { width: 10%; }
+.defect-table th:nth-child(3), .defect-table td:nth-child(3) { width: 13%; }
+.defect-table th:nth-child(4), .defect-table td:nth-child(4) { width: 38%; }
+.defect-table th:nth-child(5), .defect-table td:nth-child(5) { width: 16%; }
+.defect-table th:nth-child(6), .defect-table td:nth-child(6) { width: 14%; }
+.defect-table tbody td { height: 28px; }
+.summary-table th:nth-child(1), .summary-table td:nth-child(1) { width: 8%; text-align: center; font-weight: 600; }
+.summary-table th:nth-child(2), .summary-table td:nth-child(2) { width: 42%; }
+.summary-table th:nth-child(n+3), .summary-table td:nth-child(n+3) { width: 10%; text-align: center; }
+.signoff-table th:nth-child(1), .signoff-table td:nth-child(1) { width: 22%; font-weight: 600; }
+.signoff-table th:nth-child(2), .signoff-table td:nth-child(2) { width: 24%; }
+.signoff-table th:nth-child(3), .signoff-table td:nth-child(3) { width: 20%; }
+.signoff-table th:nth-child(4), .signoff-table td:nth-child(4) { width: 20%; }
+.signoff-table th:nth-child(5), .signoff-table td:nth-child(5) { width: 14%; }
+.signoff-table tbody td { height: 48px; }
+@media print {
+  body { max-width: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+<div class="doc-title"><h1>Dokumen User Acceptance Testing (UAT) — RanahMenulis</h1><p class="doc-subtitle">Dokumen Resmi Pengujian Penerimaan Pengguna · Versi 1.0 · 4 Desember 2026</p></div>
+<h2>1. Kontrol Dokumen</h2>
+<table class="info-table">
+<thead><tr>
+<th>Atribut</th>
+<th>Keterangan</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Nama Proyek</strong></td>
+<td>RanahMenulis (Ekosistem Digital Penulis, Komunitas Literasi &amp; Penerbitan Buku)</td>
+</tr>
+<tr>
+<td><strong>Kode / Versi Dokumen</strong></td>
+<td><code>RM-UAT-v1.0</code> (Versi 1.0)</td>
+</tr>
+<tr>
+<td><strong>Tanggal Dokumen</strong></td>
+<td>4 Desember 2026</td>
+</tr>
+<tr>
+<td><strong>Target Lingkungan Uji</strong></td>
+<td>Produksi: <a href="https://www.ranahmenulis.com" target="_blank" rel="noopener">https://www.ranahmenulis.com</a> (cermin Vercel: <a href="https://ranah-menulis.vercel.app" target="_blank" rel="noopener">https://ranah-menulis.vercel.app</a>)</td>
+</tr>
+<tr>
+<td><strong>Acuan Dokumen &amp; Feedback</strong></td>
+<td>Keputusan Client, PRD v0.2, Scope MVP, serta Feedback s.d. <code>FB-0312-21</code> &amp; <code>RM-26</code></td>
+</tr>
+<tr>
+<td><strong>Penyusun</strong></td>
+<td>Tim Pengembang RanahMenulis</td>
+</tr>
+<tr>
+<td><strong>Target Penguji</strong></td>
+<td>Client (Mas Wafiy), Tim QA / Tester, dan Perwakilan Pengguna</td>
+</tr>
+</tbody></table>
+<h3>Prasyarat Sinkronisasi Lingkungan (Penting Sebelum Pengujian Dimulai)</h3>
+<p>Sebelum mengeksekusi UAT di <code>https://www.ranahmenulis.com</code>, pastikan kondisi rilis berikut sudah aktif di lingkungan produksi:</p>
+<table class="info-table">
+<thead><tr>
+<th>Item Prasyarat</th>
+<th>Keterangan</th>
+<th>Dampak jika Belum Terpasang</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Deploy commit lokal terbaru</strong></td>
+<td>Mencakup <code>FB-0312-13</code> s.d. <code>18</code>, <code>FB-0312-20</code>, <code>FB-0312-21</code>, <code>RM-26</code>, dan <code>40e3961</code></td>
+<td>Kasus uji terkait fitur tersebut ditandai <code>Blocked</code> sampai deploy selesai</td>
+</tr>
+<tr>
+<td><strong>Migrasi DB <code>0027_community_post_edit_window.sql</code></strong></td>
+<td>Mendukung jendela edit postingan 10 menit (<code>FB-0312-20</code>)</td>
+<td><code>UAT-COM-03</code> ditandai <code>Blocked</code> hingga migrasi diterapkan</td>
+</tr>
+<tr>
+<td><strong>Env Google OAuth langsung</strong></td>
+<td><code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> di Vercel + callback <code>/api/auth/google/callback</code> di Google Cloud Console</td>
+<td>Login Google otomatis jatuh ke Supabase OAuth (tetap berfungsi, hanya tampilan domain consent berbeda)</td>
+</tr>
+<tr>
+<td><strong>Gateway QRIS (<code>ranah-pay</code>)</strong></td>
+<td>Instans PaymentGT milik RanahMenulis</td>
+<td>Jika belum aktif, halaman <code>/bayar</code> menampilkan kode QRIS contoh berlabel; verifikasi pembayaran tetap diuji lewat panel Organizer</td>
+</tr>
+</tbody></table>
+<hr />
+<h2>2. Ruang Lingkup &amp; Kriteria Kelulusan UAT</h2>
+<h3>2.1 Ruang Lingkup (<em>Scope</em>)</h3>
+<ul>
+<li><strong>Masuk Cakupan (In-Scope):</strong></li>
+</ul>
+<ol>
+<li>Landing, pemilih bahasa kunjungan pertama, halaman legal (<code>/pedoman-komunitas</code>, <code>/syarat-ketentuan</code>), dan seluruh alur Autentikasi &amp; Akun (email, Google, verifikasi, onboarding, pengaturan, lapor masalah, hapus akun).</li>
+<li>Beranda, <em>Product Tour</em> (8 panduan interaktif), dan Pencarian Penulis.</li>
+<li>Ranah Studio (editor rich text, format &amp; tata letak dokumen, Page Preview A5, Mode Fokus, sprint timer, riwayat versi 3 hari, ekspor PDF/DOCX, impor <code>.docx</code>, Buku &amp; urutan bab, arsip/sampah, salin naskah tamu, sinkron lintas perangkat, konflik dua tab), Streak, dan Statistik.</li>
+<li>Ranah Community (Ruang Kata, tulis/edit/hapus postingan, apresiasi, simpan, komentar/balasan/hapus komentar, lapor konten), Profil publik/privat (termasuk persetujuan permintaan mengikuti), Tersimpan, dan Notifikasi.</li>
+<li>Lingkar Menulis (publik, privat, unlisted, Tantangan Admin RM 30/45/60/90/kustom hari, leaderboard otomatis, hubungkan naskah Studio).</li>
+<li>Ranah Projects end-to-end untuk 4 kategori (<strong>Antologi</strong>, <strong>Solo</strong>, <strong>Kelas Menulis</strong>, <strong>Lomba</strong>) termasuk pembayaran tahanan kuota 2 jam dan seluruh alur pengelola (<strong>Organizer</strong>, <strong>Editor</strong>, <strong>Mentor</strong>, <strong>Juri</strong>).</li>
+<li>Panel <strong>Administrator</strong> &amp; <strong>Super Admin</strong> (manajemen peran, penangguhan akun, moderasi, kurasi, pengaturan platform, kelola lingkar, laporan masalah, audit log).</li>
+<li>Pengujian keamanan akses negatif (<em>negative testing</em>), responsif ponsel (<code>390 px</code>), mode terang/gelap, dan multi-bahasa (<code>ID</code> / <code>EN</code>).</li>
+</ol>
+<ul>
+<li><strong>Di Luar Cakupan (Out-of-Scope):</strong></li>
+</ul>
+<ol>
+<li>Fitur <strong>Event Umum</strong> (<code>/event</code>) — sementara disembunyikan dan hanya diverifikasi menampilkan halaman <em>Segera hadir</em> (<code>UAT-COM-10</code>).</li>
+<li>Modul <strong>Marketplace</strong> (dijadwalkan Fase 2 pasca-MVP).</li>
+<li>Fitur AI di dalam aplikasi (sesuai keputusan client: tidak dibangun).</li>
+<li>Pembayaran mata uang Ringgit (<code>MYR</code>) &amp; pengembalian dana otomatis (Fase 2).</li>
+</ol>
+<h3>2.2 Kriteria Kelulusan (<em>Acceptance Criteria</em>)</h3>
+<ol>
+<li>Seluruh skenario berprioritas <strong>Blocker / Kritis</strong> (Auth, penyimpanan Studio, privasi &amp; keamanan akses/RLS, alur inti Community &amp; Projects) berstatus <strong>Pass</strong>.</li>
+<li>Tidak ada temuan cacat (<em>defect</em>) dengan tingkat keparahan <strong>Blocker</strong> atau <strong>Major</strong> yang masih terbuka (<em>Open</em>).</li>
+<li>Temuan <strong>Minor / Kosmetik</strong> yang disepakati dapat ditunda dicatat di <em>Defect Log</em> beserta rencana tindak lanjutnya sebelum lembar <em>Sign-Off</em> ditandatangani.</li>
+</ol>
+<hr />
+<h2>3. Lingkungan, Akun Uji &amp; Aturan Pengujian</h2>
+<h3>3.1 Daftar Akun Uji</h3>
+<ol>
+<li><strong>Akun Penulis Baru (Pribadi / Tester):</strong> daftar baru saat menguji <code>UAT-ACC-03</code> menggunakan alamat email aktif milik penguji dan akun Google uji untuk <code>UAT-ACC-09</code>. Untuk menguji interaksi antar-akun tanpa akun seed, siapkan 1 akun penulis tambahan (atau pakai <code>seed-penulis</code>).</li>
+<li><strong>Akun Peran Contoh (<code>seed-*@seed.ranahmenulis.test</code>):</strong> domain fiktif (tidak mengirim email); kata sandi diberikan tim secara privat.</li>
+</ol>
+<table class="info-table">
+<thead><tr>
+<th>Peran</th>
+<th>Email</th>
+<th>Digunakan Pada Bagian</th>
+</tr></thead><tbody>
+<tr>
+<td>Penulis kedua</td>
+<td><code>seed-penulis@seed.ranahmenulis.test</code></td>
+<td><code>UAT-COM-*</code>, <code>UAT-GRP-*</code>, <code>UAT-SEC-*</code></td>
+</tr>
+<tr>
+<td>Organizer</td>
+<td><code>seed-organizer@seed.ranahmenulis.test</code></td>
+<td><code>UAT-PRJ-02..05</code>, <code>UAT-PRJ-12..13</code>, <code>UAT-PRJ-17</code></td>
+</tr>
+<tr>
+<td>Editor</td>
+<td><code>seed-editor@seed.ranahmenulis.test</code></td>
+<td><code>UAT-PRJ-10..12</code>, <code>UAT-SEC-02</code></td>
+</tr>
+<tr>
+<td>Mentor</td>
+<td><code>seed-mentor@seed.ranahmenulis.test</code></td>
+<td><code>UAT-PRJ-16</code>, <code>UAT-SEC-02</code></td>
+</tr>
+<tr>
+<td>Juri</td>
+<td><code>seed-juri@seed.ranahmenulis.test</code></td>
+<td><code>UAT-PRJ-13</code>, <code>UAT-SEC-05</code></td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td><code>seed-administrator@seed.ranahmenulis.test</code></td>
+<td><code>UAT-GRP-02</code>, <code>UAT-ADM-02..09</code></td>
+</tr>
+<tr>
+<td>Super Admin</td>
+<td><code>seed-superadmin@seed.ranahmenulis.test</code></td>
+<td><code>UAT-ADM-01</code></td>
+</tr>
+</tbody></table>
+<h3>3.2 Data Uji &amp; Catatan Penting</h3>
+<ul>
+<li><strong>Berkas Naskah Contoh:</strong> gunakan <a href="https://www.ranahmenulis.com/contoh-naskah.txt" target="_blank" rel="noopener">contoh-naskah.txt</a> (±1.100 kata), <a href="https://www.ranahmenulis.com/contoh-naskah.pdf" target="_blank" rel="noopener">contoh-naskah.pdf</a>, serta 1 berkas <code>.docx</code> contoh dan 1 gambar JPG/PNG (&lt; 10 MB) untuk uji unggah sampul/poster/postingan.</li>
+<li><strong>Katalog Projects Awal Kosong (<code>FB-0212-05</code>):</strong> proyek dummy sudah dihapus dari katalog publik. Pengujian modul Projects wajib dimulai dari langkah <code>UAT-PRJ-02</code> &amp; <code>UAT-PRJ-03</code> agar Organizer membuat dan menerbitkan 4 proyek uji terlebih dahulu.</li>
+<li><strong>Pembayaran QRIS:</strong> <strong>jangan melakukan transfer uang sungguhan</strong> kecuali tim mengonfirmasi instans <code>ranah-pay</code> produksi sudah aktif untuk pengujian nominal kecil. Gunakan konfirmasi pembayaran di panel Organizer (<code>UAT-PRJ-05</code>).</li>
+<li><strong>Pencatatan Hasil:</strong> isi kolom <code>Hasil Aktual</code>, <code>Status</code> (<code>Pass</code> / <code>Fail</code> / <code>Blocked</code> / <code>N/A</code>), dan <code>Catatan / Bukti</code>. Setiap status <code>Fail</code> wajib dicatat di <strong>Section 5 (Defect Log)</strong> dengan ID Kasus Uji dan tangkapan layar.</li>
+</ul>
+<hr />
+<h2 class="page-break">4. Matriks Kasus Uji (<em>Test Cases</em>)</h2>
+<h3>Bagian A — Landing, Pemilih Bahasa, Legal &amp; Autentikasi (<code>UAT-ACC</code>)</h3>
+<table class="uat-table">
+<thead><tr>
+<th>ID</th>
+<th>Fitur / Ref</th>
+<th>Prasyarat</th>
+<th>Langkah Pengujian</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Aktual</th>
+<th>Status</th>
+<th>Catatan / Bukti</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UAT-ACC-01</code></td>
+<td>Pemilih Bahasa Awal (<code>FB-0312-12</code>)</td>
+<td>Peramban baru / mode samaran tanpa cookie <code>locale</code></td>
+<td>1. Buka <code>https://www.ranahmenulis.com/</code>.<br>2. Perhatikan modal pilih bahasa.<br>3. Pilih <strong>Bahasa Indonesia</strong> lalu muat ulang halaman.</td>
+<td>Modal pilihan bahasa tampil pada kunjungan pertama. Setelah memilih bahasa, seluruh antarmuka mengikuti pilihan tersebut dan modal tidak muncul lagi saat muat ulang.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-02</code></td>
+<td>Landing Page (<code>/</code>)</td>
+<td>Pengunjung (tamu)</td>
+<td>1. Gulir dari hero hingga footer.<br>2. Uji ganti tema terang/gelap dan ganti bahasa <code>ID</code>/<code>EN</code>.<br>3. Coba kirim formulir daftar tunggu dengan email kosong lalu email valid.</td>
+<td>Seluruh bagian (hero, pratinjau Studio/modul, 4 jalur penerbitan, FAQ, daftar tunggu) tampil utuh di terang/gelap dan <code>ID</code>/<code>EN</code>. Validasi daftar tunggu menolak input kosong dan menerima email valid.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-03</code></td>
+<td>Daftar Email (<code>/daftar</code>)</td>
+<td>Akun email aktif belum terdaftar</td>
+<td>1. Buka <code>/daftar</code>.<br>2. Coba masukkan email yang sudah terdaftar.<br>3. Masukkan email baru, klik Lanjutkan, isi sandi lemah lalu sandi valid (min 8 karakter, huruf kecil, besar, angka, simbol).</td>
+<td>Email terdaftar ditolak di langkah 1. Ceklis 5 aturan sandi bereaksi langsung saat mengetik; tombol Daftar memproses tanpa macet.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-04</code></td>
+<td>Persetujuan Legal di <code>/daftar</code> (<code>FB-0312-13</code>)</td>
+<td>Sedang di <code>/daftar</code> langkah 2</td>
+<td>1. Coba klik <strong>Daftar</strong> tanpa mencentang kotak persetujuan.<br>2. Klik tautan <strong>Terms of Service</strong> dan <strong>Community Guidelines</strong>.<br>3. Centang kotak persetujuan lalu klik <strong>Daftar</strong>.</td>
+<td>Sistem menolak pengajuan jika kotak belum dicentang. Kedua tautan membuka <code>/syarat-ketentuan</code> dan <code>/pedoman-komunitas</code>. Setelah dicentang, pendaftaran berlanjut ke <code>/verifikasi</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-05</code></td>
+<td>Verifikasi Email (<code>/verifikasi</code>, <code>/auth/callback</code>)</td>
+<td>Email verifikasi diterima di kotak masuk</td>
+<td>1. Periksa layar <code>/verifikasi</code> menampilkan alamat email pendaftar.<br>2. Buka email verifikasi (cek Spam bila perlu) dan klik tautannya.</td>
+<td>Akun terverifikasi dan pengguna otomatis masuk lalu diarahkan ke <code>/mulai</code>. (Bila tautan kedaluwarsa, tombol kirim ulang berfungsi).</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-06</code></td>
+<td>Onboarding Profil (<code>/mulai</code>, <code>FB-3011-18</code>)</td>
+<td>Akun baru terverifikasi di <code>/mulai</code></td>
+<td>1. Pastikan tidak ada kolom pilihan <strong>Negara</strong>.<br>2. Coba klik logo RanahMenulis di header.<br>3. Isi nama, coba username yang sudah terpakai (mis. <code>nuraisyah</code>), lalu ganti dengan username unik.<br>4. Unggah foto profil (&lt; 2 MB), isi bio &amp; zona waktu, simpan.</td>
+<td>Tidak ada input Negara; klik logo tidak memulangkan ke landing. Username terpakai ditolak tepat di kolomnya. Setelah valid, profil &amp; foto tersimpan dan masuk ke <code>/beranda</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-07</code></td>
+<td>Masuk Email &amp; Sandi (<code>/masuk</code>)</td>
+<td>Sudah keluar di <code>/masuk</code></td>
+<td>1. Masukkan email terdaftar dengan sandi salah.<br>2. Masukkan sandi yang benar dan tekan Enter/Masuk.<br>3. Muat ulang halaman <code>/beranda</code>.</td>
+<td>Sandi salah ditolak dengan pesan jelas. Sandi benar membawa masuk ke <code>/beranda</code> (bukan landing) dan sesi tetap bertahan setelah muat ulang.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-08</code></td>
+<td>Lupa &amp; Atur Ulang Sandi (<code>/lupa-sandi</code>, <code>/atur-ulang-sandi</code>)</td>
+<td>Di halaman <code>/masuk</code> sebagai tamu</td>
+<td>1. Klik <strong>Lupa kata sandi?</strong>, uji email tidak terdaftar lalu email terdaftar.<br>2. Buka tautan atur ulang dari email.<br>3. Buat sandi baru, lalu masuk kembali dengan sandi baru dan uji sandi lama.</td>
+<td>Jawaban untuk email terdaftar dan tidak terdaftar sama (tidak membocorkan akun). Sandi baru berhasil masuk; sandi lama ditolak.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-09</code></td>
+<td>Login Google (<code>select_account</code>, <code>FB-0212-09</code>, <code>FB-0312-18</code>)</td>
+<td>Belum masuk di <code>/masuk</code> atau <code>/daftar</code></td>
+<td>1. Klik <strong>Masuk dengan Google</strong>.<br>2. Periksa kemunculan layar pilih akun Google.<br>3. Pilih akun Google baru → lengkapi <code>/mulai</code> (termasuk centang persetujuan ToS/Pedoman).<br>4. Keluar dan masuk ulang dengan akun Google yang sama.</td>
+<td>Selalu memunculkan pemilih akun Google (tidak auto-login satu akun). Akun Google baru diarahkan ke <code>/mulai</code> dengan checkbox legal; akun Google lama langsung ke <code>/beranda</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-10</code></td>
+<td>Halaman Legal &amp; Kontak (<code>FB-0312-13</code>, <code>FB-0312-14</code>)</td>
+<td>Dapat diakses tamu maupun akun masuk</td>
+<td>1. Buka <code>/pedoman-komunitas</code> dan <code>/syarat-ketentuan</code>.<br>2. Uji pergantian bahasa <code>ID</code> dan <code>EN</code>.<br>3. Periksa alamat email kontak dukungan.</td>
+<td>Kedua halaman memuat seluruh poin aturan resmi dengan rapi dalam <code>ID</code> dan <code>EN</code> serta menampilkan <code>support@ranahmenulis.com</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-11</code></td>
+<td>Pengaturan Akun (<code>/pengaturan</code>, <code>FB-0312-13</code>)</td>
+<td>Sudah masuk dengan akun uji</td>
+<td>1. Buka <code>/pengaturan</code> dari menu avatar.<br>2. Ubah bio, preferensi menulis (mode mesin tik, kutip melengkung), notifikasi, dan bahasa.<br>3. Periksa seksi <strong>Tentang RanahMenulis</strong> (<code>#about</code>).<br>4. Ubah kata sandi (uji sandi lama salah dulu), lalu klik <strong>Keluar</strong>.</td>
+<td>Semua perubahan tersimpan (bahasa tersinkron di profil), seksi <em>Tentang RanahMenulis</em> menampilkan status persetujuan + tautan legal + <code>support@ranahmenulis.com</code>, sandi lama salah ditolak, dan Keluar mengakhiri sesi.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-12</code></td>
+<td>Laporkan Masalah (<code>support@ranahmenulis.com</code>)</td>
+<td>Sudah masuk di <code>/beranda</code> atau Editor</td>
+<td>1. Buka menu avatar → <strong>Laporkan masalah</strong>.<br>2. Coba kirim dalam keadaan kosong.<br>3. Pilih jenis masalah, isi deskripsi, periksa pratinjau info teknis, lalu kirim.</td>
+<td>Validasi menolak form kosong. Pengiriman berhasil dengan pesan konfirmasi; info teknis yang dilampirkan tidak memuat isi tulisan/naskah pribadi pengguna.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-13</code></td>
+<td>Hapus Akun (<code>/pengaturan</code>)</td>
+<td><strong>Gunakan akun uji sekali pakai</strong></td>
+<td>1. Gulir ke <strong>Zona bahaya</strong> di <code>/pengaturan</code>.<br>2. Klik Hapus akun dan ketik konfirmasi <code>HAPUS</code>.<br>3. Coba masuk ulang dengan email tersebut.</td>
+<td>Akun, profil, dan sesi dihapus; pengguna keluar otomatis dan email tersebut tidak bisa masuk kembali.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ACC-14</code></td>
+<td>Favicon &amp; Branding Tab (<code>FB-0312-15</code>)</td>
+<td>Buka tab browser desktop</td>
+<td>1. Buka <code>https://www.ranahmenulis.com/</code> dan <code>/beranda</code>.<br>2. Amati ikon pada tab browser.</td>
+<td>Ikon monogram <code>R</code> berwarna hitam tampil proporsional (tidak terlalu besar/terpotong) pada tab browser.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr />
+<h3>Bagian B — Beranda, Product Tour &amp; Pencarian Penulis (<code>UAT-HME</code>)</h3>
+<table class="uat-table">
+<thead><tr>
+<th>ID</th>
+<th>Fitur / Ref</th>
+<th>Prasyarat</th>
+<th>Langkah Pengujian</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Aktual</th>
+<th>Status</th>
+<th>Catatan / Bukti</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UAT-HME-01</code></td>
+<td>Product Tour &amp; Menu Panduan (<code>FB-0312-04</code>, <code>FB-0312-13</code>, <code>40e3961</code>)</td>
+<td>Akun baru pertama kali masuk ke <code>/beranda</code></td>
+<td>1. Amati munculnya slide <em>Menjaga ekosistem RanahMenulis</em> saat pertama membuka <code>/beranda</code>.<br>2. Buka <code>/studio</code>, <code>/studio/streak</code>, <code>/studio/statistik</code>, <code>/jelajahi</code>, <code>/grup</code>, dan <code>/projects</code> pertama kali untuk mengecek tur otomatis.<br>3. Klik menu Avatar → <strong>Panduan</strong> lalu pilih salah satu panduan dari halaman lain.</td>
+<td>Tur ekosistem &amp; 7 tur fitur muncul otomatis sekali, menyorot elemen target, memiliki tombol Kembali/Lanjut/Lewati. Memilih panduan dari menu <strong>Panduan</strong> langsung menavigasi ke halaman targetnya.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-HME-02</code></td>
+<td>Tata Letak Beranda &amp; Tombol Lanjutkan (<code>FB-0312-01</code>, <code>FB-3011-02</code>)</td>
+<td>Sudah masuk di <code>/beranda</code></td>
+<td>1. Periksa logo RM lengkap (<code>ikon + ranahmenulis</code>) di bilah atas.<br>2. Periksa kartu hero <strong>Hari ini</strong>.<br>3. Klik tombol <strong>Lanjutkan</strong> (atau mulai menulis).</td>
+<td>Logo RM lengkap tampil. Tombol <strong>Lanjutkan</strong> berada rapi di dalam kartu hero di bawah teks (bukan di luar kartu) dan mengarah ke editor naskah terakhir.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-HME-03</code></td>
+<td>Ringkasan Progres &amp; Blok Proyek Saya</td>
+<td>Sudah menulis minimal 1 dokumen di Studio</td>
+<td>1. Buka <code>/beranda</code>.<br>2. Periksa angka kata hari ini, ringkasan 7 hari, serta blok Perlu perhatian / Proyek saya.</td>
+<td>Angka progres sesuai aktivitas Studio dan blok terkait menampilkan data milik akun sendiri (tidak ada blok Lingkar Menulis di Beranda).</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-HME-04</code></td>
+<td>Feed Beranda &amp; Tombol Bagikan (<code>FB-3011-15</code>)</td>
+<td>Ada postingan di Community</td>
+<td>1. Gulir ke feed Beranda.<br>2. Ganti tab <strong>Mengikuti</strong> dan <strong>Community</strong>.<br>3. Klik tombol <strong>Bagikan</strong> pada salah satu kartu feed.</td>
+<td>Kedua tab memuat daftar sesuai konteks. Tombol Bagikan berfungsi menyalin tautan/membuka menu bagikan tanpa error.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-HME-05</code></td>
+<td>Cari Penulis di Bilah Atas (<code>FB-0312-06</code>, <code>FB-3011-09</code>)</td>
+<td>Sudah masuk di <code>/beranda</code></td>
+<td>1. Klik ikon <strong>Cari penulis</strong> di bilah atas (atau <code>Ctrl+K</code> di luar Studio).<br>2. Ketik nama atau <code>@username</code> penulis terdaftar (mis. <code>nuraisyah</code> atau akun uji lain).<br>3. Klik hasil pencarian.</td>
+<td>Hanya tombol <strong>Cari penulis</strong> yang aktif (pencarian umum non-aktif sudah dihapus). Hasil menampilkan penulis cocok dan mengarah ke <code>/penulis/[handle]</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-HME-06</code></td>
+<td>Tautan Komunitas Eksternal</td>
+<td>Sudah diatur Admin di <code>UAT-ADM-06</code></td>
+<td>1. Buka <code>/beranda</code> dan periksa sidebar.<br>2. Klik tautan komunitas luar yang ditampilkan.</td>
+<td>Tautan komunitas luar tampil di sidebar dan Beranda, serta membuka URL eksternal yang benar di tab baru.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr />
+<h3>Bagian C — Ranah Studio, Buku &amp; Streak (<code>UAT-STD</code>)</h3>
+<table class="uat-table">
+<thead><tr>
+<th>ID</th>
+<th>Fitur / Ref</th>
+<th>Prasyarat</th>
+<th>Langkah Pengujian</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Aktual</th>
+<th>Status</th>
+<th>Catatan / Bukti</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UAT-STD-01</code></td>
+<td>Daftar Naskah &amp; Dokumen Baru (<code>FB-3011-22</code>)</td>
+<td>Sudah masuk di <code>/studio</code></td>
+<td>1. Klik <strong>Naskah baru</strong> → pilih <strong>Dokumen</strong>.<br>2. Isi nama dokumen, lanjutkan ke editor <code>/studio/[id]</code>.<br>3. Ketik judul tulisan berbeda di dalam kanvas editor.</td>
+<td>Nama dokumen (untuk daftar tabel) dan judul tulisan di dalam kanvas dapat berbeda dan tersimpan independen tanpa menimpa dokumen lain.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-02</code></td>
+<td>Editor Rich Text, Perataan Judul &amp; Autosave (<code>FB-0112-18</code>)</td>
+<td>Editor terbuka (<code>/studio/[id]</code>)</td>
+<td>1. Tempel isi dari <code>contoh-naskah.txt</code> (±1.100 kata).<br>2. Letakkan kursor di judul tulisan, uji perataan <strong>kiri, tengah, kanan</strong> (pastikan rata kiri-kanan nonaktif pada judul).<br>3. Uji format tebal, miring, judul bagian, kutipan, daftar, dan klik penghitung <code>"N kata"</code>.</td>
+<td>Semua format berlaku; perataan judul tersimpan; autosave menampilkan status <strong>Tersimpan</strong>; popup jumlah kata menampilkan kata, karakter, paragraf, dan waktu baca.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-03</code></td>
+<td>Tata Letak Dokumen &amp; Page Preview A5</td>
+<td>Dokumen ±1.100 kata terbuka di editor</td>
+<td>1. Ganti font (Times New Roman / Inter / Merriweather), ukuran (10–16 pt), spasi, dan margin (menu <code>⋯</code> → <strong>Tata letak halaman</strong>).<br>2. Alihkan mode tampilan dari <strong>Writing</strong> ke <strong>Pages</strong>.</td>
+<td>Pengaturan tata letak berlaku khusus dokumen ini saja. Mode <strong>Pages</strong> memecah teks per halaman A5 berlabel <em>perkiraan</em>; kembali ke <strong>Writing</strong> utuh tanpa teks hilang.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-04</code></td>
+<td>Mode Fokus (<code>FB-3011-01</code>)</td>
+<td>Editor terbuka</td>
+<td>1. Klik ikon <strong>Mode fokus</strong>.<br>2. Uji kontrol ukuran teks, font, tebal, dan miring di dalam Mode Fokus.<br>3. Ketik beberapa kalimat lalu tekan <code>Esc</code> / tombol keluar.</td>
+<td>Distraksi hilang; kontrol font, ukuran, tebal, miring berfungsi di Mode Fokus; keluar dengan <code>Esc</code> mulus dan teks tersimpan.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-05</code></td>
+<td>Timer Sprint</td>
+<td>Editor terbuka</td>
+<td>1. Buka kontrol <strong>Sprint</strong>, pilih durasi 1 menit.<br>2. Menulis sampai waktu habis.</td>
+<td>Timer menghitung mundur tanpa mengganggu kanvas dan menampilkan ringkasan <code>"N kata dalam M menit"</code> di akhir.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-06</code></td>
+<td>Target Dokumen &amp; Riwayat Versi</td>
+<td>Dokumen sudah diedit beberapa kali</td>
+<td>1. Atur <strong>Target dokumen</strong> (jumlah kata &amp; tenggat) lewat menu <code>⋯</code>.<br>2. Buka <strong>Riwayat versi</strong> (3 hari), pilih satu versi lama, dan pulihkan.</td>
+<td>Progres target tampil di bilah editor; riwayat versi memuat cuplikan 3 hari terakhir dan pemulihan mengembalikan isi tanpa menghilangkan versi terbaru dari riwayat.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-07</code></td>
+<td>Ekspor PDF &amp; DOCX (<code>FB-3011-13</code>)</td>
+<td>Dokumen dengan format &amp; perataan judul</td>
+<td>1. Buka menu <code>⋯</code> → <strong>Ekspor</strong>.<br>2. Unduh format <strong>PDF</strong> dan format <strong>DOCX</strong>.<br>3. Buka kedua berkas hasil unduhan.</td>
+<td>Kedua file terunduh tanpa error; isi teks dan perataan judul terbaca rapi di PDF maupun DOCX.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-08</code></td>
+<td>Impor <code>.docx</code> (<code>FB-3011-14</code>)</td>
+<td>Siapkan 1 berkas <code>.docx</code> contoh</td>
+<td>1. Di <code>/studio</code>, klik <strong>Naskah baru</strong> → pilih <strong>Impor</strong>.<br>2. Pilih berkas <code>.docx</code> dan konfirmasi impor.</td>
+<td>Isi dokumen Word terimpor menjadi dokumen baru di Studio, muncul di daftar Naskah, dan tidak merusak statistik harian Streak.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-09</code></td>
+<td>Detail Dokumen, Jenis, Tag &amp; Duplikat</td>
+<td>Kembali ke tabel <code>/studio</code></td>
+<td>1. Klik judul kolom tabel untuk mengurutkan.<br>2. Pada menu <code>⋯</code> baris dokumen, pilih <strong>Detail dokumen</strong>, atur <strong>Jenis dan tag</strong>, lalu coba <strong>Duplikat</strong>.</td>
+<td>Pengurutan berfungsi; Detail dokumen menampilkan tab Ringkasan &amp; Isi; Jenis/Tag terpasang; salinan dokumen terbuat tanpa menghitung ulang log kata harian.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-10</code></td>
+<td>Buku Baru, Sampul &amp; Urutan Bab (<code>FB-3011-08</code>)</td>
+<td>Di <code>/studio</code></td>
+<td>1. Klik <strong>Naskah baru</strong> → <strong>Buku</strong>, isi judul, jenis, sinopsis, dan unggah sampul gambar (JPG/PNG/WebP).<br>2. Buka buku, tambahkan 2 bab, tulis teks di keduanya.<br>3. Ubah urutan bab memakai tombol <strong>Naikkan</strong> / <strong>Turunkan</strong>.</td>
+<td>Sampul berhasil dikompresi &amp; diunggah tanpa error <em>"Gambar ini tidak bisa dibaca"</em>; total kata buku menjumlah seluruh bab; urutan bab tersimpan setelah muat ulang.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-11</code></td>
+<td>Pencarian Studio (<code>Ctrl+K</code>) &amp; Filter</td>
+<td>Di <code>/studio</code> dengan ≥ 2 dokumen</td>
+<td>1. Tekan <code>Ctrl+K</code> (atau klik ikon cari Studio) dan cari satu kata unik di dalam isi naskah.<br>2. Uji filter menurut <strong>Jenis</strong> dan <strong>Tag</strong>.</td>
+<td>Pencarian menemukan dokumen berdasarkan isi maupun judul; filter menyaring daftar tabel sesuai pilihan.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-12</code></td>
+<td>Arsip, Sampah &amp; Toast 2 Detik (<code>FB-0212-06</code>)</td>
+<td>Di <code>/studio</code></td>
+<td>1. Arsipkan 1 dokumen → cek tab <strong>Arsip</strong> → pulihkan.<br>2. Pindahkan 1 dokumen ke <strong>Sampah</strong>, perhatikan toast <em>"Dokumen dipindah ke Sampah. Urungkan"</em> (~2 detik).<br>3. Uji juga menghapus folder/buku ke Sampah atau hapus permanen.</td>
+<td>Arsip &amp; pulih bekerja. Toast pindah ke Sampah muncul singkat (±2 detik) dengan tombol <strong>Urungkan</strong> yang berfungsi membatalkan pemindahan.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-13</code></td>
+<td>Salin Naskah Tamu ke Akun (<code>importFromDevice</code>)</td>
+<td>Keluar dulu (posisi tamu)</td>
+<td>1. Sebagai tamu, buka <code>/studio/baru</code> dan tulis 1 paragraf.<br>2. Masuk kembali ke akun uji, lalu buka <code>/studio</code>.<br>3. Periksa banner <em>"Ada naskah di perangkat ini"</em>, uji <strong>Nanti saja</strong> lalu klik <strong>Salin ke akun</strong>.</td>
+<td>Banner muncul; "Nanti saja" melipat banner menjadi tautan kecil; "Salin ke akun" memindahkan naskah tamu ke tabel Naskah akun (aman bila diulang).</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-14</code></td>
+<td>Sinkronisasi Lintas Perangkat</td>
+<td>Dua perangkat atau dua peramban terpisah</td>
+<td>1. Masuk dengan akun yang sama di perangkat/peramban ke-2.<br>2. Buka <code>/studio</code> dan sunting dokumen dari <code>UAT-STD-02</code>.<br>3. Muat ulang dokumen di perangkat pertama.</td>
+<td>Seluruh naskah dan perubahan terbaru tersinkronisasi melalui database Supabase di kedua perangkat.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-15</code></td>
+<td>Deteksi Konflik Dua Tab</td>
+<td>Satu dokumen terbuka di Tab A dan Tab B</td>
+<td>1. Ketik kalimat di Tab A sampai tersimpan.<br>2. Tanpa memuat ulang Tab B, ketik kalimat berbeda di Tab B.</td>
+<td>Tab B memunculkan dialog konflik versi dan mencegah tulisan di Tab A tertimpa diam-diam.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-16</code></td>
+<td>Streak &amp; Target Harian Langsung Berlaku (<code>FB-3011-10</code>)</td>
+<td>Buka <code>/studio/streak</code></td>
+<td>1. Atur atau ubah target kata harian (mis. menjadi 200 kata).<br>2. Periksa langsung apakah target baru berlaku hari ini.<br>3. Tulis kata di Studio hingga melewati target hari ini, lalu kembali ke Streak.</td>
+<td>Target harian baru langsung berlaku pada hari yang sama (tidak menunggu besok). Progres hari ini terisi, streak bertambah, dan hari ini mendapat penanda di kalender.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-17</code></td>
+<td>Notifikasi Target Harian Streak (<code>FB-0312-21</code>)</td>
+<td>Target harian sudah disetel di <code>UAT-STD-16</code></td>
+<td>1. Saat target hari ini belum tercapai, buka <code>/notifikasi</code>.<br>2. Setelah target hari ini tercapai, buka kembali <code>/notifikasi</code>.<br>3. Cek sakelar notifikasi Streak/Target Harian di <code>/pengaturan</code>.</td>
+<td>Muncul notifikasi pengingat sisa kata menuju target harian (mengarah ke editor), dan berubah menjadi notifikasi target tercapai setelah memenuhi target.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-STD-18</code></td>
+<td>Statistik Menulis (<code>/studio/statistik</code>)</td>
+<td>Memiliki riwayat kata di Studio</td>
+<td>1. Buka <code>/studio/statistik</code>.<br>2. Ganti periode <strong>Harian</strong>, <strong>Mingguan</strong>, dan <strong>Bulanan</strong>.<br>3. Arahkan kursor/ketuk batang grafik dan cek tabel di bawahnya.</td>
+<td>Grafik batang, total kata, rata-rata, tempo, jam favorit, dan tabel nilai terisi akurat sesuai aktivitas menulis di Studio.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr />
+<h3>Bagian D — Community, Ruang Kata, Komentar &amp; Profil (<code>UAT-COM</code>)</h3>
+<table class="uat-table">
+<thead><tr>
+<th>ID</th>
+<th>Fitur / Ref</th>
+<th>Prasyarat</th>
+<th>Langkah Pengujian</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Aktual</th>
+<th>Status</th>
+<th>Catatan / Bukti</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UAT-COM-01</code></td>
+<td>Ruang Kata &amp; FAB Tulis (<code>FB-3011-02</code>, <code>FB-3011-16</code>)</td>
+<td>Sudah masuk di <code>/jelajahi</code></td>
+<td>1. Periksa header menampilkan teks <strong>"Community"</strong>.<br>2. Periksa tab hanya <strong>Ruang Kata</strong> dan <strong>Lingkar Menulis</strong> (tanpa tab Event dan tanpa chip kategori).<br>3. Cek keberadaan tombol pensil bulat melayang (FAB) di tab Ruang Kata vs Lingkar Menulis.<br>4. Klik <strong>Muat lebih banyak</strong>.</td>
+<td>Header menampilkan <em>Community</em>; FAB pensil bulat hanya tampil di tab <strong>Ruang Kata</strong> (hilang di Lingkar Menulis dan bagi tamu); tombol Muat lebih banyak menambah ubin tulisan.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-02</code></td>
+<td>Tulis Postingan Maks 1.500 Karakter (<code>/tulis</code>, <code>FB-0312-19</code>)</td>
+<td>Klik FAB Tulis → <code>/tulis</code></td>
+<td>1. Pastikan tidak ada pilihan jenis/genre/audiens dan tidak ada panel pratinjau bawah (<code>FB-3011-06</code>).<br>2. Tempel teks &gt; 1.500 karakter; amati penghitung dan tombol Terbitkan.<br>3. Uji simpan sebagai draf saat teks &gt; 1.500 karakter.<br>4. Kurangi teks ≤ 1.500 karakter, unggah 1 gambar + isi teks alternatif wajib, lalu klik <strong>Terbitkan</strong>.</td>
+<td>Tombol Terbitkan nonaktif &amp; peringatan batas <code>1.500</code> karakter tampil saat berlebih (namun <strong>Simpan draf</strong> tetap diizinkan). Setelah ≤ 1.500 karakter + alt text terisi, postingan terbit publik.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-03</code></td>
+<td>Edit Postingan 10 Menit &amp; Label "Diedit" (<code>FB-0312-20</code>)</td>
+<td>Postingan dari <code>UAT-COM-02</code> baru terbit (&lt; 10 menit)</td>
+<td>1. Buka menu <code>⋯</code> pada postingan tersebut → pilih <strong>Edit tulisan</strong>.<br>2. Ubah sebagian teks, lalu klik <strong>Simpan perubahan</strong>.<br>3. Periksa tampilan di <code>/jelajahi</code> dan <code>/postingan/[id]</code>.<br>4. Setelah &gt; 10 menit sejak terbit, cek ulang menu <code>⋯</code> / buka URL editnya.</td>
+<td>Dalam 10 menit, postingan dapat diedit dan menampilkan keterangan <strong>"Diedit"</strong> (<em>Edited</em>) di kartu feed dan detail. Lewat 10 menit, opsi edit tidak tersedia / halaman edit menampilkan <em>"Waktu edit sudah habis"</em>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-04</code></td>
+<td>Hapus Postingan Sendiri</td>
+<td>Postingan uji milik sendiri</td>
+<td>1. Buat 1 postingan uji tambahan atau gunakan postingan uji.<br>2. Buka menu <code>⋯</code> → <strong>Hapus tulisan</strong>, konfirmasi penghapusan.</td>
+<td>Postingan terhapus dari database, langsung hilang dari <code>/jelajahi</code> dan tab Karya di profil.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-05</code></td>
+<td>Kelengkapan Kartu Feed Ruang Kata (<code>FB-0212-03</code>, <code>40e3961</code>)</td>
+<td>Buka <code>/jelajahi</code></td>
+<td>1. Periksa komponen pada kartu feed penulis lain.<br>2. Cek tombol <strong>Ikuti</strong>, <strong>Apresiasi</strong>, <strong>Komentar</strong>, <strong>Bagikan</strong>, <strong>Simpan</strong>, menu <code>⋯</code>, dan waktu terbit.</td>
+<td>Seluruh tombol aksi dan waktu terbit pada kartu feed luar sama lengkapnya dengan halaman detail postingan.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-06</code></td>
+<td>Apresiasi, Simpan &amp; Bagikan Antar-Akun (<code>FB-0312-03</code>)</td>
+<td>Masuk sebagai <code>seed-penulis</code></td>
+<td>1. Buka postingan Akun A dari <code>UAT-COM-02</code>.<br>2. Klik <strong>Apresiasi</strong>, <strong>Simpan</strong>, dan <strong>Bagikan</strong> (salin tautan).<br>3. Muat ulang halaman.</td>
+<td>Tidak muncul toast error <em>"Apresiasi belum tersimpan"</em>; angka apresiasi bertambah, status simpan &amp; apresiasi bertahan setelah muat ulang.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-07</code></td>
+<td>Komentar &amp; Balasan Ponsel (<code>FB-0312-07</code>, <code>FB-0312-08</code>)</td>
+<td>Masih sebagai <code>seed-penulis</code> di postingan Akun A</td>
+<td>1. Tulis komentar baru pada postingan.<br>2. Klik <strong>Balas</strong> pada komentar tersebut (cek apakah input bebas dari auto-<code>@username</code>).<br>3. Periksa lebar input &amp; tombol Batal/Kirim pada viewport ponsel <code>390 px</code>.</td>
+<td>Balasan tidak memaksa auto-mention <code>@username</code>. Pada layar 390 px, kotak input komentar memakai lebar penuh dan tombol Batal/Kirim rapi di baris bawah tanpa terhimpit.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-08</code></td>
+<td>Hapus Komentar Sendiri (<code>RM-26</code>)</td>
+<td>Sebagai <code>seed-penulis</code> punya komentar tanpa balasan &amp; komentar yang sudah dibalas</td>
+<td>1. Hapus komentar yang <strong>belum memiliki balasan</strong>.<br>2. Hapus komentar yang <strong>sudah memiliki balasan</strong>.<br>3. Muat ulang halaman.</td>
+<td>Komentar tanpa balasan terhapus penuh dari daftar. Komentar berbalasan berubah menjadi <em>tombstone</em> <em>"Komentar ini sudah dihapus penulisnya."</em> sementara balasannya tetap utuh.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-09</code></td>
+<td>Laporkan Konten</td>
+<td>Masih sebagai <code>seed-penulis</code></td>
+<td>1. Klik menu <code>⋯</code> pada postingan uji → pilih <strong>Laporkan</strong>.<br>2. Pilih alasan laporan dan kirim.</td>
+<td>Konfirmasi laporan terkirim muncul; laporan masuk ke antrean moderasi Administrator (<code>UAT-ADM-04</code>).</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-10</code></td>
+<td>Event Umum — Status Segera Hadir (<code>FB-3011-03</code>)</td>
+<td>Buka URL langsung <code>https://www.ranahmenulis.com/event</code></td>
+<td>1. Akses <code>/event</code> secara langsung dari address bar.</td>
+<td>Halaman menampilkan ilustrasi dan pesan jelas bahwa Event <strong>Segera hadir</strong> dengan tombol kembali ke Ruang Kata (tanpa error 404/crash).</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-11</code></td>
+<td>Profil Penulis Publik (<code>/penulis/[handle]</code>, <code>FB-0312-11</code>)</td>
+<td>Masuk dengan akun uji</td>
+<td>1. Buka <code>/penulis/nuraisyah</code> atau profil akun penulis lain yang bersifat publik.<br>2. Periksa foto, bio, jumlah pengikut/mengikuti, serta tab <strong>Karya</strong> &amp; <strong>Tentang</strong>.</td>
+<td>Foto profil, bio penulis lain, jumlah pengikut/mengikuti nyata, dan karya publik tampil lengkap.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-12</code></td>
+<td>Profil Privat &amp; Persetujuan Follow (<code>FB-0212-04</code>, <code>FB-0312-06</code>, <code>FB-0312-10</code>)</td>
+<td>Akun A menyalakan <strong>Profil privat</strong> di <code>/pengaturan</code></td>
+<td>1. Masuk sebagai <code>seed-penulis</code> (atau Akun B), buka profil Akun A.<br>2. Cek foto profil &amp; tanda gembok, lalu klik <strong>Ikuti</strong>.<br>3. Kembali ke Akun A, buka <code>/notifikasi</code>, klik <strong>Terima</strong> pada permintaan follow.<br>4. Cek ulang profil Akun A dari Akun B.</td>
+<td>Foto profil tetap tampil walau akun privat, sedangkan bio/karya tersembunyi. Klik <strong>Ikuti</strong> berubah stabil ke <strong>Diminta</strong> (tidak otomatis batal). Setelah Akun A klik <strong>Terima</strong>, Akun B menjadi pengikut dan dapat melihat isi profil Akun A.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-13</code></td>
+<td>Modal Pengikut &amp; Mengikuti Khusus Profil Sendiri (<code>FB-0312-09</code>)</td>
+<td>Akun A punya min. 1 pengikut/mengikuti</td>
+<td>1. Buka profil sendiri (<code>/penulis/&lt;handle_sendiri&gt;</code>), klik angka <strong>Pengikut</strong> dan <strong>Mengikuti</strong>.<br>2. Buka profil penulis lain, coba klik angka Pengikut/Mengikuti.</td>
+<td>Di profil sendiri, modal daftar Pengikut/Mengikuti terbuka dengan daftar akun. Di profil orang lain, angka tidak dapat diklik (tidak membuka daftar).</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-14</code></td>
+<td>Halaman Tersimpan (<code>/tersimpan</code>)</td>
+<td>Memiliki postingan tersimpan dari <code>UAT-COM-06</code></td>
+<td>1. Buka <code>/tersimpan</code> (di ponsel lewat menu avatar).<br>2. Buka postingan dari daftar, lalu uji hapus dari Tersimpan.</td>
+<td>Daftar postingan tersimpan tampil akurat dan terhapus saat bookmark dilepas.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-COM-15</code></td>
+<td>Notifikasi Aktivitas (<code>/notifikasi</code>, <code>FB-0312-06</code>, <code>FB-0312-09</code>)</td>
+<td>Kembali ke Akun A setelah interaksi <code>seed-penulis</code></td>
+<td>1. Buka <code>/notifikasi</code> dan klik ikon lonceng.<br>2. Periksa notifikasi apresiasi, komentar, follow, dan tandai dibaca.</td>
+<td>Semua aktivitas nyata tampil dengan aktor yang benar, bisa diklik ke targetnya, dan status terbaca bertahan setelah muat ulang.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr />
+<h3>Bagian E — Lingkar Menulis (<code>/grup</code>) (<code>UAT-GRP</code>)</h3>
+<table class="uat-table">
+<thead><tr>
+<th>ID</th>
+<th>Fitur / Ref</th>
+<th>Prasyarat</th>
+<th>Langkah Pengujian</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Aktual</th>
+<th>Status</th>
+<th>Catatan / Bukti</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UAT-GRP-01</code></td>
+<td>Buat Lingkar Tetap (Non-Admin, <code>FB-0312-16</code>)</td>
+<td>Masuk dengan akun penulis biasa</td>
+<td>1. Buka <code>/grup</code> → klik <strong>Buat lingkar</strong>.<br>2. Periksa pilihan jenis lingkar yang muncul.<br>3. Buat 1 lingkar <strong>Privat</strong> (nama maks 40, deskripsi maks 240) dan catat kode akses / tautan undangannya.</td>
+<td>Pengguna non-admin <strong>tidak</strong> melihat opsi Tantangan (hanya Lingkar tetap). Lingkar privat terbentuk dengan pembuat sebagai Admin Lingkar.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-GRP-02</code></td>
+<td>Buat Lingkar Tantangan oleh Admin RM (<code>FB-0312-16</code>)</td>
+<td>Masuk sebagai <code>seed-administrator</code></td>
+<td>1. Buka <code>/grup</code> → <strong>Buat lingkar</strong>.<br>2. Pilih jenis <strong>Tantangan</strong>, uji preset <code>30 / 45 / 60 / 90</code> hari serta input angka kustom (mis. <code>14</code> hari), isi tanggal mulai.<br>3. Simpan lingkar Publik.</td>
+<td>Opsi Tantangan tersedia khusus Admin RM; preset dan input 1–365 hari menghitung tanggal akhir otomatis dan menampilkan label <code>Tantangan N Hari</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-GRP-03</code></td>
+<td>Gabung Lingkar Publik &amp; Privat (<code>FB-3011-05</code>)</td>
+<td>Masuk kembali dengan akun penulis biasa / <code>seed-penulis</code></td>
+<td>1. Di <code>/grup</code>, gabung ke lingkar Publik dari <code>UAT-GRP-01/02</code>.<br>2. Klik <strong>Gabung dengan kode</strong> (atau buka tautan <code>/grup/undangan/[token]</code>) untuk lingkar Privat.<br>3. Cek dialog kelola anggota lingkar (pastikan tidak ada dropdown <code>Pilih penulis</code>).</td>
+<td>Lingkar Publik langsung bergabung. Lingkar Privat mengirim permintaan <em>"Menunggu persetujuan"</em> sampai Admin Lingkar menyetujuinya. Tidak ada dropdown semua penulis.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-GRP-04</code></td>
+<td>Detail Lingkar &amp; Anggota Tersembunyi (<code>FB-0312-17</code>)</td>
+<td>Sudah bergabung ke lingkar (<code>/grup/[id]</code>)</td>
+<td>1. Buka halaman detail lingkar.<br>2. Periksa susunan kolom dan kartu yang tampil.</td>
+<td>Bagian/kartu daftar <strong>Anggota</strong> tidak tampil di halaman utama lingkar; fokus pada Ringkasan lingkar, Naskah terhubung, dan Leaderboard.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-GRP-05</code></td>
+<td>Leaderboard Otomatis, Foto &amp; <code>@username</code> (<code>FB-0212-02</code>, <code>FB-0212-10</code>, <code>FB-0312-17</code>)</td>
+<td>Lingkar memiliki ≥ 2 anggota (minimal 2 masih 0 kata)</td>
+<td>1. Periksa apakah semua anggota otomatis masuk leaderboard tanpa tombol opt-in.<br>2. Periksa nomor peringkat anggota dengan <code>0</code> kata.<br>3. Klik <code>@username</code> salah satu anggota di leaderboard.</td>
+<td>Semua anggota langsung muncul di leaderboard; anggota 0 kata mendapat nomor urut berurutan (<code>1, 2, 3...</code>, bukan peringkat kembar); setiap baris punya foto profil &amp; <code>@username</code> yang menuju <code>/penulis/[handle]</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-GRP-06</code></td>
+<td>Hubungkan Naskah Studio ke Leaderboard</td>
+<td>Anggota lingkar memiliki dokumen/buku di Studio</td>
+<td>1. Pada kartu <em>Naskah untuk leaderboard</em>, klik <strong>Hubungkan naskah</strong> dan pilih 1 dokumen atau buku.<br>2. Tulis beberapa puluh kata baru di Studio pada naskah tersebut, lalu kembali ke <code>/grup/[id]</code>.<br>3. Uji klik <strong>Ganti</strong> dan <strong>Lepas</strong>.</td>
+<td>Kata baru dari naskah terhubung langsung menambah skor di leaderboard &amp; total kata lingkar; melepas naskah mengurangi skor lingkar tanpa menghapus dokumen Studio.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-GRP-07</code></td>
+<td>Terima Permintaan Gabung &amp; Keluar Lingkar</td>
+<td>Admin Lingkar + akun anggota</td>
+<td>1. Sebagai Admin Lingkar, terima permintaan gabung dari <code>UAT-GRP-03</code> dan uji nonaktifkan/salin kode akses.<br>2. Sebagai anggota biasa, klik <strong>Keluar dari lingkar</strong> dan konfirmasi.</td>
+<td>Permintaan diterima dan anggota baru masuk ke leaderboard; anggota yang keluar terlepas dari lingkar.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr />
+<h3>Bagian F — Ranah Projects &amp; Pengelola End-to-End (<code>UAT-PRJ</code>)</h3>
+<table class="uat-table">
+<thead><tr>
+<th>ID</th>
+<th>Fitur / Ref</th>
+<th>Prasyarat</th>
+<th>Langkah Pengujian</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Aktual</th>
+<th>Status</th>
+<th>Catatan / Bukti</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UAT-PRJ-01</code></td>
+<td>Katalog Projects &amp; Filter (<code>/projects</code>, <code>FB-0212-05</code>)</td>
+<td>Masuk atau tamu di <code>/projects</code></td>
+<td>1. Pastikan katalog awal tidak memuat proyek dummy bawaan (atau hanya proyek asli yang diterbitkan tim).<br>2. Uji chip kategori, filter Status &amp; Biaya, dan muat ulang halaman.</td>
+<td>Tidak ada fixture lama yang menyaru sebagai proyek aktif; parameter filter tersimpan di query URL dan bertahan saat dimuat ulang.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-02</code></td>
+<td>Organizer Buat &amp; Terbitkan 4 Proyek Uji (<code>/kelola/organizer/baru</code>)</td>
+<td>Masuk sebagai <code>seed-organizer</code></td>
+<td>1. Buat &amp; terbitkan 4 proyek uji:<br>   - <strong>Antologi</strong> (biaya Rp75.000, kuota mis. 20)<br>   - <strong>Solo</strong> (3 paket, min. paket Rp1.500.000)<br>   - <strong>Kelas Menulis</strong> (Gratis, dengan ≥ 2 materi &amp; 1 tugas)<br>   - <strong>Lomba Anonim</strong> (biaya Rp35.000, kriteria nilai)<br>2. Unggah poster 4:5 + alt text pada minimal 1 proyek.</td>
+<td>Keempat proyek berstatus terbit, tampil di katalog <code>/projects</code> bagi seluruh akun, dan poster terpotong 4:5 rapi.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-03</code></td>
+<td>Organizer Penugasan Staf (<code>?tab=penugasan</code>)</td>
+<td>Proyek uji <code>UAT-PRJ-02</code> sudah terbit</td>
+<td>1. Buka tab <strong>Penugasan</strong> pada proyek Antologi &amp; Solo → tugaskan <code>seed-editor</code>.<br>2. Pada Kelas → tugaskan <code>seed-mentor</code>.<br>3. Pada Lomba → tugaskan <code>seed-juri</code>.</td>
+<td>Masing-masing staf muncul sebagai penanggung jawab dan proyek tampil di dasbor <code>/kelola</code> mereka.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-04</code></td>
+<td>Daftar Proyek Berbayar &amp; Tahanan Kursi 2 Jam (<code>/daftar</code>, <code>/bayar</code>)</td>
+<td>Masuk dengan akun penulis uji</td>
+<td>1. Buka Lomba &amp; Antologi uji → klik Daftar, centang ketentuan hak cipta, kirim.<br>2. Buka <code>/bayar</code> untuk Lomba uji (<strong>jangan bayar sungguhan</strong>).</td>
+<td>Status menjadi <strong>Menunggu pembayaran</strong>. Halaman <code>/bayar</code> menampilkan nominal IDR, hitung mundur sisa waktu <strong>2 jam</strong>, serta kode QRIS (atau QR contoh berlabel bila gateway off).</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-05</code></td>
+<td>Konfirmasi Pembayaran oleh Organizer (<code>?tab=pembayaran</code>)</td>
+<td>Masuk sebagai <code>seed-organizer</code></td>
+<td>1. Buka tab <strong>Pembayaran</strong> untuk Lomba, Antologi, dan Solo (setelah peserta daftar Solo di <code>UAT-PRJ-08</code>).<br>2. Klik <strong>Konfirmasi pembayaran</strong> lalu konfirmasi di dialog.</td>
+<td>Status tagihan menjadi <strong>Lunas</strong> dan status peserta otomatis berubah menjadi <strong>Terdaftar</strong>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-06</code></td>
+<td>Daftar Proyek Gratis &amp; Batalkan Pendaftaran</td>
+<td>Akun penulis uji di katalog <code>/projects</code></td>
+<td>1. Daftar pada proyek gratis (mis. Kelas atau buat proyek gratis sementara).<br>2. Sebelum mengirim karya, klik <strong>Batalkan pendaftaran</strong>.<br>3. Periksa proyek berbayar yang sudah lunas untuk memastikan tidak ada tombol batal.</td>
+<td>Pendaftaran proyek gratis dapat dibatalkan dan kuota kembali; proyek berbayar tidak menampilkan tombol batal.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-07</code></td>
+<td>Peserta Kirim Karya ke Lomba &amp; Antologi (<code>/kirim</code>)</td>
+<td>Kembali ke akun penulis uji (status <code>Terdaftar</code>)</td>
+<td>1. Buka Lomba uji → <strong>Kirim karya</strong>, pilih dokumen Studio (±1.100 kata dari <code>UAT-STD-02</code>), isi judul &amp; genre, centang pernyataan.<br>2. Ulangi untuk Antologi uji.</td>
+<td>Keduanya menampilkan konfirmasi <em>"Karyamu terkirim"</em> dan status menjadi <strong>Terkirim</strong> beserta pratinjau versi beku.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-08</code></td>
+<td>Peserta Daftar &amp; Kirim Naskah Solo</td>
+<td>Akun penulis uji</td>
+<td>1. Daftar Solo uji (pilih paket), lalu konfirmasi lunas lewat <code>seed-organizer</code> (<code>UAT-PRJ-05</code>).<br>2. Di <code>/projects/[slug]/kirim</code>, unggah <code>contoh-naskah.pdf</code> (atau <code>.docx</code>) atau kirim buku utuh dari Studio, isi judul, jenis buku, sinopsis, dan kirim.</td>
+<td>Berkas terunggah bersih ke penyimpanan aman, status menjadi <strong>Terkirim</strong>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-09</code></td>
+<td>Halaman Proyek Saya (<code>/projects/saya</code>)</td>
+<td>Akun penulis uji</td>
+<td>1. Buka <code>/projects/saya</code>.</td>
+<td>Menampilkan seluruh riwayat pendaftaran, status pembayaran, dan status kiriman terkini.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-10</code></td>
+<td>Editor Tinjau &amp; Minta Revisi Antologi (<code>/kelola/editor</code>)</td>
+<td>Masuk sebagai <code>seed-editor</code></td>
+<td>1. Buka antrean Editor, pilih kiriman Antologi peserta.<br>2. Periksa naskah beku &amp; riwayat status.<br>3. Klik <strong>Mulai tinjau</strong> → <strong>Minta revisi</strong> dengan catatan revisi.</td>
+<td>Status berubah menjadi <strong>Perlu revisi</strong> dan peserta menerima notifikasi serta tenggat revisi.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-11</code></td>
+<td>Peserta Kirim Revisi &amp; Editor Terima Karya</td>
+<td>Akun penulis uji → lalu <code>seed-editor</code></td>
+<td>1. Sebagai peserta, buka <code>/kiriman/[id]/revisi</code>, pilih versi terbaru/perbaikan, kirim.<br>2. Sebagai <code>seed-editor</code>, tinjau revisi lalu klik <strong>Terima</strong> + alasan.</td>
+<td>Revisi tercatat dengan nomor versi baru; setelah Editor menerima, status akhir menjadi <strong>Diterima</strong>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-12</code></td>
+<td>Alur Solo (Editor → Organizer Pratinjau → Persetujuan Penulis)</td>
+<td><code>seed-editor</code> → <code>seed-organizer</code> → Akun penulis uji</td>
+<td>1. <code>seed-editor</code> membuka kiriman Solo → <strong>Mulai tinjau</strong> → <strong>Terima</strong>.<br>2. <code>seed-organizer</code> buka <code>?tab=tahap</code> Solo → majukan tahap hingga persetujuan final → unggah <strong>Pratinjau Sampul</strong> (gambar) &amp; <strong>Pratinjau Isi Buku</strong> (PDF).<br>3. Penulis buka <code>/dasbor</code> Solo → periksa kedua pratinjau → klik <strong>Setujui dan mulai produksi</strong>.</td>
+<td>Tahap Solo maju berurutan; kedua pratinjau dapat diunduh/dilihat penulis; setelah klik Setujui &amp; mulai produksi, status produksi aktif dan tidak dapat dibatalkan.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-13</code></td>
+<td>Alur Lomba (Organizer → Juri Anonim → Pengumuman)</td>
+<td><code>seed-organizer</code> → <code>seed-juri</code> → <code>seed-organizer</code></td>
+<td>1. <code>seed-organizer</code> di <code>?tab=tahap</code> Lomba klik <strong>Tutup penerimaan, mulai dinilai</strong>.<br>2. <code>seed-juri</code> buka <code>/kelola/juri/[slug]</code>, isi skor 1–10 tiap kriteria, simpan.<br>3. <code>seed-organizer</code> klik <strong>Tutup penilaian</strong>, centang Finalis, isi Peringkat 1 + catatan juri, klik <strong>Simpan hasil</strong>, lalu <strong>Umumkan finalis</strong> &amp; <strong>Umumkan pemenang</strong>.</td>
+<td>Juri hanya melihat <code>Karya N</code> (anonim). Setelah penilaian ditutup, skor terkunci; setelah diumumkan, tahap menjadi <strong>Pemenang diumumkan</strong>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-14</code></td>
+<td>Halaman Hasil Lomba (<code>/projects/[slug]/hasil</code>)</td>
+<td>Buka oleh peserta dan tanpa login (tamu)</td>
+<td>1. Buka halaman <code>/hasil</code> Lomba uji.<br>2. Uji juga di jendela samaran (tamu).</td>
+<td>Finalis, peringkat pemenang, hadiah, dan catatan juri tampil rapi bagi peserta maupun pengunjung publik.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-15</code></td>
+<td>Dasbor Kelas Peserta (<code>/dasbor</code> &amp; <code>/tugas/[id]</code>)</td>
+<td>Akun penulis uji mendaftar Kelas uji</td>
+<td>1. Buka <code>/dasbor</code> Kelas.<br>2. Tandai 1 materi selesai dan muat ulang.<br>3. Salin latihan ke Studio.<br>4. Buka tugas pertama, kirim jawaban teks langsung.</td>
+<td>Materi tetap tercentang setelah muat ulang; latihan menjadi dokumen baru di Studio; status tugas menjadi <strong>Dikumpulkan</strong>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-16</code></td>
+<td>Kelola Kelas oleh Mentor (<code>/kelola/mentor/[slug]</code>)</td>
+<td>Masuk sebagai <code>seed-mentor</code></td>
+<td>1. Buka tab <strong>Pengumpulan</strong>, buka tugas peserta, beri feedback dan klik <strong>Tandai selesai</strong>.<br>2. Buka tab <strong>Tugas</strong> → klik <strong>Buat tugas</strong>, isi dan simpan.</td>
+<td>Status tugas peserta menjadi <strong>Selesai</strong> &amp; progres kelas naik; tugas baru langsung muncul di dasbor peserta.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-17</code></td>
+<td>Testimoni Kelas (Peserta &amp; Organizer)</td>
+<td>Kembali ke akun penulis uji → lalu <code>seed-organizer</code></td>
+<td>1. Sebagai peserta di <code>/dasbor</code> Kelas, kirim 1 testimoni.<br>2. Sebagai <code>seed-organizer</code>, buka <code>?tab=testimoni</code> Kelas uji.</td>
+<td>Testimoni tersimpan, tampil di detail kelas/Organizer, dan dapat dikelola oleh Organizer.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-PRJ-18</code></td>
+<td>Pembayaran QRIS Otomatis (Opsional Gateway Aktif)</td>
+<td><strong>Hanya jika tim mengaktifkan <code>ranah-pay</code> produksi</strong></td>
+<td>1. Daftar proyek berbayar nominal kecil.<br>2. Scan &amp; bayar QRIS di <code>/bayar</code>.</td>
+<td>Webhook PaymentGT / polling otomatis mengubah status dari Menunggu pembayaran menjadi <strong>Terdaftar (Lunas)</strong> tanpa aksi Organizer. <em>(Jika gateway belum aktif: tandai <code>N/A</code>)</em>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ N/A</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr />
+<h3>Bagian G — Panel Administrator &amp; Super Admin (<code>/kelola/admin</code>) (<code>UAT-ADM</code>)</h3>
+<table class="uat-table">
+<thead><tr>
+<th>ID</th>
+<th>Fitur / Ref</th>
+<th>Prasyarat</th>
+<th>Langkah Pengujian</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Aktual</th>
+<th>Status</th>
+<th>Catatan / Bukti</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UAT-ADM-01</code></td>
+<td>Manajemen Role Administrator oleh Super Admin</td>
+<td>Masuk sebagai <code>seed-superadmin</code></td>
+<td>1. Buka <code>/kelola/admin</code> → pilih akun pengguna uji.<br>2. Berikan role <code>Administrator</code>, verifikasi tampil, lalu cabut kembali beserta alasan.</td>
+<td>Super Admin berhasil memberi dan mencabut role <code>Administrator</code> beserta pencatatan alasan.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ADM-02</code></td>
+<td>Manajemen Role Pengelola oleh Administrator</td>
+<td>Masuk sebagai <code>seed-administrator</code></td>
+<td>1. Buka <code>/kelola/admin</code> → pilih akun pengguna uji.<br>2. Berikan lalu cabut role <code>Editor</code> atau <code>Organizer</code>.<br>3. Periksa opsi pemberian/pencabutan role <code>Administrator</code> / <code>Super Admin</code>.</td>
+<td>Administrator dapat mengelola role Organizer/Editor/Mentor/Juri, tetapi <strong>tidak</strong> bisa memberi atau mencabut role <code>Administrator</code>/<code>Super Admin</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ADM-03</code></td>
+<td>Tangguhkan &amp; Pulihkan Akun</td>
+<td><code>seed-administrator</code> terhadap <strong>akun uji</strong></td>
+<td>1. Buka detail pengguna uji → klik <strong>Tangguhkan</strong> dengan alasan.<br>2. Masuk dengan akun uji tersebut dan coba tulis postingan/buka Studio/Kelola.<br>3. Kembali ke <code>seed-administrator</code> dan <strong>Pulihkan</strong> akun uji.</td>
+<td>Akun tertangguh tidak dapat menulis ke data bersama dan kehilangan akses Kelola. Setelah dipulihkan, seluruh fungsi kembali normal.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ADM-04</code></td>
+<td>Moderasi Laporan Konten (<code>/kelola/admin/moderasi</code>)</td>
+<td><code>seed-administrator</code>; ada laporan dari <code>UAT-COM-09</code></td>
+<td>1. Buka antrean Moderasi → pilih kasus laporan dari <code>UAT-COM-09</code>.<br>2. Periksa informasi yang tampil (pastikan identitas pelapor tidak bocor).<br>3. Pilih <strong>Sembunyikan</strong> dan isi alasan.</td>
+<td>Konten tersembunyi dan tidak lagi muncul di <code>/jelajahi</code> maupun profil di akun lain; identitas pelapor terlindungi.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ADM-05</code></td>
+<td>Kurasi Editor's Picks &amp; Proyek Unggulan (<code>/kelola/admin/kurasi</code>)</td>
+<td><code>seed-administrator</code></td>
+<td>1. Buka halaman Kurasi.<br>2. Tambahkan 1 postingan ke <em>Editor's Picks</em> dan 1 proyek ke Unggulan.</td>
+<td>Postingan &amp; proyek unggulan tersimpan dan tampil pada blok kurasi publik bagi semua akun.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ADM-06</code></td>
+<td>Pengaturan Platform — Tautan Komunitas (<code>/kelola/admin/pengaturan</code>)</td>
+<td><code>seed-administrator</code></td>
+<td>1. Isi URL tautan komunitas eksternal yang valid (<code>https://...</code>) lalu Simpan.<br>2. Cek di <code>/beranda</code> &amp; sidebar akun lain.</td>
+<td>Tautan tersimpan dan muncul konsisten di sidebar &amp; Beranda seluruh pengguna.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ADM-07</code></td>
+<td>Kelola Lingkar Menulis Admin (<code>/kelola/admin/grup</code>)</td>
+<td><code>seed-administrator</code></td>
+<td>1. Buka daftar Lingkar Menulis.<br>2. Tunjuk Admin Lingkar, uji toggle badge <strong>Official</strong>, dan jawab permintaan bergabung bila ada.</td>
+<td>Perubahan Admin Lingkar, status Official, dan persetujuan anggota tersimpan dan langsung berlaku di <code>/grup/[id]</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ADM-08</code></td>
+<td>Kelola Laporan Masalah (<code>/kelola/admin/laporan</code>)</td>
+<td><code>seed-administrator</code>; ada laporan dari <code>UAT-ACC-12</code></td>
+<td>1. Buka antrean <strong>Laporan masalah</strong>, buka laporan dari <code>UAT-ACC-12</code>.<br>2. Ubah status ke <strong>Diproses</strong> lalu <strong>Selesai</strong> dengan catatan opsional.</td>
+<td>Status bergerak maju berurutan, nama pelapor terlihat oleh Admin, dan perubahan tercatat.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-ADM-09</code></td>
+<td>Audit Log (<code>/kelola/admin/audit</code>)</td>
+<td><code>seed-administrator</code></td>
+<td>1. Buka <code>/kelola/admin/audit</code> setelah menjalankan <code>UAT-ADM-01</code> s.d. <code>08</code>.</td>
+<td>Seluruh tindakan administratif tercatat berurutan dari yang paling baru dan hanya bersifat baca-saja (tidak bisa diedit/dihapus).</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr />
+<h3>Bagian H — Keamanan Akses (Negative Testing), Responsif, Tema &amp; Multi-Bahasa (<code>UAT-SEC</code>)</h3>
+<table class="uat-table">
+<thead><tr>
+<th>ID</th>
+<th>Fitur / Ref</th>
+<th>Prasyarat</th>
+<th>Langkah Pengujian</th>
+<th>Hasil yang Diharapkan</th>
+<th>Hasil Aktual</th>
+<th>Status</th>
+<th>Catatan / Bukti</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UAT-SEC-01</code></td>
+<td>Blokir <code>/kelola</code> dari Tamu &amp; Penulis Biasa</td>
+<td>Mode samaran (tamu) &amp; akun penulis biasa</td>
+<td>1. Buka <code>/kelola</code> dan <code>/kelola/admin</code> tanpa login.<br>2. Masuk sebagai <code>seed-penulis</code>, periksa sidebar/menu avatar dan buka langsung <code>/kelola</code>.</td>
+<td>Menu Kelola tidak muncul. Akses URL langsung menampilkan layar <em>"tidak punya akses"</em> beserta jalan keluar aman tanpa membocorkan data.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-SEC-02</code></td>
+<td>Isolasi Peran Pengelola</td>
+<td>Masuk sebagai <code>seed-editor</code>, lalu <code>seed-mentor</code></td>
+<td>1. Sebagai <code>seed-editor</code>, buka <code>/kelola/admin</code> dan <code>/kelola/mentor</code>.<br>2. Sebagai <code>seed-mentor</code>, buka <code>/kelola/editor</code> dan <code>/kelola/juri</code>.</td>
+<td>Semua rute di luar peran yang dimiliki ditolak aksesnya.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-SEC-03</code></td>
+<td>Isolasi Naskah Studio Antar-Akun</td>
+<td>URL <code>/studio/[id]</code> milik Akun A</td>
+<td>1. Salin URL naskah Akun A.<br>2. Masuk sebagai <code>seed-penulis</code>, buka URL tersebut dan cari judulnya di pencarian Studio (<code>Ctrl+K</code>).</td>
+<td>Naskah Akun A gagal dibuka/tidak ditemukan dan tidak pernah muncul di daftar atau pencarian <code>seed-penulis</code>.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-SEC-04</code></td>
+<td>Isolasi Lingkar Privat &amp; Unlisted</td>
+<td>URL <code>/grup/[id]</code> lingkar privat/unlisted</td>
+<td>1. Masuk sebagai akun yang <strong>bukan anggota</strong> lingkar tersebut.<br>2. Buka langsung URL <code>/grup/[id]</code>.</td>
+<td>Konten internal, progres, dan leaderboard tersembunyi/tidak tersedia bagi non-anggota.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-SEC-05</code></td>
+<td>Anonimitas Juri Lomba</td>
+<td>Masuk sebagai <code>seed-juri</code> pada lomba anonim</td>
+<td>1. Buka <code>/kelola/juri/[slug]</code> dan buka karya peserta.</td>
+<td>Juri hanya melihat kode <code>Karya N</code> tanpa nama, username, maupun profil peserta.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-SEC-06</code></td>
+<td>Proteksi Profil Privat</td>
+<td>Akun A berstatus Profil privat; Akun C belum disetujui</td>
+<td>1. Sebagai Akun C (atau tamu), buka <code>/penulis/&lt;handle_A&gt;</code>.</td>
+<td>Karya privat, bio detail, dan daftar pengikut/mengikuti tidak terbuka ke publik/non-pengikut.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-SEC-07</code></td>
+<td>Responsif Ponsel (<code>390 px</code>)</td>
+<td>Peramban ponsel / DevTools <code>390×844</code></td>
+<td>1. Telusuri <code>/</code>, <code>/beranda</code>, <code>/studio</code>, <code>/studio/[id]</code>, <code>/jelajahi</code>, <code>/tulis</code>, <code>/grup</code>, <code>/projects</code>, dan <code>/pengaturan</code>.<br>2. Uji bilah bawah 4 tab, menu avatar, dialog laci bawah, dan komposer balasan komentar.</td>
+<td>Tidak ada geser samping (<em>horizontal overflow</em>), bilah bawah menampilkan tepat 4 tab + tombol Tulis, dialog muncul rapi dari bawah, menu tampilan tidak tertutup bilah bawah.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+<tr>
+<td><code>UAT-SEC-08</code></td>
+<td>Konsistensi Tema Terang/Gelap &amp; Bahasa <code>ID</code>/<code>EN</code></td>
+<td>Di perangkat desktop &amp; ponsel</td>
+<td>1. Ubah tema ke <strong>Gelap</strong> lalu <strong>Terang</strong>.<br>2. Ubah bahasa ke <strong>English</strong> lalu kembali ke <strong>Bahasa Indonesia</strong>.<br>3. Cek halaman utama, judul tab browser, toast, dan dialog.</td>
+<td>Kontras teks terbaca baik di mode terang &amp; gelap; seluruh label UI, tanggal, pesan error, dan judul tab ikut berganti ke bahasa aktif tanpa teks mentah/kode kunci.</td>
+<td></td>
+<td>☐ Pass<br>☐ Fail<br>☐ Blocked</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr />
+<h2>5. Ringkasan Eksekusi &amp; Log Temuan (<em>Defect Log</em>)</h2>
+<h3>5.1 Rekapitulasi Hasil Pengujian</h3>
+<table class="summary-table">
+<thead><tr>
+<th>Bagian</th>
+<th>Modul</th>
+<th>Total Kasus</th>
+<th>Pass</th>
+<th>Fail</th>
+<th>Blocked</th>
+<th>N/A</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>A</strong></td>
+<td>Landing, Bahasa, Legal &amp; Autentikasi (<code>UAT-ACC</code>)</td>
+<td>14</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>Beranda, Product Tour &amp; Pencarian Penulis (<code>UAT-HME</code>)</td>
+<td>6</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>Ranah Studio, Buku &amp; Streak (<code>UAT-STD</code>)</td>
+<td>18</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td>Community, Ruang Kata, Komentar &amp; Profil (<code>UAT-COM</code>)</td>
+<td>15</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>Lingkar Menulis (<code>UAT-GRP</code>)</td>
+<td>7</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>F</strong></td>
+<td>Ranah Projects &amp; Pengelola (<code>UAT-PRJ</code>)</td>
+<td>18</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>G</strong></td>
+<td>Panel Administrator &amp; Super Admin (<code>UAT-ADM</code>)</td>
+<td>9</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>H</strong></td>
+<td>Keamanan Akses, Responsif, Tema &amp; i18n (<code>UAT-SEC</code>)</td>
+<td>8</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>Seluruh Modul MVP</strong></td>
+<td><strong>95</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>5.2 Log Temuan / Cacat (<em>Defect Log</em>)</h3>
+<p>Catat setiap hasil <code>Fail</code> atau temuan perbaikan pada tabel di bawah ini:</p>
+<table class="defect-table">
+<thead><tr>
+<th>ID Temuan</th>
+<th>ID Kasus Uji</th>
+<th>Severity (<code>Blocker/Major/Minor</code>)</th>
+<th>Deskripsi Masalah &amp; Langkah Reproduksi</th>
+<th>Bukti / Screenshot</th>
+<th>Status Perbaikan</th>
+</tr></thead><tbody>
+<tr>
+<td><code>BUG-01</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>☐ Open<br>☐ Fixed<br>☐ Closed</td>
+</tr>
+<tr>
+<td><code>BUG-02</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>☐ Open<br>☐ Fixed<br>☐ Closed</td>
+</tr>
+<tr>
+<td><code>BUG-03</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>☐ Open<br>☐ Fixed<br>☐ Closed</td>
+</tr>
+</tbody></table>
+<hr />
+<h2 class="page-break">6. Berita Acara &amp; Lembar Persetujuan (<em>UAT Sign-Off</em>)</h2>
+<p>Dengan menandatangani dokumen ini, para pihak menyatakan bahwa pengujian <strong>User Acceptance Testing (UAT)</strong> pada aplikasi <strong>RanahMenulis</strong> (<code>https://www.ranahmenulis.com</code>) telah dilaksanakan sesuai skenario di atas dengan keputusan akhir sebagai berikut:</p>
+<ul>
+<li><strong>Keputusan Akhir:</strong> ☐ <strong>Diterima (Accepted)</strong> · ☐ <strong>Diterima dengan Catatan Minor (Accepted with Minor Notes)</strong> · ☐ <strong>Ditolak / Perlu Perbaikan (Rejected)</strong></li>
+<li><strong>Ringkasan Catatan / Tindak Lanjut:</strong></li>
+</ul>
+<p>........................................................................................................................................</p>
+<p>........................................................................................................................................</p>
+<table class="signoff-table">
+<thead><tr>
+<th>Peran</th>
+<th>Nama Lengkap</th>
+<th>Jabatan / Pihak</th>
+<th>Tanda Tangan</th>
+<th>Tanggal</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Perwakilan Client / Product Owner</strong></td>
+<td></td>
+<td>RanahMenulis</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Penguji / QA</strong></td>
+<td></td>
+<td>Tim QA / Penguji</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Perwakilan Tim Pengembang</strong></td>
+<td></td>
+<td>Engineering RanahMenulis</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+</body>
+</html>
