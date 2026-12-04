@@ -5,7 +5,8 @@ import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { ErrorBanner, Notice, RetryButton, Skeleton } from "@/components/ui/states";
-import { DUMMY_USER } from "@/features/app-shell/nav";
+import { personName } from "../../admin/people";
+import { usePeople } from "../../admin/people-directory";
 import { notifyAssignmentsChanged } from "@/features/projects/kelas/storage/assignment-events";
 import type { AssignmentStore } from "@/features/projects/kelas/storage/assignment-store";
 import { assignmentStore } from "@/features/projects/kelas/storage/store";
@@ -82,6 +83,7 @@ function Body({
 }) {
   const t = useT().kelolaMentor.review;
   const locale = useLocale();
+  usePeople();
   const { project, content } = data;
   const assignment = content.modules.find((m) => m.assignment.id === work.assignmentId)?.assignment;
   const title = useRef<HTMLHeadingElement>(null);
@@ -95,7 +97,10 @@ function Body({
           {assignment?.title ?? t.taskFallback}
         </h1>
         <p className="text-sm wrap-anywhere text-ink-muted">
-          {format(t.byline, { name: DUMMY_USER.name, date: sentAtText(work.submittedAt, locale) })}
+          {format(t.byline, {
+            name: personName(work.authorId, locale),
+            date: sentAtText(work.submittedAt, locale),
+          })}
           {work.late ? t.lateSuffix : ""}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">

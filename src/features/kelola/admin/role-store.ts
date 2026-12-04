@@ -1,5 +1,6 @@
 "use client";
 
+import { showsSampleContent } from "@/features/community/sample-content";
 import { createLocalListStore } from "@/lib/local-list-store";
 import { SETUP_ID } from "../identity";
 import { roleGrantsRemoteSync, suspensionsRemoteSync } from "../storage/remote-kelola-lists";
@@ -18,9 +19,8 @@ export type RoleGrant = {
 export type Suspension = { userId: string; by: string; at: number; reason: string };
 
 /**
- * What an untouched device starts with [usulan]: one Super Admin and one holder of each role that is
- * assigned to projects, so there is always someone to choose from. The signed-in dummy account holds
- * nothing here: its roles come from `?sebagai=` in development, or from the Admin screen.
+ * Sample grants for component tests (dummy people, see `showsSampleContent`). The app itself starts
+ * with none: real roles come from `platform_roles` and `staff_roles`, given on the Admin screen.
  */
 export const SEED_GRANTS: readonly RoleGrant[] = [
   { userId: "nur-aisyah", role: "super-admin", grantedBy: SETUP_ID, at: 0 },
@@ -56,7 +56,7 @@ const isSuspension = (value: unknown): value is Suspension => {
 export const roleGrants = createLocalListStore<RoleGrant>(
   "ranah.roleGrants",
   isGrant,
-  SEED_GRANTS,
+  showsSampleContent() ? SEED_GRANTS : [],
   roleGrantsRemoteSync,
 );
 export const suspensions = createLocalListStore<Suspension>(

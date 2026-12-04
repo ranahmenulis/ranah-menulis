@@ -73,6 +73,9 @@ export const kelolaMentor: typeof source = {
     notice:
       "Only participants who registered on this device are visible{taken}. The passing requirement has not been set, so there is no pass decision yet.",
     taken: "; the project records {n} participants",
+    loadFailed: "The participant list could not be loaded.",
+    emptyAccount: "No participants are registered in this class yet.",
+    noticeAccount: "The passing requirement has not been set, so there is no pass decision yet.",
   },
   tasks: {
     count: "{n} tasks in this class.",

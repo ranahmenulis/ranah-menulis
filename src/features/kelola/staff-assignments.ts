@@ -1,5 +1,6 @@
 "use client";
 
+import { showsSampleContent } from "@/features/community/sample-content";
 import { createLocalListStore } from "@/lib/local-list-store";
 import { roleLabel } from "@/lib/roles";
 import { appendAudit } from "./audit/audit-log";
@@ -22,7 +23,7 @@ export const staffRoleLabel: Record<StaffRole, string> = {
   juri: roleLabel.juri,
 };
 
-/** What an untouched device starts with: the projects the first Editor and Mentor screens used. */
+/** Sample assignments for component tests (see `showsSampleContent`); the app starts with none. */
 export const SEED_ASSIGNMENTS: readonly StaffAssignment[] = [
   { slug: "antologi-surat-yang-tidak-pernah-terkirim", role: "editor", staffId: ME_ID },
   { slug: "antologi-pulang-ke-pesisir", role: "editor", staffId: ME_ID },
@@ -44,7 +45,7 @@ const isAssignment = (value: unknown): value is StaffAssignment => {
 export const staffAssignments = createLocalListStore<StaffAssignment>(
   "ranah.staffAssignments",
   isAssignment,
-  SEED_ASSIGNMENTS,
+  showsSampleContent() ? SEED_ASSIGNMENTS : [],
   staffAssignmentsRemoteSync,
 );
 

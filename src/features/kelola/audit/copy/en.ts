@@ -31,6 +31,7 @@ export const kelolaAudit: typeof source = {
     administrator: "Administrator",
     you: "(you)",
     setup: "Initial setup",
+    unknownUser: "User",
     comment: "comment",
     post: "post",
     project: "project",

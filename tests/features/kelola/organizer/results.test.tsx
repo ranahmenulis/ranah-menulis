@@ -114,6 +114,14 @@ describe("validating and building", () => {
     ]);
     expect(inputOf(built, rows).ranks).toMatchObject({ a: "2", b: "1" });
   });
+
+  it("credits each finalist to the writer who sent the work", () => {
+    const withAuthors = rows.map((r) => (r.id === "a" ? { ...r, authorId: "penulis-asli" } : r));
+    const built = buildResults(SLUG, withAuthors, input(["a", "b"], { a: "1" }));
+    expect(built.finalists.find((f) => f.id === "a")?.authorId).toBe("penulis-asli");
+    // A work with no author on record (device-only) still belongs to the one who made it.
+    expect(built.finalists.find((f) => f.id === "b")?.authorId).toBe("rinjani-putri");
+  });
 });
 
 describe("saving results", () => {

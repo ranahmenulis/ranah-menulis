@@ -71,6 +71,9 @@ export const kelolaMentor = {
     notice:
       "Hanya peserta yang mendaftar di perangkat ini yang terlihat{taken}. Syarat kelulusan belum ditetapkan, jadi belum ada keputusan lulus.",
     taken: "; proyek mencatat {n} peserta",
+    loadFailed: "Daftar peserta belum bisa dimuat.",
+    emptyAccount: "Belum ada peserta terdaftar di kelas ini.",
+    noticeAccount: "Syarat kelulusan belum ditetapkan, jadi belum ada keputusan lulus.",
   },
   tasks: {
     count: "{n} tugas di kelas ini.",

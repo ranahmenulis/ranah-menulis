@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/states";
-import { DUMMY_USER } from "@/features/app-shell/nav";
+import { personName } from "../../admin/people";
+import { usePeople } from "../../admin/people-directory";
 import { StatusTugas } from "@/features/projects/kelas/components/status-tugas";
 import type { ClassContent, AssignmentSubmission } from "@/features/projects/kelas/types";
 import { sentAtText } from "@/features/projects/submission-text";
@@ -43,6 +44,7 @@ export function SubmissionsTab({
 }) {
   const t = useT().kelolaMentor.submissions;
   const locale = useLocale();
+  usePeople();
   const filters = mentorFiltersOf(locale);
   // The address is the source of truth (see ProjectsView): Next keeps the previous page mounted.
   const [filter, setFilter] = useState(() => parseMentorFilter(statusParam));
@@ -118,7 +120,7 @@ export function SubmissionsTab({
                       {row.title}
                     </Link>
                   </td>
-                  <td className={`${td} wrap-anywhere`}>{DUMMY_USER.name}</td>
+                  <td className={`${td} wrap-anywhere`}>{personName(row.authorId, locale)}</td>
                   <td className={td}>
                     <span className="inline-flex flex-wrap items-center gap-2">
                       <StatusTugas state={row.status} />

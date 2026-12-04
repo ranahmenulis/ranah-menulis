@@ -25,6 +25,8 @@ export type RankRow = {
   /** The mean over the Judges who scored it; `null` when nobody has. */
   score: number | null;
   judges: number;
+  /** Who wrote it, for the announced results; the Organizer may know it even when Judges do not. */
+  authorId?: string;
 };
 
 /** Works from the highest score down; unscored ones last, in the order they were sent. */
@@ -44,6 +46,7 @@ export function rankRows(
       genre: work.genre,
       score: aggregateScore(criteria, mine),
       judges: mine.length,
+      authorId: work.authorId,
       order: i,
     };
   });
@@ -61,6 +64,7 @@ export function rankRows(
       genre: r.genre,
       score: r.score,
       judges: r.judges,
+      authorId: r.authorId,
     }));
 }
 
@@ -138,8 +142,8 @@ export function validateResults(
 }
 
 /**
- * The results to keep. A finalist is a real work, with the dummy account as its author until real
- * accounts exist. Winners come out in rank order; equal ranks are a tie (PRD 17.5).
+ * The results to keep. A finalist is a real work, with the writer who sent it as its author (the
+ * signed-in account only when the work has no author on record, a device-only submission). Winners come out in rank order; equal ranks are a tie (PRD 17.5).
  */
 export function buildResults(
   slug: string,
@@ -148,7 +152,7 @@ export function buildResults(
 ): ContestResults {
   const finalists = rows
     .filter((r) => input.finalists[r.id])
-    .map((r) => ({ id: r.id, title: r.title, genre: r.genre, authorId: ME_ID }));
+    .map((r) => ({ id: r.id, title: r.title, genre: r.genre, authorId: r.authorId ?? ME_ID }));
   const winners = finalists
     .flatMap((f) => {
       const rank = (input.ranks[f.id] ?? "").trim();

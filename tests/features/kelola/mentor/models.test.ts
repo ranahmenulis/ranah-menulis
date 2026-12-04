@@ -132,3 +132,32 @@ describe("roster", () => {
     expect(row.selesai + row.perbaikan + row.menunggu + row.terlambat + row.belum).toBe(4);
   });
 });
+
+describe("roster with an account", () => {
+  const content = classOf(CERPEN, NOW);
+
+  it("lists every registered participant and counts only that person's hand-ins", () => {
+    const rows = rosterRows(
+      content,
+      [
+        { ...handedIn({ id: "a", assignmentId: "tugas-1", status: "selesai" }), authorId: "aya" },
+        {
+          ...handedIn({ id: "b", assignmentId: "tugas-1", status: "dikumpulkan" }),
+          authorId: "bimo",
+        },
+      ],
+      undefined,
+      NOW,
+      { participants: ["aya", "bimo", "cici"], nameOf: (id) => id.toUpperCase() },
+    );
+    expect(rows.map((r) => [r.name, r.selesai, r.menunggu])).toEqual([
+      ["AYA", 1, 0],
+      ["BIMO", 0, 1],
+      ["CICI", 0, 0],
+    ]);
+  });
+
+  it("is empty when the class has no registered participants", () => {
+    expect(rosterRows(content, [], undefined, NOW, { participants: [] })).toEqual([]);
+  });
+});

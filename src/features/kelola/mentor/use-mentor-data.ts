@@ -20,6 +20,7 @@ import { useRegistrations } from "@/features/projects/registration-store";
 import type { Project, ProjectFixture, Registration } from "@/features/projects/types";
 import { useProjects } from "@/features/projects/use-projects";
 import { classAccess, manageableClasses, type ClassAccess } from "./mentor-access";
+import { useParticipantCounts } from "./use-class-participants";
 
 type Sources = { source?: ProjectFixture[]; store?: AssignmentStore; classes?: ClassFixture[] };
 
@@ -109,6 +110,11 @@ export function useMentorClasses(sources: Sources = {}): MentorClassesData {
   const assignments = useAssignments(store);
   const allTasks = useMentorTasks();
   const registrations = useRegistrations();
+  const allowedSlugs = useMemo(
+    () => manageableClasses(roles, source, assigned).map((p) => p.slug),
+    [roles, source, assigned],
+  );
+  const counted = useParticipantCounts(allowedSlugs);
 
   return useMemo<MentorClassesData>(() => {
     if (assignments.status === "error") return { status: "error", reload: assignments.reload };
@@ -131,14 +137,15 @@ export function useMentorClasses(sources: Sources = {}): MentorClassesData {
           project,
           started: catalog.now >= content.startsAt,
           participants:
-            liveRegistration(registrations[project.slug], catalog.now)?.status === "terdaftar"
+            counted?.[project.slug] ??
+            (liveRegistration(registrations[project.slug], catalog.now)?.status === "terdaftar"
               ? 1
-              : 0,
+              : 0),
           tasks: content.modules.length,
           toGrade: mine.filter((s) => s.status === "dikumpulkan").length,
         },
       ];
     });
     return { status: "ready", items };
-  }, [catalog, assignments, roles, assigned, allTasks, registrations, source, classes]);
+  }, [catalog, assignments, roles, assigned, allTasks, registrations, source, classes, counted]);
 }

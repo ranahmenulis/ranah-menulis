@@ -21,6 +21,7 @@ import {
 } from "./audit-model";
 import { auditSentence } from "./audit-text";
 import { listCardClass } from "../components/list-card";
+import { usePeople } from "../admin/people-directory";
 
 const AUDIT_HREF = `${ADMIN_HREF}/audit`;
 
@@ -28,6 +29,7 @@ const AUDIT_HREF = `${ADMIN_HREF}/audit`;
 export function AuditView() {
   const t = useT().kelolaAudit;
   const locale = useLocale();
+  usePeople();
   const entries = useAuditLog();
   const judging = useJudgingLog();
   const [kind, change] = useUrlFilter(

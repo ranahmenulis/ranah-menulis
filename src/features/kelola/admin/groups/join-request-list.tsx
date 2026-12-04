@@ -7,6 +7,7 @@ import { format, useLocale, useT } from "@/lib/i18n/provider";
 import type { GroupResult } from "@/features/community/groups/group-actions";
 import type { WritingGroup } from "@/features/community/groups/group-model";
 import { answerJoinRequest } from "@/features/community/groups/join-requests";
+import { usePeople } from "@/features/kelola/admin/people-directory";
 
 /** Pending requests to join a private circle, each with Accept and Decline for the Circle Admin. */
 export function JoinRequestList({
@@ -18,6 +19,7 @@ export function JoinRequestList({
 }) {
   const t = useT().groups.manage;
   const locale = useLocale();
+  usePeople();
   const account = useAccount();
   const requests = group.requests ?? [];
   if (requests.length === 0) return null;

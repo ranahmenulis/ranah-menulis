@@ -23,6 +23,7 @@ import { sentAtText } from "@/features/projects/submission-text";
 import { listCardClass } from "../../components/list-card";
 import { useUrlFilter } from "../../use-url-filter";
 import { personLabel } from "../people";
+import { usePeople } from "../people-directory";
 
 /**
  * Problem reports from users. The filter lives in the address and opens on "Baru". Unlike content
@@ -31,6 +32,7 @@ import { personLabel } from "../people";
 export function BugReportsView() {
   const t = useT().support.admin;
   const locale = useLocale();
+  usePeople();
   const reports = useBugReports();
   const log = useBugReportLog();
   const [filter, change] = useUrlFilter(

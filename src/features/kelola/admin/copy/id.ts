@@ -9,6 +9,7 @@ export const kelolaAdmin = {
   },
   you: "kamu",
   setup: "Penyiapan awal",
+  unknownUser: "Pengguna",
   band: {
     title: "Admin",
     description: "Pengguna dan role, moderasi, kurasi, lingkar, dan audit log.",

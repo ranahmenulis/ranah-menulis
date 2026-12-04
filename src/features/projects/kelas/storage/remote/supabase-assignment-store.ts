@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { ME_ID } from "@/features/community/fixtures/authors";
 import type { SubmissionVersion } from "../../../submission-types";
 import type {
   AssignmentChange,
@@ -23,7 +24,7 @@ type AssignmentRow = {
   status_log: AssignmentChange[];
 };
 
-function rowToAssignment(row: AssignmentRow): AssignmentSubmission {
+function rowToAssignment(row: AssignmentRow, userId: string): AssignmentSubmission {
   return {
     id: row.id,
     slug: row.slug,
@@ -36,6 +37,7 @@ function rowToAssignment(row: AssignmentRow): AssignmentSubmission {
     submittedAt: Date.parse(row.submitted_at),
     versions: Array.isArray(row.versions) ? row.versions : [],
     statusLog: Array.isArray(row.status_log) ? row.status_log : [],
+    authorId: row.user_id === userId ? ME_ID : row.user_id,
   };
 }
 
@@ -67,7 +69,7 @@ export function createSupabaseAssignmentStore(
       .order("submitted_at", { ascending: false })
       .limit(300);
     if (error) throw new Error(error.message, { cause: error });
-    return ((data ?? []) as AssignmentRow[]).map(rowToAssignment);
+    return ((data ?? []) as AssignmentRow[]).map((row) => rowToAssignment(row, userId));
   }
 
   return {
@@ -95,7 +97,7 @@ export function createSupabaseAssignmentStore(
         .maybeSingle();
       if (readError) throw new Error(readError.message, { cause: readError });
       if (!data) return "missing";
-      const next = change(rowToAssignment(data as AssignmentRow));
+      const next = change(rowToAssignment(data as AssignmentRow, userId));
       if (!next) return "rejected";
       const { error } = await client
         .from("class_assignments")

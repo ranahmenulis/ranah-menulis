@@ -11,6 +11,7 @@ export const kelolaAdmin: typeof source = {
   },
   you: "you",
   setup: "Initial setup",
+  unknownUser: "User",
   band: {
     title: "Admin",
     description: "Users and roles, moderation, curation, circles, and the audit log.",

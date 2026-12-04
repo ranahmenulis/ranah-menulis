@@ -78,4 +78,6 @@ export type Submission = {
   statusLog: StatusChange[];
   versions: SubmissionVersion[];
   submittedAt: number;
+  /** Who sent it, as the account store reads it (the signed-in writer is `ME_ID`). Staff screens only. */
+  authorId?: string;
 };

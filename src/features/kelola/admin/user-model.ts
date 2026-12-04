@@ -1,5 +1,6 @@
 import { MANAGER_ROLES, type ManagerRole } from "@/lib/roles";
-import { people } from "./people";
+import { listPeople } from "./people";
+import type { Person } from "./people-directory";
 import { isSuspended, rolesOf } from "./role-rules";
 import type { RoleGrant, Suspension } from "./role-store";
 
@@ -11,7 +12,11 @@ export type UserRow = {
   suspended: boolean;
 };
 
-export function userRows(grants: readonly RoleGrant[], list: readonly Suspension[]): UserRow[] {
+export function userRows(
+  grants: readonly RoleGrant[],
+  list: readonly Suspension[],
+  people: readonly Person[] = listPeople(),
+): UserRow[] {
   return people.map((p) => {
     const held = rolesOf(grants, p.id);
     return {

@@ -12,6 +12,7 @@ import { BackShell } from "../../components/back-shell";
 import { ReasonDialog } from "../../components/reason-dialog";
 import { setBugStatus, type BugActionResult } from "../reports/bug-report-actions";
 import { personLabel } from "../people";
+import { usePeople } from "../people-directory";
 
 type Step = "diproses" | "selesai";
 
@@ -19,6 +20,7 @@ type Step = "diproses" | "selesai";
 export function BugReportDetailView({ reportId }: { reportId: string }) {
   const t = useT().support;
   const locale = useLocale();
+  usePeople();
   const reports = useBugReports();
   const log = useBugReportLog();
   const [ask, setAsk] = useState<Step | null>(null);

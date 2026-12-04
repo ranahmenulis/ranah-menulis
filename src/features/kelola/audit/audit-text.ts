@@ -10,10 +10,12 @@ type Copy = ReturnType<typeof auditCopy>;
 const roleName = (copy: Copy, role: string | undefined) =>
   role && role in copy.roles ? copy.roles[role as keyof Copy["roles"]] : (role ?? "");
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const personName = (copy: Copy, id: string): string => {
   if (id === SETUP_ID) return copy.names.setup;
   const person = personById(id);
-  if (!person) return id;
+  if (!person) return UUID.test(id) ? copy.names.unknownUser : id;
   return id === ME_ID ? `${person.name} ${copy.names.you}` : person.name;
 };
 

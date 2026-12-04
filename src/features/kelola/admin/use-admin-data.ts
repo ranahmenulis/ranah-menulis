@@ -5,14 +5,19 @@ import { useCatalog } from "@/features/projects/use-catalog";
 import { useAuditLog, type AuditEntry } from "../audit/audit-log";
 import { canonicalId } from "../identity";
 import { useStaffAssignments, type StaffRole } from "../staff-assignments";
-import { personById } from "./people";
+import { listPeople, personById } from "./people";
+import { usePeople } from "./people-directory";
 import { useRoleGrants, useSuspensions } from "./role-store";
 import { userRows, type UserRow } from "./user-model";
 
 export function useAdminUsers(): UserRow[] {
   const grants = useRoleGrants();
   const suspended = useSuspensions();
-  return useMemo(() => userRows(grants, suspended), [grants, suspended]);
+  const people = usePeople();
+  return useMemo(
+    () => userRows(grants, suspended, listPeople(people)),
+    [grants, suspended, people],
+  );
 }
 
 export type UserAssignment = { slug: string; title: string; role: StaffRole };

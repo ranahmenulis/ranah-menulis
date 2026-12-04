@@ -10,7 +10,8 @@ import { Chip } from "@/components/ui/chip";
 import { ErrorBanner, Notice, RetryButton, Skeleton } from "@/components/ui/states";
 import { StatusSubmission } from "@/components/ui/status-submission";
 import { TextLink } from "@/components/ui/text-link";
-import { DUMMY_USER } from "@/features/app-shell/nav";
+import { personName } from "../../admin/people";
+import { usePeople } from "../../admin/people-directory";
 import { StatusHistory } from "@/features/projects/components/submission-history";
 import { useCatalog } from "@/features/projects/use-catalog";
 import { useStaffAssignments } from "../../staff-assignments";
@@ -119,6 +120,7 @@ function Text({ work }: { work: Submission }) {
 function Body({ work, store }: { work: Submission; store: SubmissionStore }) {
   const t = useT().kelolaEditor.review;
   const { locale } = useFormat();
+  usePeople();
   const project = useCatalog().find((p) => p.slug === work.slug);
   const title = useRef<HTMLHeadingElement>(null);
   const size = versionSizeText(work.versions.at(-1), locale);
@@ -138,7 +140,7 @@ function Body({ work, store }: { work: Submission; store: SubmissionStore }) {
         </h1>
         <p className="text-sm wrap-anywhere text-ink-muted">
           {fill(t.byLine, {
-            name: DUMMY_USER.name,
+            name: personName(work.authorId, locale),
             genre: work.genre,
             size,
             date: sentAtText(work.submittedAt, locale),

@@ -15,6 +15,7 @@ import {
 import { personLabel } from "../../admin/people";
 import { activeHolders } from "../../admin/role-rules";
 import { useRoleGrants, useSuspensions } from "../../admin/role-store";
+import { usePeople } from "../../admin/people-directory";
 
 /** Who works on a project of this category: Editors read work, Mentors teach, Judges score. */
 export const staffRoleOf: Record<ProjectCategory, StaffRole> = {
@@ -39,6 +40,7 @@ export function StaffTab({
 }) {
   const t = useT().kelolaOrganizer;
   const locale = useLocale();
+  usePeople();
   const f = useFormat();
   const list = useStaffAssignments();
   const grants = useRoleGrants();

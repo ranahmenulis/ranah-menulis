@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SubmissionStatus } from "@/components/ui/status-submission";
+import { ME_ID } from "@/features/community/fixtures/authors";
 import type { StatusChange, Submission, SubmissionVersion } from "../../submission-types";
 import { canAdd, type SubmissionStore } from "../submission-store";
 
@@ -21,7 +22,7 @@ type SubmissionRow = {
   submitted_at: string;
 };
 
-function rowToSubmission(row: SubmissionRow): Submission {
+function rowToSubmission(row: SubmissionRow, userId: string): Submission {
   return {
     id: row.id,
     slug: row.slug,
@@ -37,6 +38,7 @@ function rowToSubmission(row: SubmissionRow): Submission {
     statusLog: Array.isArray(row.status_log) ? row.status_log : [],
     versions: Array.isArray(row.versions) ? row.versions : [],
     submittedAt: Date.parse(row.submitted_at),
+    authorId: row.author_id === userId ? ME_ID : row.author_id,
   };
 }
 
@@ -71,7 +73,7 @@ export function createSupabaseSubmissionStore(
       .order("submitted_at", { ascending: false })
       .limit(300);
     if (error) throw new Error(error.message, { cause: error });
-    return ((data ?? []) as SubmissionRow[]).map(rowToSubmission);
+    return ((data ?? []) as SubmissionRow[]).map((row) => rowToSubmission(row, userId));
   }
 
   return {

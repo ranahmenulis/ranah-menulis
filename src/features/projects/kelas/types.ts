@@ -103,6 +103,8 @@ export type AssignmentSubmission = {
   submittedAt: number;
   versions: SubmissionVersion[];
   statusLog: AssignmentChange[];
+  /** Who handed it in, as the account store reads it (the signed-in writer is `ME_ID`). */
+  authorId?: string;
 };
 
 /** The reader's view of one assignment. `terkunci`: the class has not started. */

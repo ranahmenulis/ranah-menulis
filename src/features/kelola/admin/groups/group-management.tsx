@@ -19,6 +19,7 @@ import { type GroupMember, type WritingGroup } from "@/features/community/groups
 import { GroupAccessPanel } from "./group-access-panel";
 import { JoinRequestList } from "./join-request-list";
 import { GroupSettingsDialog } from "@/features/community/groups/components/group-dialogs";
+import { usePeople } from "@/features/kelola/admin/people-directory";
 
 type ManagementAction =
   { type: "edit" | "delete" } | { type: "remove" | "revoke"; member: GroupMember };
@@ -40,6 +41,7 @@ export function GroupManagement({
 }) {
   const t = useT().groups.manage;
   const locale = useLocale();
+  usePeople();
   const account = useAccount();
   const reasonEmpty = useT().groups.messages.reasonEmpty;
   const [ask, setAsk] = useState<ManagementAction | null>(null);

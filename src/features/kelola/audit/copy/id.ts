@@ -29,6 +29,7 @@ export const kelolaAudit = {
     administrator: "Administrator",
     you: "(kamu)",
     setup: "Penyiapan awal",
+    unknownUser: "Pengguna",
     comment: "komentar",
     post: "tulisan",
     project: "proyek",
