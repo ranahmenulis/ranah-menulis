@@ -135,7 +135,7 @@ Sesuai dokumen keputusan client (`catatan-keputusan-client.md`), `MVP Scope`, `R
 
 Demikian Berita Acara Serah Terima (BAST) ini dibuat dengan sebenar-benarnya dalam rangkap **2 (dua)** yang masing-masing mempunyai kekuatan hukum yang sama, untuk dipergunakan sebagaimana mestinya oleh **PIHAK PERTAMA** dan **PIHAK KEDUA**.
 
-| Peran | Nama Lengkap | Jabatan / Pihak | Tanda Tangan & Meterai | Tanggal |
+| Peran | Nama Lengkap | Jabatan / Pihak | Tanda Tangan | Tanggal |
 | --- | --- | --- | --- | --- |
 | **PIHAK PERTAMA**<br>*(Yang Menyerahkan)* | Aditya Imam Zuhdi | Founder / Lead Developer — Beyond Studio (`081927070239`) | | 5 Desember 2026 |
 | **PIHAK KEDUA (1)**<br>*(Yang Menerima)* | Feysal Wafiy | Founder / Product Owner — RanahMenulis (`+971 54 218 7975`) | | 5 Desember 2026 |
