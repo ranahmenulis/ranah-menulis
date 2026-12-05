@@ -15,12 +15,20 @@ const securityHeaders = [
   },
 ];
 
+const isNonProdDeployment =
+  (Boolean(process.env.VERCEL_ENV) && process.env.VERCEL_ENV !== "production") ||
+  /^https?:\/\/(dev|staging)\./i.test(process.env.NEXT_PUBLIC_SITE_URL ?? "");
+
+const responseHeaders = isNonProdDeployment
+  ? [...securityHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow" }]
+  : securityHeaders;
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
   headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers: responseHeaders }];
   },
   turbopack: {
     rules: {
