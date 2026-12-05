@@ -1,3 +1,4 @@
+import { showsLegacyProjects } from "@/features/projects/legacy-flag";
 import { isPlatformAdmin, type ManagerRole } from "@/lib/roles";
 import { sharedId } from "./copy/shared-copy";
 
@@ -61,6 +62,7 @@ export const AREAS: readonly AreaInfo[] = [
 ];
 
 export function canAccess(roles: readonly ManagerRole[], area: Area): boolean {
+  if (!showsLegacyProjects() && (area === "editor" || area === "juri")) return false;
   if (area === "admin") return isPlatformAdmin(roles);
   if (isPlatformAdmin(roles)) return true;
   const info = AREAS.find((a) => a.id === area);

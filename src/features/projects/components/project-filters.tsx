@@ -8,6 +8,7 @@ import { Popover } from "@/components/ui/popover";
 import { StickyChipBar } from "@/components/ui/sticky-chip-bar";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
+import { isVisibleProjectCategory } from "../legacy-flag";
 import { CATEGORIES, FEE_FILTERS, STATE_FILTERS } from "../project-model";
 import type { Filters } from "../types";
 
@@ -22,7 +23,7 @@ export function CategoryBar({ filters, onChange }: Props) {
       tour="projects-categories"
       end={<ProjectFilters filters={filters} onChange={onChange} />}
     >
-      {CATEGORIES.map((c) => (
+      {CATEGORIES.filter((c) => isVisibleProjectCategory(c.id)).map((c) => (
         <Chip
           key={c.id}
           pressed={c.id === filters.category}

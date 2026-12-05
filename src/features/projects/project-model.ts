@@ -2,6 +2,7 @@ import { PROJECTS_HREF } from "@/features/app-shell/nav";
 import type { Locale } from "@/lib/i18n/config";
 import { formatDate, formatNumber as formatLocaleNumber } from "@/lib/i18n/format";
 import { catalogCopy } from "./copy/catalog";
+import { isVisibleProjectCategory } from "./legacy-flag";
 import type {
   CategoryFilter,
   FeeFilter,
@@ -229,6 +230,7 @@ export function filterProjects(list: Project[], filters: Filters, now: number): 
   return list.filter(
     (project) =>
       project.publication === "terbit" &&
+      isVisibleProjectCategory(project.category) &&
       (filters.category === "semua" || project.category === filters.category) &&
       matchesState(filters.state, projectState(project, now)) &&
       matchesFee(filters.fee, project),
@@ -248,7 +250,7 @@ export function parseFilters(params: Params): Filters {
   return {
     category: pick(
       params.kategori,
-      CATEGORIES.map((c) => c.id),
+      CATEGORIES.filter((c) => isVisibleProjectCategory(c.id)).map((c) => c.id),
       "semua",
     ),
     state: pick(

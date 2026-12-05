@@ -12,6 +12,7 @@ import {
   Trash,
 } from "@phosphor-icons/react/dist/ssr";
 import { useMemo } from "react";
+import { showsLegacyProjects } from "@/features/projects/legacy-flag";
 import type { MenuEntry } from "@/components/ui/menu";
 import { useT } from "@/lib/i18n/provider";
 
@@ -74,13 +75,17 @@ export function useEditorMenu({
         onSelect: onSprint,
       },
       { id: "sep-mobile", type: "separator", mobileOnly: true },
-      {
-        id: "send",
-        label: m.send,
-        icon: <PaperPlaneTilt />,
-        disabled: !canSend,
-        onSelect: onSend,
-      },
+      ...(showsLegacyProjects()
+        ? [
+            {
+              id: "send",
+              label: m.send,
+              icon: <PaperPlaneTilt />,
+              disabled: !canSend,
+              onSelect: onSend,
+            },
+          ]
+        : []),
       {
         id: "history",
         label: m.history,

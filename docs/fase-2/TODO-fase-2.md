@@ -37,13 +37,13 @@ Dokumen ini menjadi checklist kerja terpadu pada branch **`develop`** (staging: 
 
 **Tujuan:** Menyembunyikan **Solo**, **Antologi**, dan **Lomba** dari UI & navigasi tanpa menghapus kode maupun tabel DB lama.
 
-- [ ] Tambahkan `src/features/projects/legacy-flag.ts` (`LEGACY_PROJECTS_ENABLED = false`, bisa dioverride via `NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS=true`)
-- [ ] Sembunyikan chip filter & kartu Solo, Antologi, Lomba di katalog `/projects` serta siapkan tampilan slot **Writing Challenge** & **Writing Class** (hanya tampil saat Admin mempublikasikan)
-- [ ] Sembunyikan tab/menu khusus **Editor** & **Juri** serta opsi pembuatan Solo/Antologi/Lomba di `/kelola` saat flag mati
-- [ ] Sembunyikan aksi *"Kirim ke proyek"* di Studio yang hanya menargetkan Solo/Antologi/Lomba saat flag mati
-- [ ] Sesuaikan teks Product Tour Projects (`src/features/tour/`) & kamus `ID`/`EN`
-- [ ] Tambahkan unit test untuk `legacy-flag` dan pastikan seluruh suite tes terkait tetap hijau
-- [ ] PR ke `develop` → CI hijau & verifikasi di `dev.ranahmenulis.com`
+- [x] Tambahkan `src/features/projects/legacy-flag.ts` (`LEGACY_PROJECTS_ENABLED = false`, bisa dioverride via `NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS=true`)
+- [x] Sembunyikan chip filter & kartu Solo, Antologi, Lomba di katalog `/projects` serta siapkan tampilan slot **Writing Challenge** & **Writing Class** (hanya tampil saat Admin mempublikasikan)
+- [x] Sembunyikan tab/menu khusus **Editor** & **Juri** serta opsi pembuatan Solo/Antologi/Lomba di `/kelola` saat flag mati
+- [x] Sembunyikan aksi *"Kirim ke proyek"* di Studio yang hanya menargetkan Solo/Antologi/Lomba saat flag mati
+- [ ] Sesuaikan teks Product Tour Projects (`src/features/tour/`) & kamus `ID`/`EN` *(disesuaikan saat Challenge & Class aktif di Tahap 2–3)*
+- [x] Tambahkan unit test untuk `legacy-flag` dan pastikan seluruh suite tes terkait tetap hijau
+- [x] Merge ke `develop` → CI & verifikasi di `dev.ranahmenulis.com`
 
 ---
 
