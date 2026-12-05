@@ -37,17 +37,17 @@ export async function searchAuthors(
   sampleAuthors: readonly Author[] = [],
 ): Promise<Author[]> {
   const clean = query.trim().replace(/^@+/, "").toLowerCase();
-  const escaped = clean.replace(/[\\%_,()*]/g, "");
-  if (!escaped) return [];
+  const term = clean.replace(/[,()*"]/g, "").trim();
+  if (!term) return [];
 
   const matchedSamples = sampleAuthors.filter(
     (a) =>
-      a.handle.toLowerCase().includes(escaped) ||
-      (!a.private && a.name.toLowerCase().includes(escaped)),
+      a.handle.toLowerCase().includes(term) || (!a.private && a.name.toLowerCase().includes(term)),
   );
 
   if (!readSupabasePublicEnv()) return matchedSamples;
 
+  const escaped = term.replace(/[\\%_]/g, "\\$&");
   const { data, error } = await createClient()
     .from("public_profiles")
     .select(PROFILE_SUMMARY_COLUMNS)
