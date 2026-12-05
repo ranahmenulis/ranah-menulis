@@ -421,3 +421,12 @@ Seluruh 21 butir (19 masukan ber-screenshot + 2 contoh referensi UI) sudah dicek
    - **Bug Admin Lingkar:** lingkar baru (`PPI UEA Menulis`) dibuat oleh `@ibnulwafiy`, namun di Anggota & Kelola Lingkar masih tercatat `Rinjani Putri`.
    - **Undang anggota Lingkar:** dropdown daftar nama penulis (`Pilih penulis`) dihapus saja *(perlu konfirmasi mekanisme undang pengganti, mis. via username/kode)*.
    - **Catatan nanti (bukan sekarang):** leaderboard **antar Writing Circle** (`FB-3011-04`).
+
+### Keputusan Fase 2 / Revisi Besar Pasca-BAST (Feysal Wafiy, WhatsApp, 4–5 Desember 2026)
+
+1. **Batch aktif (2 kuota revisi besar, sisa 1):** Fokus mengerjakan **Writing Challenge (Phase 1 MVP)** dan **Writing Class LMS (Phase 1 MVP)** di branch `develop` (staging `https://dev.ranahmenulis.com`, DB `ranahmenulis-dev` / `ornpdovsasjtfpvvaflv`).
+2. **Solo, Antologi, dan Lomba di-hide sementara (tidak dihapus permanen):** *"Iya dihapus aja dulu sementara. Di hide aja bang kalo nanti sewaktu2 butuh baru dipake lg."* Implementasi menggunakan *feature flag* (`LEGACY_PROJECTS_ENABLED = false`) agar tabel dan kode lama tetap utuh bila suatu saat diaktifkan lagi.
+3. **Writing Challenge & Writing Class bersifat event-driven (Season):** Writing Challenge memakai sistem **Season 1, 2, dan seterusnya** (Fixed Cohort). Baik Writing Challenge maupun Writing Class **hanya tampil di `/projects` ketika dimunculkan/dipublikasikan oleh Admin** (tidak selalu ada).
+4. **Writing Review = nama baru pengganti *"Roast My Writing"*:** Dikonfirmasi client (`13:56`, 5 Desember 2026: *"Writing review = roasting my writing. Sama aja"*). Community ke depan fokus 3 ruang: **Word Space (Ruang Kata)**, **Writing Review**, dan **Writing Circle** (`Writer Battle` & `Writer Confess` tidak dibangun). Pengerjaan **Writing Review** masuk **add-on berbayar terpisah** di luar 2 kuota revisi besar batch ini.
+5. **Hosting Video/Audio Writing Class & `ranah-pay`:** Koordinasi teknis diarahkan ke Agile Fahmi. Arsitektur kode memakai adapter `ClassMediaProvider` dengan default MVP gratis **Cloudflare R2 Private Bucket + S3 Presigned URL** (10 GB gratis + $0 bandwidth selamanya) yang siap dipindah ke Bunny Stream / Mux lewat env saat trafik ramai.
+6. **Subdomain staging:** `dev.ranahmenulis.com` disetujui untuk UAT terisolasi dari produksi `www.ranahmenulis.com`.
