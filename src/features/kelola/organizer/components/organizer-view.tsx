@@ -9,6 +9,7 @@ import { EmptyState, ErrorBanner, RetryButton, Skeleton } from "@/components/ui/
 import { useFormat } from "@/lib/i18n/use-format";
 import { cn } from "@/lib/cn";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
+import { isVisibleProjectCategory } from "@/features/projects/legacy-flag";
 import { categoryLabel } from "@/features/projects/project-model";
 import type { SubmissionStore } from "@/features/projects/storage/submission-store";
 import {
@@ -93,7 +94,13 @@ export function OrganizerView({ store }: { store?: SubmissionStore }) {
     window.history.replaceState(null, "", `${ORGANIZER_HREF}${listQuery(next)}`);
   }
 
-  const rows = useMemo(() => (data.status === "ready" ? data.rows : []), [data]);
+  const rows = useMemo(
+    () =>
+      data.status === "ready"
+        ? data.rows.filter((r) => isVisibleProjectCategory(r.project.category))
+        : [],
+    [data],
+  );
   const counts = useMemo(() => countByList(rows), [rows]);
   const shown = useMemo(() => rows.filter((r) => matchesList(r, filter)), [rows, filter]);
   const work: BandWork =

@@ -36,3 +36,8 @@ export function readGoogleOAuthEnv(): GoogleOAuthEnv | null {
   if (!clientId || !clientSecret) return null;
   return { clientId, clientSecret };
 }
+
+/** Returns true only when NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS is explicitly set to "true". */
+export function readLegacyProjectsEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS === "true";
+}

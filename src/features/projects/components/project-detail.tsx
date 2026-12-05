@@ -13,6 +13,7 @@ import { TextLink } from "@/components/ui/text-link";
 import { PROJECTS_HREF } from "@/features/app-shell/nav";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
 import { useViewer } from "@/lib/viewer";
+import { isVisibleProjectCategory } from "../legacy-flag";
 import { categoryLabel, formatProjectDate, projectState } from "../project-model";
 import { cn } from "@/lib/cn";
 import { deadlineText, stateLabelOf } from "../project-text";
@@ -139,7 +140,9 @@ export function ProjectDetail({ slug, source, store }: Props) {
 
   if (data.status === "loading") return <ProjectDetailSkeleton />;
 
-  const project = data.projects.find((p) => p.slug === slug && p.publication === "terbit");
+  const project = data.projects.find(
+    (p) => p.slug === slug && p.publication === "terbit" && isVisibleProjectCategory(p.category),
+  );
   if (!project) return <ProjectGone />;
 
   const state = projectState(project, data.now);

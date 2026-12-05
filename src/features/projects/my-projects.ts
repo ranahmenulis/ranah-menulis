@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n/config";
+import { isVisibleProjectCategory } from "./legacy-flag";
 import { paymentDueAt, paymentState, payHref, remainingLabel } from "./payment-model";
 import { revisionDueAt } from "./submission-status";
 import type { Submission } from "./submission-types";
@@ -32,7 +33,12 @@ export function myProjects(
   const rows: MyProject[] = [];
   for (const project of projects) {
     const registration = registrations[project.slug];
-    if (!registration || project.publication !== "terbit") continue;
+    if (
+      !registration ||
+      project.publication !== "terbit" ||
+      !isVisibleProjectCategory(project.category)
+    )
+      continue;
     const works = submissions
       .filter((s) => s.slug === project.slug)
       .sort((a, b) => b.submittedAt - a.submittedAt);

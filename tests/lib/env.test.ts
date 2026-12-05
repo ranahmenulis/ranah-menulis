@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getSupabasePublicEnv, readSupabasePublicEnv } from "@/lib/env";
+import { getSupabasePublicEnv, readLegacyProjectsEnabled, readSupabasePublicEnv } from "@/lib/env";
 
 // The real module imports "server-only", which throws outside a React Server environment.
 vi.mock("server-only", () => ({}));
@@ -45,5 +45,21 @@ describe("getSupabaseSecretKey", () => {
 
     vi.stubEnv("SUPABASE_SECRET_KEY", "");
     expect(() => getSupabaseSecretKey()).toThrow(/SUPABASE_SECRET_KEY/);
+  });
+});
+
+describe("readLegacyProjectsEnabled", () => {
+  it("returns false by default and true only when explicitly set to 'true'", () => {
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS", "");
+    expect(readLegacyProjectsEnabled()).toBe(false);
+
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS", "false");
+    expect(readLegacyProjectsEnabled()).toBe(false);
+
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS", "1");
+    expect(readLegacyProjectsEnabled()).toBe(false);
+
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS", "true");
+    expect(readLegacyProjectsEnabled()).toBe(true);
   });
 });

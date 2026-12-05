@@ -1,4 +1,5 @@
 import type { MenuEntry } from "@/components/ui/menu";
+import { showsLegacyProjects } from "@/features/projects/legacy-flag";
 import type { studioBook } from "../../copy/book-id";
 import { isBook } from "../../book";
 import type { StudioFolder } from "../../storage/document-store";
@@ -56,13 +57,17 @@ export function folderMenu({
             label: t.menu.classification,
             onSelect: () => onPending({ kind: "classifyBook" as const, folder }),
           },
-          {
-            id: "send",
-            label: book.send,
-            // Nothing to send until a chapter has text, like Kirim ke proyek on a document.
-            disabled: words === 0,
-            onSelect: () => onPending({ kind: "sendBook" as const, folder }),
-          },
+          ...(showsLegacyProjects()
+            ? [
+                {
+                  id: "send",
+                  label: book.send,
+                  // Nothing to send until a chapter has text, like Kirim ke proyek on a document.
+                  disabled: words === 0,
+                  onSelect: () => onPending({ kind: "sendBook" as const, folder }),
+                },
+              ]
+            : []),
         ]
       : []),
     { id: "sep", type: "separator" },

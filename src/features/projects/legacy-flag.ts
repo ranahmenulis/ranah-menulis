@@ -1,3 +1,4 @@
+import { readLegacyProjectsEnabled } from "@/lib/env";
 import type { CategoryFilter, ProjectCategory } from "./types";
 
 /**
@@ -17,7 +18,7 @@ export function enableLegacyProjects(on: boolean | null = true): void {
 
 export function showsLegacyProjects(): boolean {
   if (process.env.NODE_ENV === "test" && testOverride !== null) return testOverride;
-  return process.env.NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS === "true";
+  return readLegacyProjectsEnabled();
 }
 
 export function isLegacyCategory(category: CategoryFilter): boolean {

@@ -7,11 +7,12 @@ import { CountUp } from "@/components/ui/count-up";
 import { heroArtClass, heroCardClass } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/provider";
+import { isVisibleProjectCategory } from "../legacy-flag";
 import { isFree, projectState } from "../project-model";
 import { liveRegistration } from "../payment-model";
 import { useRegistrations } from "../registration-store";
 import { MY_PROJECTS_HREF } from "../submission-href";
-import type { Filters, Project } from "../types";
+import type { Filters, Project, RegistrationMap } from "../types";
 
 type Props = {
   projects: Project[];
@@ -21,9 +22,11 @@ type Props = {
   onChange: (next: Filters) => void;
 };
 
-/** The catalog's counts, over every published project regardless of the current filter. */
+/** The catalog's counts, over every visible published project regardless of the current filter. */
 export function catalogCounts(projects: Project[], now: number) {
-  const live = projects.filter((p) => p.publication === "terbit");
+  const live = projects.filter(
+    (p) => p.publication === "terbit" && isVisibleProjectCategory(p.category),
+  );
   const open = live.filter((p) => {
     const state = projectState(p, now);
     return state === "buka" || state === "segera-tutup";
@@ -33,6 +36,22 @@ export function catalogCounts(projects: Project[], now: number) {
     closing: open.filter((p) => projectState(p, now) === "segera-tutup").length,
     free: open.filter(isFree).length,
   };
+}
+
+/** Active registrations whose projects are published and visible under the current feature flag. */
+export function visibleRegistrationCount(
+  projects: Project[],
+  registrations: RegistrationMap,
+  now: number,
+): number {
+  const visibleSlugs = new Set(
+    projects
+      .filter((p) => p.publication === "terbit" && isVisibleProjectCategory(p.category))
+      .map((p) => p.slug),
+  );
+  return Object.entries(registrations).filter(
+    ([slug, r]) => visibleSlugs.has(slug) && liveRegistration(r, now),
+  ).length;
 }
 
 const figure = "text-[22px] leading-7 font-bold tabular-nums md:text-[28px] md:leading-[34px]";
@@ -47,7 +66,7 @@ export function CatalogHero({ projects, now, filters, description, onChange }: P
   const t = useT().projectsCatalog.view;
   const counts = catalogCounts(projects, now);
   const registrations = useRegistrations();
-  const mine = Object.values(registrations).filter((r) => liveRegistration(r, now)).length;
+  const mine = visibleRegistrationCount(projects, registrations, now);
   const shortcut =
     "group grid min-w-0 content-start gap-1 rounded-xl px-3 py-2 text-left transition-colors hover:bg-accent-subtle/70 aria-pressed:bg-accent-subtle";
 

@@ -4,7 +4,7 @@ Sumber status terkini. **Wajib dibaca di awal setiap permintaan, sebelum menyent
 
 **Source of truth pelacakan feedback development:** Google Sheets [**RanahMenulis - Monitoring Feedback**](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit?gid=0#gid=0) (ID: `1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ`, tab `Feedback`), dicerminkan di [monitoring-feedback.csv](monitoring-feedback.csv). Setiap butir feedback yang dikerjakan wajib diperbarui status dan catatan commit-nya di Google Sheets (via CLI `gsheets`) dan CSV.
 
-Terakhir diperbarui: **5 Desember 2026** (freeze `v1.0.0-mvp`, setup branch `develop` & Fase 2). Catatan ini sengaja ringkas; entri lama, backlog yang sudah selesai/usang, dan riwayat UAT 4–5 Desember ada di [arsip/log-fe.md](arsip/log-fe.md), tidak dimuat otomatis.
+Terakhir diperbarui: **5 Desember 2026** (Milestone 1 Fase 2 `hide-legacy-projects` selesai di `develop`). Catatan ini sengaja ringkas; entri lama, backlog yang sudah selesai/usang, dan riwayat UAT 4–5 Desember ada di [arsip/log-fe.md](arsip/log-fe.md), tidak dimuat otomatis.
 
 ## 0. Prosedur Pengambilan Feedback WhatsApp via Chrome CDP
 
@@ -26,7 +26,7 @@ Saat diminta memeriksa/mengambil feedback baru dari WhatsApp, ikuti langkah waji
 
 ## 1. Posisi sekarang
 
-- **Setup Fase 2 / Revisi Besar Pasca-BAST selesai & siap di branch `develop` (5 Desember 2026, commit `2804c02` & `561888f`):** `main` dibekukan di tag **`v1.0.0-mvp`** (`856ce96`, produksi `https://www.ranahmenulis.com`). Seluruh pekerjaan fitur baru dikerjakan melalui branch fitur dari **`develop`** dengan server staging terpisah **`https://dev.ranahmenulis.com`** (Vercel Preview `develop`, proteksi header `X-Robots-Tag: noindex, nofollow`, CI GitHub Actions aktif di `develop`, database staging `ranahmenulis-dev`). Tiga PRD baru dari Google Drive sudah diimpor ke [docs/fase-2/prd/](fase-2/prd) (`prd-writing-challenge.md`, `prd-writing-class.md`, `prd-writing-review.md`) bersama checklist kerja [docs/fase-2/TODO-fase-2.md](fase-2/TODO-fase-2.md) dan panduan [docs/fase-2/setup-staging.md](fase-2/setup-staging.md). Menunggu smoke test `dev.ranahmenulis.com`, pelunasan BAST v1.0, dan jawaban 8 poin klarifikasi client sebelum kickoff **`feat/cleanup-legacy-projects`**.
+- **Milestone 1 Fase 2 selesai di `develop` (5 Desember 2026, `eda7293` → `b62f1a9` + patch penutup celah):** Keputusan client 5 Des 2026 terkunci (batch 2 fitur: Writing Challenge + Writing Class LMS; Antologi/Solo/Lomba di-hide via feature flag `NEXT_PUBLIC_ENABLE_LEGACY_PROJECTS=false`; model Season & event-driven Admin; Writing Review = nama baru *Roast My Writing* sebagai add-on terpisah; media default Cloudflare R2 Free Tier). Seluruh modul legacy (katalog, hero counter, detail URL, Proyek saya, Organizer, area Editor/Juri di Kelola, serta *"Kirim ke proyek"* di dokumen/buku/editor Studio) sudah disembunyikan secara konsisten dengan tes unit. Tahap berikutnya: **Tahap 2 — Writing Challenge (`feat/writing-challenge`)**.
 - **Baseline MVP v1.0 & BAST selesai (4–5 Desember 2026, `856ce96`, tag `v1.0.0-mvp`):** Seluruh 7 temuan UAT (`FB-UAT-01`–`07`, 0 bug terbuka) dan feedback WA s.d. `FB-0412-06` selesai & live di produksi. Rekap UAT `RM-UAT-v1.0`: **86 Pass, 0 Fail, 0 Blocked, 9 N/A** (8 N/A Solo/Antologi/Lomba per `FB-0412-03` + 1 N/A QRIS otomatis); seluruh data uji seed di produksi sudah dibersihkan; BAST `001/BAST/RM/XII/2026` (`docs/bast/bast-ranahmenulis.*`) siap tanda tangan.
 - **Produksi & Staging:** Produksi = `https://www.ranahmenulis.com` (branch `main`, tag `v1.0.0-mvp`); Staging = `https://dev.ranahmenulis.com` (branch `develop`).
 - **Hook git:** `pre-commit` = lint-staged; `pre-push` = `typecheck` saja. Tes penuh lewat `npm run check` dan CI.
@@ -39,10 +39,10 @@ Landing (pemilih bahasa pertama `ID`/`EN`); Beranda 3 kolom + Cari Penulis (`Ctr
 ## 3. Backlog dekat (prioritas Fase 2)
 
 **Prioritas utama (rincian lengkap di [docs/fase-2/TODO-fase-2.md](fase-2/TODO-fase-2.md)):**
-1. **`feat/cleanup-legacy-projects`** — Hapus/nonaktifkan modul Solo, Antologi, dan Lomba (`FB-0412-03`).
-2. **`feat/writing-challenge`** — Writing Challenge 15-Day & 60-Day (Phase 1 MVP).
-3. **`feat/writing-class`** — Writing Class LMS Video/Audio (Phase 1 MVP).
-4. **`feat/writing-review`** *(opsional, menunggu konfirmasi kuota client)* — Writing Review / Ulas Karya di Community.
+1. ~~**`feat/hide-legacy-projects`**~~ — Selesai di `develop` (Antologi, Solo, Lomba di-hide via feature flag `FB-0412-03`).
+2. **`feat/writing-challenge`** — Writing Challenge 15-Day & 60-Day Unified Season Engine (Phase 1 MVP).
+3. **`feat/writing-class`** — Writing Class LMS Video/Audio + Cloudflare R2 (Phase 1 MVP).
+4. **`feat/writing-review`** *(add-on berbayar terpisah di luar batch 2 kuota ini)* — Writing Review / Ulas Karya (nama baru *Roast My Writing*) di Community.
 
 **Tindak lanjut minor & utang terbuka non-Fase 2:**
 - `FB-0312-10` & `FB-0412-02`: konfirmasi uji perangkat fisik dari Feysal Wafiy (Android Chrome follow profil privat & iPhone Chrome 26 bottom bar).
@@ -54,8 +54,8 @@ Landing (pemilih bahasa pertama `ID`/`EN`); Beranda 3 kolom + Cari Penulis (`Ctr
 
 ## 4. Utang dan hal yang menunggu client
 
-- Jawaban 8 poin klarifikasi Fase 2 (kuota Writing Review, Phase 1 MVP, penghapusan total Lomba, provider video hosting Writing Class, aktivasi `ranah-pay`, Fixed Cohort Challenge).
-- Nama *"Roast My Writing"* akan diganti; client minta menunggu sampai pekerjaan selesai. Jangan diganti sekarang.
+- Pelunasan & tanda tangan **BAST v1.0** serta koordinasi Agile Fahmi untuk akun **Cloudflare R2** (media Writing Class) & aktivasi **`ranah-pay`** (`session.json` Shopee).
+- Nama *"Roast My Writing"* akan resmi diganti menjadi **Writing Review (Ulas Karya)** saat add-on dikerjakan; jangan diubah dulu sebelum add-on dimulai.
 - Utang teknis lanjutan: audit belum mencatat pembayaran/keputusan submission (SEC-10); tab Proyek di profil (butuh persetujuan penulis); harga Ringgit (`MYR`) & refund; audit aksesibilitas menyeluruh.
 - Hal yang *"perlu dibahas"* client pada Keputusan Lembar Novlr (`CLAUDE.md`) tidak boleh dibangun tanpa persetujuan.
 

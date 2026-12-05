@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { areasFor, canAccess } from "@/features/kelola/access";
+import {
+  catalogCounts,
+  visibleRegistrationCount,
+} from "@/features/projects/components/catalog-hero";
 import { projectFixtures } from "@/features/projects/fixtures/all-projects";
 import {
   enableLegacyProjects,
@@ -7,12 +11,19 @@ import {
   isVisibleProjectCategory,
   showsLegacyProjects,
 } from "@/features/projects/legacy-flag";
+import { myProjects } from "@/features/projects/my-projects";
 import {
   DEFAULT_FILTERS,
   filterProjects,
   parseFilters,
   resolveProjects,
 } from "@/features/projects/project-model";
+import type { RegistrationMap } from "@/features/projects/types";
+import { folderMenu } from "@/features/studio/components/documents/folder-menu";
+import { studioBook } from "@/features/studio/copy/book-id";
+import { studioDocuments } from "@/features/studio/copy/documents-id";
+import type { StudioFolder } from "@/features/studio/storage/document-store";
+import { registration } from "./helpers";
 
 const NOW = Date.UTC(2026, 11, 5, 12, 0, 0);
 
@@ -75,5 +86,44 @@ describe("legacy projects feature flag (FB-0412-03)", () => {
     expect(parseFilters({ kategori: "lomba" }).category).toBe("lomba");
     expect(canAccess(["super-admin"], "editor")).toBe(true);
     expect(canAccess(["super-admin"], "juri")).toBe(true);
+  });
+
+  it("excludes legacy projects from CatalogHero counts and visible registrations", () => {
+    enableLegacyProjects(true);
+    const resolved = resolveProjects(projectFixtures, NOW);
+    const allCounts = catalogCounts(resolved, NOW);
+    const legacyProject = resolved.find((p) => isLegacyCategory(p.category))!;
+    const kelasProject = resolved.find((p) => p.category === "kelas")!;
+    const registrations: RegistrationMap = {
+      [legacyProject.slug]: registration(legacyProject.slug),
+      [kelasProject.slug]: registration(kelasProject.slug),
+    };
+
+    enableLegacyProjects(false);
+    const hiddenCounts = catalogCounts(resolved, NOW);
+    expect(hiddenCounts.open).toBeLessThan(allCounts.open);
+    expect(visibleRegistrationCount(resolved, registrations, NOW)).toBe(1);
+    expect(myProjects(resolved, registrations, []).map((r) => r.project.slug)).toEqual([
+      kelasProject.slug,
+    ]);
+  });
+
+  it("hides Send to Project on Studio book folders when disabled and restores it when enabled", () => {
+    const book: StudioFolder = { id: "book-1", name: "Novel", createdAt: NOW, kind: "book" };
+    const buildMenu = () =>
+      folderMenu({
+        folder: book,
+        t: studioDocuments,
+        book: studioBook,
+        words: 500,
+        onPending: () => {},
+        onTrashBook: () => {},
+      });
+
+    enableLegacyProjects(false);
+    expect(buildMenu().some((entry) => entry.id === "send")).toBe(false);
+
+    enableLegacyProjects(true);
+    expect(buildMenu().some((entry) => entry.id === "send")).toBe(true);
   });
 });
