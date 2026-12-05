@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Berita Acara Serah Terima (BAST) — RanahMenulis (RM-BAST-v1.0)</title>
+<style>
+@page {
+  size: A4 portrait;
+  margin: 15mm 16mm 16mm 16mm;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.5;
+  color: #171B22;
+  margin: 0 auto;
+  max-width: 820px;
+  padding: 20px 24px;
+  background: #ffffff;
+}
+.doc-title {
+  border-bottom: 3px solid #0D0F13;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.doc-kicker {
+  margin: 0 0 4px 0;
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3D5F82;
+}
+h1 {
+  font-size: 16.5pt;
+  margin: 0 0 4px 0;
+  color: #0D0F13;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.doc-subtitle {
+  margin: 0;
+  color: #53657A;
+  font-weight: 600;
+  font-size: 9pt;
+}
+h2 {
+  font-size: 11.5pt;
+  color: #0D0F13;
+  border-bottom: 1.5px solid #3D5F82;
+  padding-bottom: 3px;
+  margin: 18px 0 8px 0;
+  break-after: avoid;
+}
+h2.page-break {
+  break-before: page;
+}
+h3 {
+  font-size: 10pt;
+  color: #242C36;
+  margin: 14px 0 6px 0;
+  break-after: avoid;
+}
+p, li { margin: 4px 0; }
+ul, ol { margin: 4px 0 8px 0; padding-left: 20px; }
+hr { border: 0; border-top: 1px solid #D5DCE4; margin: 14px 0; }
+a { color: #2D5378; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 8.3pt;
+  background: #F1F4F8;
+  border: 1px solid #E2E8F0;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.note-box {
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-left: 3.5px solid #3D5F82;
+  padding: 8px 11px;
+  margin: 8px 0 12px 0;
+  font-size: 8.8pt;
+  color: #242C36;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 6px 0 12px 0;
+  font-size: 8.6pt;
+  table-layout: fixed;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th {
+  background: #171B22;
+  color: #F3F6F9;
+  text-align: left;
+  font-weight: 600;
+  padding: 6px 8px;
+  border: 1px solid #242C36;
+  vertical-align: top;
+}
+td {
+  border: 1px solid #CBD5E1;
+  padding: 6px 8px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+tbody tr:nth-child(even) { background: #F8FAFC; }
+.info-table td:first-child { width: 28%; font-weight: 600; background: #F1F5F9; }
+.party-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0 10px 0;
+}
+.party-card {
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.party-card-header {
+  background: #171B22;
+  color: #F3F6F9;
+  padding: 6px 10px;
+  font-size: 8.8pt;
+  font-weight: 600;
+}
+.party-card table {
+  margin: 0;
+  font-size: 8.4pt;
+}
+.party-card td {
+  border-left: 0;
+  border-right: 0;
+}
+.party-card tr:last-child td { border-bottom: 0; }
+.party-card td:first-child { width: 34%; font-weight: 600; background: #F8FAFC; }
+.deliv-table th:nth-child(1), .deliv-table td:nth-child(1) { width: 5%; text-align: center; font-weight: 600; }
+.deliv-table th:nth-child(2), .deliv-table td:nth-child(2) { width: 17%; font-weight: 600; }
+.deliv-table th:nth-child(3), .deliv-table td:nth-child(3) { width: 45%; }
+.deliv-table th:nth-child(4), .deliv-table td:nth-child(4) { width: 22%; font-size: 8pt; }
+.deliv-table th:nth-child(5), .deliv-table td:nth-child(5) { width: 11%; text-align: center; }
+.access-table th:nth-child(1), .access-table td:nth-child(1) { width: 6%; text-align: center; font-weight: 600; }
+.access-table th:nth-child(2), .access-table td:nth-child(2) { width: 21%; font-weight: 600; }
+.access-table th:nth-child(3), .access-table td:nth-child(3) { width: 35%; }
+.access-table th:nth-child(4), .access-table td:nth-child(4) { width: 18%; }
+.access-table th:nth-child(5), .access-table td:nth-child(5) { width: 20%; }
+.followup-table th:nth-child(1), .followup-table td:nth-child(1) { width: 6%; text-align: center; font-weight: 600; }
+.followup-table th:nth-child(2), .followup-table td:nth-child(2) { width: 22%; font-weight: 600; }
+.followup-table th:nth-child(3), .followup-table td:nth-child(3) { width: 34%; }
+.followup-table th:nth-child(4), .followup-table td:nth-child(4) { width: 38%; }
+.minor-table th:nth-child(1), .minor-table td:nth-child(1) { width: 12%; font-weight: 600; text-align: center; }
+.minor-table th:nth-child(2), .minor-table td:nth-child(2) { width: 18%; }
+.minor-table th:nth-child(3), .minor-table td:nth-child(3) { width: 38%; }
+.minor-table th:nth-child(4), .minor-table td:nth-child(4) { width: 18%; }
+.minor-table th:nth-child(5), .minor-table td:nth-child(5) { width: 14%; text-align: center; }
+.signoff-table th:nth-child(1), .signoff-table td:nth-child(1) { width: 22%; font-weight: 600; }
+.signoff-table th:nth-child(2), .signoff-table td:nth-child(2) { width: 22%; }
+.signoff-table th:nth-child(3), .signoff-table td:nth-child(3) { width: 20%; }
+.signoff-table th:nth-child(4), .signoff-table td:nth-child(4) { width: 22%; }
+.signoff-table th:nth-child(5), .signoff-table td:nth-child(5) { width: 14%; }
+.signoff-table tbody td { height: 64px; }
+@media print {
+  body { max-width: none; padding: 0; }
+}
+@media (max-width: 680px) {
+  .party-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="doc-title">
+  <p class="doc-kicker">RanahMenulis · Dokumen Serah Terima Resmi</p>
+  <h1>Berita Acara Serah Terima (BAST) Pekerjaan — Aplikasi RanahMenulis</h1>
+  <p class="doc-subtitle">No. 001/BAST/RM/XII/2026 · Kode: RM-BAST-v1.0 · Yogyakarta, 5 Desember 2026</p>
+</div>
+
+<h2>1. Kontrol &amp; Identitas Dokumen</h2>
+<table class="info-table">
+  <thead>
+    <tr><th>Atribut</th><th>Keterangan</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Nomor Dokumen</td><td><code>001/BAST/RM/XII/2026</code></td></tr>
+    <tr><td>Kode / Versi Dokumen</td><td><code>RM-BAST-v1.0</code> (Versi 1.0)</td></tr>
+    <tr><td>Tanggal Serah Terima</td><td>Sabtu, 5 Desember 2026</td></tr>
+    <tr><td>Nama Proyek</td><td>RanahMenulis — Ekosistem Digital Penulis, Komunitas Literasi &amp; Penerbitan Buku</td></tr>
+    <tr><td>Alamat Produksi</td><td><a href="https://www.ranahmenulis.com" target="_blank" rel="noopener">https://www.ranahmenulis.com</a> (cermin Vercel: <a href="https://ranah-menulis.vercel.app" target="_blank" rel="noopener">https://ranah-menulis.vercel.app</a>)</td></tr>
+    <tr><td>Dokumen Acuan</td><td>Keputusan Client (<code>catatan-keputusan-client.md</code>), PRD v0.2, MVP Scope, dan UAT <code>RM-UAT-v1.0</code></td></tr>
+    <tr><td>Dasar Kontrak / SPK</td><td>Kesepakatan Pengerjaan &amp; Pembayaran Uang Muka (DP) QRIS BCA Syariah tanggal <strong>13 November 2026</strong> kepada <strong>Beyond Studio</strong> (No. Ref. <code>BCA090873095</code>, nominal Rp1.000.000,00; tanggal mulai pengerjaan: <strong>13 November 2026</strong>)</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Identitas Para Pihak</h2>
+<p>Pada hari ini, <strong>Sabtu</strong>, tanggal <strong>5</strong>, bulan <strong>Desember</strong>, tahun <strong>2026</strong>, bertempat di <strong>Yogyakarta</strong>, kami yang bertanda tangan di bawah ini:</p>
+
+<div class="party-grid">
+  <div class="party-card">
+    <div class="party-card-header">PIHAK PERTAMA (Tim Pengembang / Penyedia Jasa)</div>
+    <table>
+      <tbody>
+        <tr><td>Nama Lengkap</td><td><strong>Aditya Imam Zuhdi</strong></td></tr>
+        <tr><td>Jabatan / Peran</td><td>Founder / Lead Developer</td></tr>
+        <tr><td>Instansi / Tim</td><td><strong>Beyond Studio</strong> <em>(Tim Pengembang RanahMenulis)</em></td></tr>
+        <tr><td>Lokasi / Kontak</td><td>Yogyakarta · <code>[Alamat Lengkap &amp; Email / No. Telepon]</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="party-card">
+    <div class="party-card-header">PIHAK KEDUA (Pemberi Kerja / Client)</div>
+    <table>
+      <tbody>
+        <tr><td>Nama Lengkap</td><td><strong>Feysal Wafiy</strong></td></tr>
+        <tr><td>Jabatan / Peran</td><td>Founder / Product Owner</td></tr>
+        <tr><td>Instansi / Entitas</td><td><strong>RanahMenulis</strong> <em>(DP atas nama Muhammad Agil Fahmi)</em></td></tr>
+        <tr><td>Alamat / Kontak</td><td><code>support@ranahmenulis.com</code> · <code>[Alamat Lengkap / No. Telepon]</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p>Kedua belah pihak secara bersama-sama menyatakan kesepakatan serah terima pekerjaan sebagaimana dirinci pada bagian-bagian di bawah ini.</p>
+
+<h2>3. Pernyataan Penyelesaian, Hasil UAT &amp; Serah Terima</h2>
+<ol>
+  <li><strong>PIHAK PERTAMA</strong> telah menyelesaikan pengembangan aplikasi web <strong>RanahMenulis (MVP)</strong> sejak tanggal <strong>13 November 2026</strong> beserta basis data, kode sumber, serta dokumentasi pengujian dan teknis sesuai kesepakatan ruang lingkup proyek.</li>
+  <li><strong>PIHAK KEDUA</strong> (beserta tim penguji) telah melaksanakan pengujian penerimaan pengguna (<em>User Acceptance Testing</em>) berdasarkan dokumen <code>RM-UAT-v1.0</code> (<code>docs/uat/uat-ranahmenulis.md</code>) yang mencakup <strong>95 kasus uji</strong> pada <strong>8 bagian pengujian</strong> (<code>UAT-ACC</code>, <code>UAT-HME</code>, <code>UAT-STD</code>, <code>UAT-COM</code>, <code>UAT-GRP</code>, <code>UAT-PRJ</code>, <code>UAT-ADM</code>, dan <code>UAT-SEC</code>).</li>
+  <li>Rekapitulasi dan keputusan hasil UAT yang menjadi dasar serah terima (termasuk pemutakhiran pengecualian modul <strong>Solo</strong>, <strong>Antologi</strong>, dan <strong>Lomba</strong> sesuai <code>FB-0412-03</code>):</li>
+</ol>
+
+<table class="info-table">
+  <thead>
+    <tr><th>Parameter Penerimaan UAT</th><th>Hasil</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Acuan Dokumen UAT</td><td><code>RM-UAT-v1.0</code> — Eksekusi &amp; Re-UAT Produksi: <strong>4 Desember 2026</strong> <em>(Pemutakhiran cakupan: 5 Desember 2026)</em></td></tr>
+    <tr><td>Rekapitulasi Kasus Uji (95 Kasus)</td><td><strong>Pass: 86 &nbsp;·&nbsp; Fail: 0 &nbsp;·&nbsp; Blocked: 0 &nbsp;·&nbsp; N/A: 9</strong> <em>(100% Pass pada 86 kasus aktif; 8 kasus Solo/Antologi/Lomba menjadi N/A per FB-0412-03 + 1 N/A QRIS otomatis)</em></td></tr>
+    <tr><td>Keputusan Akhir UAT</td><td>☐ <strong>Diterima (Accepted)</strong> &nbsp;&nbsp; ☑ <strong>Diterima dengan Catatan Minor (Accepted with Minor Notes)</strong></td></tr>
+    <tr><td>Catatan Persetujuan</td><td>Seluruh 6 temuan <code>Fail</code> non-Solo/Antologi/Lomba telah diperbaiki &amp; lulus re-UAT (<code>14aa449</code> + migrasi <code>0029</code>), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 3 catatan terbuka tercantum pada <strong>Bagian 6.3</strong>.</td></tr>
+  </tbody>
+</table>
+
+<p>Dengan ditandatanganinya Berita Acara Serah Terima ini, <strong>PIHAK PERTAMA</strong> menyerahkan seluruh hasil pekerjaan pada <strong>Bagian 4</strong> dan <strong>Bagian 5</strong> kepada <strong>PIHAK KEDUA</strong>, dan <strong>PIHAK KEDUA</strong> menerima hasil pekerjaan tersebut dalam kondisi baik dan berfungsi sesuai ruang lingkup MVP yang disepakati.</p>
+
+<h2>4. Rincian Hasil Pekerjaan (<em>Deliverables</em>) yang Diserahterimakan</h2>
+<table class="deliv-table">
+  <thead>
+    <tr>
+      <th>No</th>
+      <th>Kategori Deliverable</th>
+      <th>Rincian &amp; Spesifikasi Teknis</th>
+      <th>Lokasi / Referensi</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Aplikasi Web Produksi (MVP)</td>
+      <td>
+        Aplikasi monolith <strong>Next.js 16</strong> (App Router, TypeScript) + <strong>Tailwind CSS v4</strong> + <strong>Supabase</strong>, mencakup:
+        <ul>
+          <li><strong>Autentikasi &amp; Legal:</strong> Landing, pemilih bahasa pertama (<code>ID</code>/<code>EN</code>), halaman <code>/pedoman-komunitas</code> &amp; <code>/syarat-ketentuan</code>, daftar/masuk email &amp; Google OAuth (kanonisasi origin <code>NEXT_PUBLIC_SITE_URL</code>), verifikasi, <code>/mulai</code>, <code>/pengaturan</code>, lapor masalah (tersinkron ke Supabase), dan hapus akun.</li>
+          <li><strong>Beranda &amp; Navigasi:</strong> Beranda 3 kolom, <em>Product Tour</em> (8 panduan), Pencarian Penulis (<code>Ctrl+K</code>), responsif desktop/ponsel (bottom bar mobile non-<code>fixed</code> dalam kontainer <code>h-dvh</code>), mode terang &amp; gelap, dwibahasa <code>ID</code>/<code>EN</code>.</li>
+          <li><strong>Ranah Studio &amp; Streak:</strong> Editor Tiptap rich text, tata letak per dokumen (A5, Times New Roman/Inter/Merriweather), Page Preview A5, Mode Fokus, sprint timer, riwayat versi 3 hari, ekspor PDF/DOCX, impor <code>.docx</code>, Buku &amp; urutan bab, arsip/sampah, sinkronisasi lintas perangkat, deteksi konflik 2 tab, Streak &amp; notifikasi target harian, serta Statistik menulis.</li>
+          <li><strong>Ranah Community &amp; Lingkar Menulis:</strong> Ruang Kata (tulis/edit 10 menit/hapus postingan maks. 1.500 karakter + 1 gambar), apresiasi, simpan, komentar/balasan/tombstone, lapor konten, Profil publik/privat + persetujuan follow, Tersimpan, Notifikasi, serta Lingkar Menulis (publik, privat, unlisted, Tantangan Admin RM, leaderboard otomatis, hubungkan naskah).</li>
+          <li><strong>Ranah Projects &amp; Pengelola:</strong> Katalog &amp; alur <em>end-to-end</em> untuk <strong>Kelas Menulis</strong>, pembayaran QRIS tahanan kursi 2 jam, serta dasbor <strong>Organizer</strong> (konfirmasi pembayaran lintas akun &amp; kurasi testimoni) dan <strong>Mentor</strong> <em>(kategori Antologi, Solo, &amp; Lomba dikecualikan per FB-0412-03)</em>.</li>
+          <li><strong>Panel Administrator &amp; Super Admin:</strong> Manajemen peran, penangguhan akun (UI &amp; RLS), moderasi laporan, kurasi, pengaturan tautan komunitas (kosong secara default), kelola lingkar, laporan masalah, dan audit log baca-saja.</li>
+        </ul>
+      </td>
+      <td><a href="https://www.ranahmenulis.com" target="_blank" rel="noopener">www.ranahmenulis.com</a><br><a href="https://ranah-menulis.vercel.app" target="_blank" rel="noopener">ranah-menulis.vercel.app</a></td>
+      <td>☐ Diterima</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Kode Sumber (<em>Source Code</em>)</td>
+      <td>
+        Repositori Git branch <code>main</code> (commit kode aplikasi <code>205df6c</code>; dokumentasi <code>ca02646</code>), meliputi:
+        <ul>
+          <li>Kode aplikasi <code>src/</code> dengan aturan kualitas (<code>ESLint</code>, <code>Prettier</code>, <code>TypeScript</code>).</li>
+          <li>Skrip bantu: <code>scripts/seed-test-accounts.mjs</code> &amp; <code>scripts/auth-email-check.mjs</code>.</li>
+          <li>Suite tes otomatis (<code>Vitest</code> unit/komponen &amp; tes RLS <code>tests/rls/</code>) serta CI (<code>.github/workflows/ci.yml</code>).</li>
+        </ul>
+      </td>
+      <td>Repositori Git (<code>main</code>)<br><a href="https://github.com/ranahmenulis/ranah-menulis" target="_blank" rel="noopener">github.com/ranahmenulis/ranah-menulis</a></td>
+      <td>☐ Diterima</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Basis Data &amp; Skema Supabase</td>
+      <td>
+        Proyek database <strong>Supabase</strong> terkelola melalui migrasi SQL berurutan <code>0001</code> s.d. <code>0029_block_suspended_writes.sql</code>, mencakup skema seluruh tabel inti, trigger penjaga integritas, RPC aman, view <code>public_profiles</code>, serta kebijakan <em>Row Level Security</em> (RLS) aktif pada seluruh tabel &amp; <em>Storage</em> (termasuk pemblokiran tulis akun tertangguh).
+      </td>
+      <td><code>supabase/migrations/</code> (<code>0001</code>–<code>0029</code>)<br>Project ID: <code>hejuhznagqeayrmautqh</code></td>
+      <td>☐ Diterima</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Dokumentasi Produk, Teknis &amp; Pengujian</td>
+      <td>
+        <ul>
+          <li><strong>Arsitektur &amp; Panduan Dev:</strong> <code>README.md</code>, <code>CLAUDE.md</code>, <code>DESIGN.md</code>, <code>docs/arsitektur-fitur.md</code>.</li>
+          <li><strong>Produk &amp; Keputusan:</strong> <code>docs/catatan-keputusan-client.md</code>, <code>docs/prd/</code> (PRD v0.2), <code>docs/produk/</code>.</li>
+          <li><strong>Panduan Uji &amp; UAT:</strong> <code>docs/panduan-uji/</code> (<code>.md</code>, <code>.html</code>, <code>.pdf</code>), <code>/panduan-uji.html</code>, <code>docs/uat/uat-ranahmenulis.{md,html,pdf,xlsx}</code>, dan <code>docs/uat/hasil-bagian-*.tsv</code>.</li>
+          <li><strong>BAST &amp; Tracker:</strong> <code>docs/bast/bast-ranahmenulis.{md,html,pdf,docx}</code>, <code>docs/catatan-development-fe.md</code>, <code>-be.md</code>, dan <code>docs/monitoring-feedback.csv</code>.</li>
+        </ul>
+      </td>
+      <td>Direktori <code>docs/</code> di repositori</td>
+      <td>☐ Diterima</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. Serah Terima Akses, Akun &amp; Konfigurasi Infrastruktur</h2>
+<div class="note-box">
+  <strong>Catatan Keamanan:</strong> Dokumen ini tidak mencantumkan nilai kunci rahasia, kata sandi, atau isi berkas <code>.env</code>. Seluruh kredensial, token, dan proses alih kepemilikan akun diserahkan secara terpisah melalui saluran privat yang aman.
+</div>
+<table class="access-table">
+  <thead>
+    <tr>
+      <th>No</th>
+      <th>Layanan / Aset</th>
+      <th>Ruang Lingkup Akses &amp; Pengelolaan</th>
+      <th>Status Serah Terima</th>
+      <th>Keterangan / PIC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Repositori GitHub</td>
+      <td>Hak akses Admin / Owner repositori <code>ranahmenulis/ranah-menulis</code></td>
+      <td>☐ Diserahkan<br>☐ Tetap Bersama</td>
+      <td>Akun GitHub <code>ranahmenulis</code> / Client</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Hosting Vercel &amp; Domain</td>
+      <td>Akses proyek Vercel produksi, pengaturan domain <code>www.ranahmenulis.com</code>, serta env produksi (termasuk <code>GOOGLE_*</code>, <code>NEXT_PUBLIC_SITE_URL</code>)</td>
+      <td>☐ Diserahkan<br>☐ Tetap Bersama</td>
+      <td>Tim Vercel <code>ranahmenulis</code> / Client</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Supabase (Database, Auth, Storage)</td>
+      <td>Hak akses Owner / Admin pada proyek <code>hejuhznagqeayrmautqh</code> &amp; penetapan Super Admin awal</td>
+      <td>☐ Diserahkan<br>☐ Tetap Bersama</td>
+      <td>Akun Supabase Client</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>VPS &amp; Gateway QRIS (<code>ranah-pay</code>)</td>
+      <td>Instans PaymentGT (<code>/home/ubuntu/ranah-pay</code>, Caddy <code>ranah-pay.43-156-115-161.sslip.io</code>) &amp; env <code>PAYMENTGT_*</code></td>
+      <td>☐ Diserahkan<br>☑ Menunggu Client</td>
+      <td>Membutuhkan <code>session.json</code> Shopee client untuk aktivasi</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Google Cloud Console (OAuth)</td>
+      <td>Konfigurasi <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, &amp; redirect URI <code>https://www.ranahmenulis.com/api/auth/google/callback</code></td>
+      <td>☐ Diserahkan<br>☑ Sudah Aktif / Tetap Bersama</td>
+      <td>Env Vercel &amp; Authorized Redirect URIs Console sudah aktif (<code>FB-0412-01</code>)</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Layanan Email (Resend / SMTP)</td>
+      <td>Pengisian <code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code>, &amp; Custom SMTP di Supabase Dashboard</td>
+      <td>☐ Diserahkan<br>☑ Menunggu Client</td>
+      <td>Menunggu verifikasi DNS domain di Resend</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Akun Peran Contoh &amp; Tracker</td>
+      <td>7 akun uji (<code>seed-*@seed.ranahmenulis.test</code>) &amp; akses Google Sheets <em>Monitoring Feedback &amp; UAT</em></td>
+      <td>☑ Diserahkan<br>☐ Tidak Berlaku</td>
+      <td>Seluruh data uji seed telah dibersihkan (5 Desember 2026); 7 akun seed disimpan kosong/bersih (bisa dihapus via <code>--cleanup</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6. Batasan Ruang Lingkup (<em>Out-of-Scope</em>) &amp; Tindak Lanjut Terbuka</h2>
+<h3>6.1 Butir di Luar Cakupan MVP (Tidak Termasuk Serah Terima Tahap Ini)</h3>
+<p>Sesuai dokumen keputusan client (<code>catatan-keputusan-client.md</code>), <code>MVP Scope</code>, <code>RM-UAT-v1.0</code>, serta pemutakhiran cakupan <code>FB-0412-03</code>, butir berikut berada di luar serah terima MVP tahap ini:</p>
+<ol>
+  <li><strong>Event Umum</strong> (<code>/event</code>) — sengaja disembunyikan dengan tampilan status <em>Segera hadir</em>.</li>
+  <li><strong>Modul Marketplace</strong> — dijadwalkan untuk fase pengembangan pasca-MVP.</li>
+  <li><strong>Fitur AI di dalam Aplikasi</strong> — tidak dibangun sesuai keputusan client.</li>
+  <li><strong>Modul Solo, Antologi, dan Lomba (<code>FB-0412-03</code>)</strong> — dikecualikan dari cakupan UAT (<code>N/A</code>) sesuai keputusan client untuk dihapus dan digantikan menjadi <strong>Writing Challenge</strong> serta <strong>Writing Class</strong>.</li>
+  <li><strong>Pengembangan Fase 2 Lainnya</strong> — pembayaran mata uang Ringgit (<code>MYR</code>), pengembalian dana otomatis, sertifikat kelas, catatan riset/profil tokoh, penamaan ulang <em>"Roast My Writing"</em> (menunggu keputusan nama pengganti dari client), serta pengemasan aplikasi native Play Store / App Store.</li>
+</ol>
+
+<h3>6.2 Hal yang Menunggu Tindak Lanjut / Aktivasi Client di Produksi</h3>
+<table class="followup-table">
+  <thead>
+    <tr>
+      <th>No</th>
+      <th>Item</th>
+      <th>Kondisi Saat Serah Terima</th>
+      <th>Langkah Aktivasi oleh Client / Tim</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Sinkronisasi rilis &amp; pembersihan pasca-UAT</td>
+      <td>Branch <code>main</code> s.d. commit kode <code>205df6c</code> / dokumen <code>ca02646</code>, migrasi <code>0001</code>–<code>0029</code> di Supabase produksi, &amp; deploy Vercel <code>www.ranahmenulis.com</code> sudah aktif; data uji seed telah dibersihkan</td>
+      <td>Rilis &amp; pembersihan database produksi sudah selesai; siap dipakai pengguna nyata</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Login Google Langsung (<code>FB-0312-18</code>, <code>FB-0412-01</code>)</td>
+      <td>Sudah aktif di Vercel (<code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, <code>NEXT_PUBLIC_SITE_URL</code>), URI callback terdaftar di Google Cloud Console, &amp; origin apex/alias otomatis dikanonisasi</td>
+      <td>Sudah siap digunakan pada <code>https://www.ranahmenulis.com/masuk</code> dan <code>/daftar</code></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Gateway QRIS Mandiri (<code>ranah-pay</code>)</td>
+      <td>Tanpa <code>PAYMENTGT_*</code>, layar <code>/bayar</code> menampilkan QR contoh berlabel dan pembayaran diverifikasi manual oleh Organizer</td>
+      <td>Client menyiapkan <code>session.json</code> Shopee lewat <code>tokensession.exe</code>, aktifkan kontainer VPS, uji nominal Rp1.000, dan isi <code>PAYMENTGT_*</code> di Vercel</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Email Transaksional Mandiri (Resend)</td>
+      <td>Memakai email bawaan Supabase (kuota terbatas)</td>
+      <td>Verifikasi domain pada Resend, lalu isi <code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code>, dan Custom SMTP di Supabase Dashboard</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Naskah Final Terms of Service &amp; Butir <code>[usulan]</code></td>
+      <td><code>/syarat-ketentuan</code> memuat draf awal; beberapa batas (mis. batas dokumen akun gratis, <code>FILE_MAX_BYTES</code> 10 MB) masih bersifat sementara</td>
+      <td>Client menyerahkan naskah hukum final Terms of Service dan mengonfirmasi angka batas produk yang diinginkan</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>6.3 Daftar Catatan Minor &amp; Tindak Lanjut Pasca-UAT (<em>Open Items</em>)</h3>
+<table class="minor-table">
+  <thead>
+    <tr>
+      <th>ID Catatan</th>
+      <th>Referensi UAT / Modul</th>
+      <th>Deskripsi Tindak Lanjut</th>
+      <th>Penanggung Jawab</th>
+      <th>Target Selesai</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>NOTE-01</code></td>
+      <td><code>UAT-HME-05</code> (<code>FB-UAT-01</code>)</td>
+      <td>Pencarian penulis di <code>/beranda</code> menghapus karakter <code>_</code> pada username (keparahan Rendah; dapat diperbaiki dalam kuota perbaikan kecil masa garansi)</td>
+      <td>Beyond Studio</td>
+      <td>Dalam masa garansi</td>
+    </tr>
+    <tr>
+      <td><code>NOTE-02</code></td>
+      <td><code>FB-0412-02</code> (Mobile UI)</td>
+      <td>Rombak layout mobile non-<code>fixed</code> (<code>h-dvh</code>) sudah live (<code>205df6c</code>) dan lolos Playwright <code>390×844</code>; menunggu konfirmasi uji fisik Chrome iPhone 26</td>
+      <td>Client &amp; Beyond Studio</td>
+      <td>Konfirmasi pasca-rilis</td>
+    </tr>
+    <tr>
+      <td><code>NOTE-03</code></td>
+      <td><code>FB-0412-03</code> (Projects PRD)</td>
+      <td>Penggantian Solo, Antologi, &amp; Lomba menjadi <strong>Writing Challenge</strong> dan <strong>Writing Class</strong> sesuai 2 PRD di Google Drive (ditindaklanjuti terpisah / kuota revisi besar)</td>
+      <td>Beyond Studio &amp; Client</td>
+      <td>Sesuai jadwal kerja lanjutan</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>7. Masa Garansi / Pemeliharaan (<em>Warranty Period</em>)</h2>
+<ol>
+  <li><strong>PIHAK PERTAMA</strong> memberikan masa garansi dan pemeliharaan selama <strong>6 (enam) bulan kalender</strong> terhitung sejak tanggal penandatanganan Berita Acara Serah Terima ini (<strong>5 Desember 2026 s.d. 5 Juni 2027</strong>).</li>
+  <li>Ruang lingkup layanan selama masa garansi mencakup:
+    <ul>
+      <li><strong>Perbaikan kecil &amp; perbaikan cacat (<em>bug fixing</em>) tanpa batas (<em>unlimited</em>):</strong> penanganan <em>bug/error</em> fungsional, penyesuaian tampilan minor, serta stabilisasi pada fitur-fitur yang termasuk dalam <strong>Bagian 4</strong> dan telah didefinisikan pada dokumen <code>RM-UAT-v1.0</code>.</li>
+      <li><strong>Maksimal 3 (tiga) kali revisi besar:</strong> penyesuaian alur utama, restrukturisasi modul, atau perubahan fitur berskala besar yang disepakati bersama oleh kedua belah pihak dalam periode garansi (perubahan di luar kuota 3x revisi besar dapat diatur melalui kesepakatan kerja terpisah).</li>
+    </ul>
+  </li>
+  <li>Garansi <strong>tidak mencakup</strong> gangguan yang disebabkan oleh layanan pihak ketiga (Vercel, Supabase, Google OAuth, PaymentGT/Shopee, Resend, penyedia domain/DNS) atau perubahan konfigurasi/kode yang dilakukan di luar sepengetahuan <strong>PIHAK PERTAMA</strong>.</li>
+</ol>
+
+<h2>8. Penutup &amp; Lembar Pengesahan (<em>Sign-Off</em>)</h2>
+<p>Demikian Berita Acara Serah Terima (BAST) ini dibuat dengan sebenar-benarnya dalam rangkap <strong>2 (dua)</strong> yang masing-masing mempunyai kekuatan hukum yang sama, untuk dipergunakan sebagaimana mestinya oleh <strong>PIHAK PERTAMA</strong> dan <strong>PIHAK KEDUA</strong>.</p>
+
+<table class="signoff-table">
+  <thead>
+    <tr>
+      <th>Peran</th>
+      <th>Nama Lengkap</th>
+      <th>Jabatan / Pihak</th>
+      <th>Tanda Tangan &amp; Meterai</th>
+      <th>Tanggal</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PIHAK PERTAMA<br><span style="font-weight:400;color:#53657A;">(Yang Menyerahkan)</span></td>
+      <td><strong>Aditya Imam Zuhdi</strong></td>
+      <td>Founder / Lead Developer<br>Beyond Studio</td>
+      <td></td>
+      <td>5 Desember 2026</td>
+    </tr>
+    <tr>
+      <td>PIHAK KEDUA<br><span style="font-weight:400;color:#53657A;">(Yang Menerima)</span></td>
+      <td><strong>Feysal Wafiy</strong></td>
+      <td>Founder / Product Owner<br>RanahMenulis</td>
+      <td></td>
+      <td>5 Desember 2026</td>
+    </tr>
+    <tr>
+      <td>Saksi / QA<br><span style="font-weight:400;color:#53657A;">(Opsional)</span></td>
+      <td></td>
+      <td>Tim QA / Saksi</td>
+      <td></td>
+      <td>5 Desember 2026</td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>

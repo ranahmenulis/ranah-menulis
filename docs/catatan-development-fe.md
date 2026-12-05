@@ -33,7 +33,7 @@ Saat diminta memeriksa/mengambil feedback baru dari WhatsApp, ikuti langkah waji
 - **Hook git:** `pre-commit` = lint-staged; `pre-push` = `typecheck` saja. Tes penuh lewat `npm run check` dan CI.
 - **Panduan uji:** `docs/panduan-uji/panduan-uji-pengguna.md` (juga `.html`, `.pdf`), versi web `/panduan-uji.html`. Perbarui bila alur atau nama tombol berubah.
 - **Dokumen UAT formal:** `docs/uat/uat-ranahmenulis.md` (`.html`, `.pdf`, `.xlsx`), 95 kasus uji untuk `https://www.ranahmenulis.com`, mencakup pembaruan s.d. `FB-0312-21` dan `RM-26`.
-- **Dokumen BAST formal:** `docs/bast/bast-ranahmenulis.md` (`.html`, `.pdf`, `.docx`), berita acara serah terima lengkap pasca-UAT (`RM-BAST-v1.0`) dengan placeholder siap isi.
+- **Dokumen BAST formal:** `docs/bast/bast-ranahmenulis.md` (`.html`, `.pdf`, `.docx`), berita acara serah terima lengkap pasca-UAT (`001/BAST/RM/XII/2026` / `RM-BAST-v1.0`, Yogyakarta, 5 Desember 2026 — Aditya Imam Zuhdi / Beyond Studio ke Feysal Wafiy / RanahMenulis, garansi 6 bulan 3x revisi besar & unlimited perbaikan kecil).
 
 ## 2. Sudah selesai (ringkas)
 
