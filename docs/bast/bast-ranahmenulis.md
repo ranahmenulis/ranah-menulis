@@ -25,7 +25,8 @@ Pada hari ini, **Sabtu**, tanggal **5**, bulan **Desember**, tahun **2026**, ber
 | **Nama Lengkap** | Aditya Imam Zuhdi |
 | **Jabatan / Peran** | Founder / Lead Developer |
 | **Instansi / Tim** | Beyond Studio *(Tim Pengembang RanahMenulis)* |
-| **Lokasi / Kontak** | Yogyakarta · `[Alamat Lengkap & Email / No. Telepon]` |
+| **Alamat** | Jl. Kusuma No.IV / 616, Baciro, Kec. Gondokusuman, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55225 |
+| **Nomor Telepon** | `081927070239` |
 
 *Selanjutnya disebut sebagai **PIHAK PERTAMA**.*
 
@@ -33,10 +34,10 @@ Pada hari ini, **Sabtu**, tanggal **5**, bulan **Desember**, tahun **2026**, ber
 
 | Atribut | Keterangan |
 | --- | --- |
-| **Nama Lengkap** | Feysal Wafiy |
-| **Jabatan / Peran** | Founder / Product Owner |
+| **Nama Lengkap** | Feysal Wafiy & Agile Fahmi |
+| **Jabatan / Peran** | Founder / Product Owner & Perwakilan RanahMenulis |
 | **Instansi / Entitas** | RanahMenulis *(pembayaran DP tercatat atas nama Muhammad Agil Fahmi)* |
-| **Alamat / Kontak** | `support@ranahmenulis.com` · `[Alamat Lengkap / No. Telepon]` |
+| **Kontak** | Feysal Wafiy (`+971 54 218 7975`) · Agile Fahmi (`+62 898-1543-434`) · `support@ranahmenulis.com` |
 
 *Selanjutnya disebut sebagai **PIHAK KEDUA**.*
 
@@ -53,7 +54,7 @@ Pada hari ini, **Sabtu**, tanggal **5**, bulan **Desember**, tahun **2026**, ber
 | **Acuan Dokumen UAT** | `RM-UAT-v1.0` — Eksekusi & Re-UAT Produksi: **4 Desember 2026** *(Pemutakhiran cakupan: 5 Desember 2026)* |
 | **Rekapitulasi Kasus Uji (95 Kasus)** | **Pass: 86 · Fail: 0 · Blocked: 0 · N/A: 9** *(100% Pass pada 86 kasus aktif; 8 kasus Solo/Antologi/Lomba menjadi `N/A` sesuai `FB-0412-03` + 1 kasus `N/A` QRIS otomatis opsional)* |
 | **Keputusan Akhir UAT** | ☐ **Diterima (Accepted)** · ☑ **Diterima dengan Catatan Minor (Accepted with Minor Notes)** |
-| **Catatan Persetujuan** | Seluruh 6 temuan `Fail` non-Solo/Antologi/Lomba telah diperbaiki & lulus re-UAT (`14aa449` + migrasi `0029`), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 3 butir catatan minor/lanjutan tercatat pada **Bagian 6.3**. |
+| **Catatan Persetujuan** | Seluruh 6 temuan `Fail` non-Solo/Antologi/Lomba telah diperbaiki & lulus re-UAT (`14aa449` + migrasi `0029`), seluruh feedback WA s.d. `FB-0412-06` selesai (`0f24f1f` + migrasi `0030`), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 3 butir catatan minor/lanjutan tercatat pada **Bagian 6.3**. |
 
 4. Dengan ditandatanganinya Berita Acara Serah Terima ini, **PIHAK PERTAMA** menyerahkan seluruh hasil pekerjaan sebagaimana tercantum pada **Bagian 4** dan **Bagian 5** kepada **PIHAK KEDUA**, dan **PIHAK KEDUA** menerima hasil pekerjaan tersebut dalam kondisi baik dan berfungsi sesuai ruang lingkup MVP yang disepakati.
 
@@ -63,9 +64,9 @@ Pada hari ini, **Sabtu**, tanggal **5**, bulan **Desember**, tahun **2026**, ber
 
 | No | Kategori Deliverable | Rincian & Spesifikasi Teknis | Lokasi / Referensi | Status |
 | :---: | --- | --- | --- | :---: |
-| **1** | **Aplikasi Web Produksi (MVP)** | Aplikasi monolith **Next.js 16** (App Router, TypeScript) + **Tailwind CSS v4** + **Supabase**, mencakup:<br>• **Autentikasi & Legal:** Landing, pemilih bahasa pertama (`ID`/`EN`), halaman `/pedoman-komunitas` & `/syarat-ketentuan`, daftar/masuk email & Google OAuth (dengan kanonisasi origin `NEXT_PUBLIC_SITE_URL`), verifikasi, `/mulai`, `/pengaturan`, lapor masalah (tersinkron ke Supabase), dan hapus akun.<br>• **Beranda & Navigasi:** Beranda 3 kolom, *Product Tour* (8 panduan), Pencarian Penulis (`Ctrl+K`), responsif desktop/ponsel (bottom bar mobile non-`fixed` dalam kontainer `h-dvh`), mode terang & gelap, dwibahasa `ID`/`EN`.<br>• **Ranah Studio & Streak:** Editor Tiptap rich text, tata letak per dokumen (A5, Times New Roman/Inter/Merriweather), Page Preview A5, Mode Fokus, sprint timer, riwayat versi 3 hari, ekspor PDF/DOCX, impor `.docx`, Buku & urutan bab, arsip/sampah, sinkronisasi lintas perangkat, deteksi konflik 2 tab, Streak & notifikasi target harian, serta Statistik menulis.<br>• **Ranah Community & Lingkar Menulis:** Ruang Kata (tulis/edit 10 menit/hapus postingan maks. 1.500 karakter + 1 gambar), apresiasi, simpan, komentar/balasan/tombstone, lapor konten, Profil publik/privat + persetujuan follow, Tersimpan, Notifikasi, serta Lingkar Menulis (publik, privat, unlisted, Tantangan Admin RM, leaderboard otomatis, hubungkan naskah).<br>• **Ranah Projects & Pengelola:** Katalog & alur *end-to-end* untuk **Kelas Menulis**, pembayaran QRIS tahanan kursi 2 jam, serta dasbor **Organizer** (konfirmasi pembayaran lintas akun & kurasi testimoni) dan **Mentor** *(kategori Antologi, Solo, & Lomba dikecualikan per `FB-0412-03`)*.<br>• **Panel Administrator & Super Admin:** Manajemen peran, penangguhan akun (UI & RLS), moderasi laporan, kurasi, pengaturan tautan komunitas (kosong secara default), kelola lingkar, laporan masalah, dan audit log baca-saja. | Produksi: <https://www.ranahmenulis.com><br>Cermin: <https://ranah-menulis.vercel.app> | ☐ Diterima |
-| **2** | **Kode Sumber (*Source Code*)** | Repositori Git branch `main` (commit kode aplikasi **`205df6c`**, dokumentasi **`ca02646`**), meliputi:<br>• Kode aplikasi `src/` dengan batas struktur & aturan kualitas (`ESLint`, `Prettier`, `TypeScript`).<br>• Skrip bantu: `scripts/seed-test-accounts.mjs` & `scripts/auth-email-check.mjs`.<br>• Suite pengujian otomatis (`Vitest` unit/komponen & tes RLS `tests/rls/`).<br>• Pipeline CI (`.github/workflows/ci.yml`). | Repositori Git (`main`)<br><https://github.com/ranahmenulis/ranah-menulis> | ☐ Diterima |
-| **3** | **Basis Data & Skema Supabase** | Proyek database **Supabase** terkelola melalui migrasi SQL berurutan **`0001` s.d. `0029_block_suspended_writes.sql`**, mencakup:<br>• Skema seluruh tabel inti, trigger penjaga integritas, RPC aman, dan view publik (`public_profiles`).<br>• Kebijakan *Row Level Security* (RLS) aktif pada seluruh tabel & penyimpanan (*Storage*), termasuk pemblokiran penulisan untuk akun tertangguh (`0029`). | `supabase/migrations/` (`0001`–`0029`)<br>Project ID: `hejuhznagqeayrmautqh` | ☐ Diterima |
+| **1** | **Aplikasi Web Produksi (MVP)** | Aplikasi monolith **Next.js 16** (App Router, TypeScript) + **Tailwind CSS v4** + **Supabase**, mencakup:<br>• **Autentikasi & Legal:** Landing, pemilih bahasa pertama (`ID`/`EN`), halaman `/pedoman-komunitas` & `/syarat-ketentuan`, daftar/masuk email & Google OAuth (dengan kanonisasi origin `NEXT_PUBLIC_SITE_URL`), verifikasi, `/mulai`, `/pengaturan`, lapor masalah (tersinkron ke Supabase), dan hapus akun.<br>• **Beranda & Navigasi:** Beranda 3 kolom, *Product Tour* (8 panduan), Pencarian Penulis (`Ctrl+K`), responsif desktop/ponsel (bottom bar mobile non-`fixed` dalam kontainer `h-dvh`), mode terang & gelap, dwibahasa `ID`/`EN`.<br>• **Ranah Studio & Streak:** Editor Tiptap rich text, tata letak per dokumen (A5, Times New Roman/Inter/Merriweather), Page Preview A5, Mode Fokus, sprint timer, riwayat versi 3 hari, ekspor PDF/DOCX, impor `.docx`, Buku & urutan bab, arsip/sampah, sinkronisasi lintas perangkat, deteksi konflik 2 tab, Streak & notifikasi target harian, serta Statistik menulis.<br>• **Ranah Community & Lingkar Menulis:** Ruang Kata (tulis/edit 10 menit/hapus postingan maks. 2.000 karakter + 1 gambar, isolasi draf per penulis), apresiasi, simpan, komentar/balasan/tombstone, lapor konten, Profil publik/privat + persetujuan follow, Tersimpan, Notifikasi, serta Lingkar Menulis (publik, privat, unlisted, Tantangan Admin RM, leaderboard otomatis, hubungkan naskah).<br>• **Ranah Projects & Pengelola:** Katalog & alur *end-to-end* untuk **Kelas Menulis**, pembayaran QRIS tahanan kursi 2 jam, serta dasbor **Organizer** (konfirmasi pembayaran lintas akun & kurasi testimoni) dan **Mentor** *(kategori Antologi, Solo, & Lomba dikecualikan per `FB-0412-03`)*.<br>• **Panel Administrator & Super Admin:** Manajemen peran, penangguhan akun (UI & RLS), moderasi laporan, kurasi, pengaturan tautan komunitas (kosong secara default), kelola lingkar, laporan masalah, dan audit log baca-saja. | Produksi: <https://www.ranahmenulis.com><br>Cermin: <https://ranah-menulis.vercel.app> | ☐ Diterima |
+| **2** | **Kode Sumber (*Source Code*)** | Repositori Git branch `main` (commit kode aplikasi **`0f24f1f`**), meliputi:<br>• Kode aplikasi `src/` dengan batas struktur & aturan kualitas (`ESLint`, `Prettier`, `TypeScript`).<br>• Skrip bantu: `scripts/seed-test-accounts.mjs` & `scripts/auth-email-check.mjs`.<br>• Suite pengujian otomatis (`Vitest` unit/komponen & tes RLS `tests/rls/`).<br>• Pipeline CI (`.github/workflows/ci.yml`). | Repositori Git (`main`)<br><https://github.com/ranahmenulis/ranah-menulis> | ☐ Diterima |
+| **3** | **Basis Data & Skema Supabase** | Proyek database **Supabase** terkelola melalui migrasi SQL berurutan **`0001` s.d. `0030_community_drafts_owner_only.sql`**, mencakup:<br>• Skema seluruh tabel inti, trigger penjaga integritas, RPC aman, dan view publik (`public_profiles`).<br>• Kebijakan *Row Level Security* (RLS) aktif pada seluruh tabel & penyimpanan (*Storage*), termasuk pemblokiran penulisan untuk akun tertangguh (`0029`) dan isolasi draf postingan per pemilik (`0030`). | `supabase/migrations/` (`0001`–`0030`)<br>Project ID: `hejuhznagqeayrmautqh` | ☐ Diterima |
 | **4** | **Dokumentasi Produk, Teknis & Pengujian** | Paket dokumentasi lengkap di dalam repositori:<br>• **Arsitektur & Panduan Dev:** `README.md`, `CLAUDE.md`, `DESIGN.md`, `docs/arsitektur-fitur.md`.<br>• **Produk & Keputusan:** `docs/catatan-keputusan-client.md`, `docs/prd/` (PRD v0.2), `docs/produk/` (PRD Ringkas, MVP Scope, Brief Desain, Copy Landing).<br>• **Panduan Uji:** `docs/panduan-uji/` (`.md`, `.html`, `.pdf`) & `/panduan-uji.html`.<br>• **UAT Formal:** `docs/uat/uat-ranahmenulis.{md,html,pdf,xlsx}` & `docs/uat/hasil-bagian-*.tsv` (`RM-UAT-v1.0`).<br>• **BAST Formal:** `docs/bast/bast-ranahmenulis.{md,html,pdf,docx}` (`RM-BAST-v1.0`).<br>• **Catatan Dev & Feedback:** `docs/catatan-development-fe.md`, `docs/catatan-development-be.md`, `docs/monitoring-feedback.csv`. | Direktori `docs/` di repositori | ☐ Diterima |
 
 ---
@@ -102,7 +103,7 @@ Sesuai dokumen keputusan client (`catatan-keputusan-client.md`), `MVP Scope`, `R
 
 | No | Item | Kondisi Saat Serah Terima | Langkah Aktivasi oleh Client / Tim |
 | :---: | --- | --- | --- |
-| **1** | **Sinkronisasi rilis & pembersihan pasca-UAT** | Branch `main` s.d. commit kode **`205df6c`** / dokumen **`ca02646`**, migrasi **`0001`–`0029`** di Supabase produksi, & deploy Vercel `www.ranahmenulis.com` sudah aktif; data uji seed telah dibersihkan | Rilis & pembersihan database produksi sudah selesai; siap dipakai pengguna nyata |
+| **1** | **Sinkronisasi rilis & pembersihan pasca-UAT** | Branch `main` s.d. commit **`0f24f1f`**, migrasi **`0001`–`0030`** di Supabase produksi, & deploy Vercel `www.ranahmenulis.com` sudah aktif; data uji seed telah dibersihkan | Rilis & pembersihan database produksi sudah selesai; siap dipakai pengguna nyata |
 | **2** | **Login Google Langsung (`FB-0312-18`, `FB-0412-01`)** | Sudah aktif di Vercel (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_SITE_URL`), URI callback sudah terdaftar di Google Cloud Console, & origin apex/alias otomatis dikanonisasi | Sudah siap digunakan di `https://www.ranahmenulis.com/masuk` dan `/daftar` |
 | **3** | **Gateway QRIS Mandiri (`ranah-pay`)** | Tanpa `PAYMENTGT_*`, layar `/bayar` menampilkan QR contoh berlabel dan pembayaran diverifikasi manual oleh Organizer | Client menyiapkan `session.json` Shopee lewat `tokensession.exe`, aktifkan kontainer VPS, uji nominal Rp1.000, dan isi `PAYMENTGT_*` di Vercel |
 | **4** | **Email Transaksional Mandiri (Resend)** | Memakai email bawaan Supabase (kuota terbatas) | Verifikasi domain pada Resend, lalu isi `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, dan Custom SMTP di Supabase Dashboard |
@@ -134,6 +135,7 @@ Demikian Berita Acara Serah Terima (BAST) ini dibuat dengan sebenar-benarnya dal
 
 | Peran | Nama Lengkap | Jabatan / Pihak | Tanda Tangan & Meterai | Tanggal |
 | --- | --- | --- | --- | --- |
-| **PIHAK PERTAMA**<br>*(Yang Menyerahkan)* | Aditya Imam Zuhdi | Founder / Lead Developer — Beyond Studio | | 5 Desember 2026 |
-| **PIHAK KEDUA**<br>*(Yang Menerima)* | Feysal Wafiy | Founder / Product Owner — RanahMenulis | | 5 Desember 2026 |
+| **PIHAK PERTAMA**<br>*(Yang Menyerahkan)* | Aditya Imam Zuhdi | Founder / Lead Developer — Beyond Studio (`081927070239`) | | 5 Desember 2026 |
+| **PIHAK KEDUA (1)**<br>*(Yang Menerima)* | Feysal Wafiy | Founder / Product Owner — RanahMenulis (`+971 54 218 7975`) | | 5 Desember 2026 |
+| **PIHAK KEDUA (2)**<br>*(Yang Menerima)* | Agile Fahmi | Perwakilan RanahMenulis (`+62 898-1543-434`) | | 5 Desember 2026 |
 | **Saksi / QA** *(Opsional)* | | Tim QA / Saksi | | 5 Desember 2026 |
