@@ -44,13 +44,13 @@
   2. Modul **Marketplace** (dijadwalkan Fase 2 pasca-MVP).
   3. Fitur AI di dalam aplikasi (sesuai keputusan client: tidak dibangun).
   4. Pembayaran mata uang Ringgit (`MYR`) & pengembalian dana otomatis (Fase 2).
-  5. Modul **Solo**, **Antologi**, dan **Lomba** (`UAT-PRJ-07`, `08`, `10`–`14`, `UAT-SEC-05` — 8 kasus) — dikecualikan dari UAT saat ini (`N/A`) sesuai keputusan client (`FB-0412-03`) untuk digantikan dengan **Writing Challenge** dan **Writing Class** (tercatat pada BAST `NOTE-02`).
+  5. Modul **Solo**, **Antologi**, dan **Lomba** (`UAT-PRJ-07`, `08`, `10`–`14`, `UAT-SEC-05` — 8 kasus) — dikecualikan dari UAT saat ini (`N/A`) sesuai keputusan client (`FB-0412-03`) untuk digantikan dengan **Writing Challenge** dan **Writing Class** (tercatat pada BAST `NOTE-01`).
 
 ### 2.2 Kriteria Kelulusan (*Acceptance Criteria*)
 
 1. Seluruh skenario berprioritas **Blocker / Kritis** (Auth, penyimpanan Studio, privasi & keamanan akses/RLS, alur inti Community & Kelas Menulis) berstatus **Pass** — **Terpenuhi (`86/86` kasus aktif Pass)**.
 2. Tidak ada temuan cacat (*defect*) dengan tingkat keparahan **Blocker**, **Major**, maupun **Minor** yang masih terbuka (*Open*) — **Terpenuhi (`0` Open; seluruh 7 temuan `BUG-01` s.d. `BUG-07` selesai pada `14aa449` + `04beffe` + `0029`)**.
-3. Seluruh tindak lanjut pasca-rilis yang disepakati tercatat di BAST beserta penanggung jawabnya — **Terpenuhi (`FB-0412-02` & `FB-0412-03` pada BAST Bagian 6.3)**.
+3. Seluruh tindak lanjut pasca-rilis yang disepakati tercatat di BAST beserta penanggung jawabnya — **Terpenuhi (`FB-0412-03` pada BAST Bagian 6.3 `NOTE-01`)**.
 
 ---
 
@@ -266,8 +266,8 @@
 | ID Feedback | Modul / Kasus Terkait | Ringkasan Permintaan / Temuan | Tindak Lanjut & Verifikasi | Status |
 | --- | --- | --- | --- | --- |
 | `FB-0412-01` | Autentikasi — Google OAuth (`UAT-ACC-09`) | Error `redirect_uri_mismatch` saat masuk lewat domain apex/alias. | `resolveGoogleOAuthOrigin()` menormalisasi apex & alias Vercel ke canonical `https://www.ranahmenulis.com/api/auth/google/callback`; URI terverifikasi aktif di Google Cloud Console (`205df6c`). | **Closed (Live Produksi)** |
-| `FB-0412-02` | Navigasi Ponsel (`UAT-SEC-07`) | Bilah navigasi bawah di Chrome iOS 26 mengambang di tengah layar. | Rombak struktural `max-md:h-dvh` non-`fixed` + inner scroll `[data-app-scroll]` (`205df6c`). Lolos Playwright `390×844`; menunggu konfirmasi uji fisik iPhone Chrome 26 (`BAST NOTE-01`). | **Closed (Menunggu Konfirmasi Fisik · NOTE-01)** |
-| `FB-0412-03` | Ranah Projects (`UAT-PRJ-07..08, 10..14`, `UAT-SEC-05`) | Permintaan penghapusan modul Solo, Antologi, dan Lomba menjadi Writing Challenge & Writing Class (2 PRD Drive). | 8 kasus terkait dikecualikan dari UAT (`N/A` Out-of-Scope); pengembangan pengganti tercatat pada `BAST NOTE-02`. | **Out-of-Scope (N/A · NOTE-02)** |
+| `FB-0412-02` | Navigasi Ponsel (`UAT-SEC-07`) | Bilah navigasi bawah di Chrome iOS 26 mengambang di tengah layar. | Rombak struktural `max-md:h-dvh` non-`fixed` + inner scroll `[data-app-scroll]` (`205df6c`). Lolos Playwright `390×844` & live di produksi. | **Closed (Live Produksi)** |
+| `FB-0412-03` | Ranah Projects (`UAT-PRJ-07..08, 10..14`, `UAT-SEC-05`) | Permintaan penghapusan modul Solo, Antologi, dan Lomba menjadi Writing Challenge & Writing Class (2 PRD Drive). | 8 kasus terkait dikecualikan dari UAT (`N/A` Out-of-Scope); pengembangan pengganti tercatat pada `BAST NOTE-01`. | **Out-of-Scope (N/A · NOTE-01)** |
 | `FB-0412-04` | Sidebar — Tautan Komunitas (`UAT-HME-06`, `UAT-ADM-06`) | Menu eksternal *"Komunitas"* (Discord) diminta sementara dihilangkan. | `public.platform_settings` (`community_link`) dikosongkan (`0` baris) di produksi sehingga menu tidak tampil. | **Closed (Live Produksi)** |
 | `FB-0412-05` | Community — Draf `/tulis` | Draf postingan penulis lain muncul pada layar `/tulis` Admin (*"Tulisan orang lari ke saya"*). | Migrasi `0030_community_drafts_owner_only.sql` + filter pemilik di `useCommunity()` & `getPost()` (`0f24f1f`); tes RLS `community.test.ts` `9/9` lulus. | **Closed (Live Produksi)** |
 | `FB-0412-06` | Community — Batas Karakter (`UAT-COM-02`) | Kenaikan batas postingan Community dari `1.500` menjadi `2.000` karakter. | `MAX_POST_CHARS = 2000` di `post-model.ts` (`0f24f1f`); tes `compose-state.test.ts` & `compose-view.test.tsx` (`34/34`) lulus & live. | **Closed (Live Produksi)** |
@@ -278,9 +278,9 @@
 
 Dengan mengacu pada eksekusi pengujian E2E di lingkungan produksi (<https://www.ranahmenulis.com>) oleh **Beyond Studio Tester** *(Tim QA Beyond Studio — pihak client tidak ikut mengeksekusi pengujian E2E UAT)* serta **Berita Acara Serah Terima Pekerjaan Nomor `001/BAST/RM/XII/2026` (`RM-BAST-v1.0`)**, para pihak menyatakan hasil akhir pengujian **User Acceptance Testing (UAT)** adalah sebagai berikut:
 
-- **Keputusan Akhir:** ☐ **Diterima (Accepted)** · ☑ **Diterima dengan Catatan Minor (Accepted with Minor Notes)** · ☐ **Ditolak / Perlu Perbaikan (Rejected)**
+- **Keputusan Akhir:** ☑ **Diterima (Accepted)** · ☐ **Diterima dengan Catatan Minor (Accepted with Minor Notes)** · ☐ **Ditolak / Perlu Perbaikan (Rejected)**
 - **Ringkasan Catatan & Tindak Lanjut:**
-  Seluruh **86 kasus uji aktif** lulus (**100,0% Pass**, `0 Fail`, `0 Blocked`); **9 kasus berstatus `N/A`** (8 kasus Solo/Antologi/Lomba dikecualikan per `FB-0412-03` + `UAT-PRJ-18` QRIS otomatis menunggu `session.json` client). Seluruh **7 temuan UAT (`FB-UAT-01` s.d. `FB-UAT-07`) telah diperbaiki & berstatus `Closed`** (`14aa449` + migrasi `0029` & `04beffe`, **`0` bug terbuka**), seluruh feedback WA s.d. `FB-0412-06` selesai & live (`205df6c`, `0f24f1f` + migrasi `0030`), dan data uji akun seed telah dibersihkan pada **5 Desember 2026**. Dua butir tindak lanjut pasca-rilis (`NOTE-01` konfirmasi iPhone & `NOTE-02` PRD Writing Challenge/Class) tercantum pada **BAST Bagian 6.3** dalam masa garansi 6 bulan (**5 Desember 2026 s.d. 5 Juni 2027**).
+  Seluruh **86 kasus uji aktif** lulus (**100,0% Pass**, `0 Fail`, `0 Blocked`); **9 kasus berstatus `N/A`** (8 kasus Solo/Antologi/Lomba dikecualikan per `FB-0412-03` + `UAT-PRJ-18` QRIS otomatis menunggu `session.json` client). Seluruh **7 temuan UAT (`FB-UAT-01` s.d. `FB-UAT-07`) telah diperbaiki & berstatus `Closed`** (`14aa449` + migrasi `0029` & `04beffe`, **`0` bug terbuka**), seluruh feedback WA s.d. `FB-0412-06` selesai & live (`205df6c`, `0f24f1f` + migrasi `0030`), dan data uji akun seed telah dibersihkan pada **5 Desember 2026**. Satu butir tindak lanjut lanjutan (`NOTE-01` PRD Writing Challenge/Class) tercantum pada **BAST Bagian 6.3** dalam masa garansi 6 bulan (**5 Desember 2026 s.d. 5 Juni 2027**).
 
 | Peran | Nama Lengkap | Jabatan / Pihak | Tanda Tangan / Persetujuan | Tanggal |
 | --- | --- | --- | --- | --- |

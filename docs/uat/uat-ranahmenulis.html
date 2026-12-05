@@ -221,14 +221,14 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
       <li>Panel <strong>Administrator</strong> &amp; <strong>Super Admin</strong> serta pengujian keamanan negatif, responsif ponsel (<code>390 px</code>), tema terang/gelap, dan dwibahasa <code>ID</code>/<code>EN</code>.</li>
     </ol>
   </li>
-  <li><strong>Di Luar Cakupan (Out-of-Scope):</strong> Event Umum (<code>/event</code>, <em>Segera hadir</em>), Marketplace (Fase 2), Fitur AI (tidak dibangun), pembayaran Ringgit (<code>MYR</code>) &amp; refund otomatis (Fase 2), serta modul <strong>Solo, Antologi, dan Lomba</strong> (<code>UAT-PRJ-07</code>, <code>08</code>, <code>10</code>–<code>14</code>, <code>UAT-SEC-05</code> — diganti menjadi Writing Challenge &amp; Writing Class sesuai <code>FB-0412-03</code> / BAST <code>NOTE-02</code>).</li>
+  <li><strong>Di Luar Cakupan (Out-of-Scope):</strong> Event Umum (<code>/event</code>, <em>Segera hadir</em>), Marketplace (Fase 2), Fitur AI (tidak dibangun), pembayaran Ringgit (<code>MYR</code>) &amp; refund otomatis (Fase 2), serta modul <strong>Solo, Antologi, dan Lomba</strong> (<code>UAT-PRJ-07</code>, <code>08</code>, <code>10</code>–<code>14</code>, <code>UAT-SEC-05</code> — diganti menjadi Writing Challenge &amp; Writing Class sesuai <code>FB-0412-03</code> / BAST <code>NOTE-01</code>).</li>
 </ul>
 
 <h3>2.2 Kriteria Kelulusan (<em>Acceptance Criteria</em>)</h3>
 <ol>
   <li>Seluruh skenario Blocker / Kritis berstatus <strong>Pass</strong> — <strong>Terpenuhi (86/86 kasus aktif Pass, 100%)</strong>.</li>
   <li>Tidak ada cacat terbuka (<em>Open</em>) tersisa — <strong>Terpenuhi (0 Open; seluruh 7 temuan <code>BUG-01..07</code> berstatus <code>Closed</code> di <code>14aa449</code> + <code>04beffe</code> + <code>0029</code>)</strong>.</li>
-  <li>Tindak lanjut pasca-rilis tercatat di BAST — <strong>Terpenuhi (<code>NOTE-01</code> konfirmasi fisik Chrome iPhone &amp; <code>NOTE-02</code> PRD Writing Challenge/Class)</strong>.</li>
+  <li>Tindak lanjut pasca-rilis tercatat di BAST — <strong>Terpenuhi (<code>NOTE-01</code> PRD Writing Challenge/Class pada BAST Bagian 6.3)</strong>.</li>
 </ol>
 
 <h2>3. Lingkungan, Akun Uji &amp; Pembersihan Data Pasca-UAT</h2>
@@ -1347,15 +1347,15 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
     <td><code>FB-0412-02</code></td>
     <td>Navigasi Ponsel (<code>UAT-SEC-07</code>)</td>
     <td>Bilah navigasi bawah di Chrome iOS 26 mengambang di tengah layar.</td>
-    <td>Rombak struktural <code>max-md:h-dvh</code> non-<code>fixed</code> + inner scroll <code>[data-app-scroll]</code> (<code>205df6c</code>). Lolos Playwright <code>390×844</code>; menunggu konfirmasi uji fisik iPhone Chrome 26 (<code>BAST NOTE-01</code>).</td>
-    <td><span class="badge badge-closed">Closed (Menunggu Konfirmasi Fisik · NOTE-01)</span></td>
+    <td>Rombak struktural <code>max-md:h-dvh</code> non-<code>fixed</code> + inner scroll <code>[data-app-scroll]</code> (<code>205df6c</code>). Lolos Playwright <code>390×844</code> &amp; live di produksi.</td>
+    <td><span class="badge badge-closed">Closed (Live Produksi)</span></td>
   </tr>
 <tr>
     <td><code>FB-0412-03</code></td>
     <td>Ranah Projects (<code>UAT-PRJ-07..08, 10..14</code>, <code>UAT-SEC-05</code>)</td>
     <td>Permintaan penghapusan modul Solo, Antologi, dan Lomba menjadi Writing Challenge &amp; Writing Class (2 PRD Drive).</td>
-    <td>8 kasus terkait dikecualikan dari UAT (<code>N/A</code> Out-of-Scope); pengembangan pengganti tercatat pada <code>BAST NOTE-02</code>.</td>
-    <td><span class="badge badge-na">Out-of-Scope (N/A · NOTE-02)</span></td>
+    <td>8 kasus terkait dikecualikan dari UAT (<code>N/A</code> Out-of-Scope); pengembangan pengganti tercatat pada <code>BAST NOTE-01</code>.</td>
+    <td><span class="badge badge-na">Out-of-Scope (N/A · NOTE-01)</span></td>
   </tr>
 <tr>
     <td><code>FB-0412-04</code></td>
@@ -1384,8 +1384,8 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 <h2 class="page-break">6. Berita Acara &amp; Lembar Persetujuan (<em>UAT Sign-Off</em>)</h2>
 <p>Mengacu pada eksekusi pengujian E2E di lingkungan produksi (<code>https://www.ranahmenulis.com</code>) oleh <strong>Beyond Studio Tester</strong> (<em>Tim QA Beyond Studio — client tidak ikut mengeksekusi pengujian E2E UAT</em>) dan <strong>Berita Acara Serah Terima Pekerjaan Nomor <code>001/BAST/RM/XII/2026</code> (<code>RM-BAST-v1.0</code>)</strong>, para pihak menyatakan hasil akhir UAT sebagai berikut:</p>
 <ul>
-  <li><strong>Keputusan Akhir:</strong> ☐ Diterima (<em>Accepted</em>) · ☑ <strong>Diterima dengan Catatan Minor (<em>Accepted with Minor Notes</em>)</strong> · ☐ Ditolak / Perlu Perbaikan (<em>Rejected</em>)</li>
-  <li><strong>Ringkasan Catatan &amp; Tindak Lanjut:</strong> Seluruh <strong>86 kasus uji aktif</strong> lulus (<strong>100,0% Pass</strong>, <code>0 Fail</code>, <code>0 Blocked</code>); <strong>9 kasus <code>N/A</code></strong> (8 kasus Solo/Antologi/Lomba dikecualikan per <code>FB-0412-03</code> + <code>UAT-PRJ-18</code> QRIS otomatis menunggu <code>session.json</code> client). Seluruh <strong>7 temuan UAT (<code>FB-UAT-01</code> s.d. <code>07</code>) telah diperbaiki &amp; <code>Closed</code></strong> (<code>14aa449</code> + migrasi <code>0029</code> &amp; <code>04beffe</code>, <strong>0 bug terbuka</strong>), feedback WA s.d. <code>FB-0412-06</code> selesai &amp; live (<code>205df6c</code>, <code>0f24f1f</code> + migrasi <code>0030</code>), dan data uji seed telah dibersihkan pada <strong>5 Desember 2026</strong>. Dua tindak lanjut pasca-rilis (<code>NOTE-01</code> konfirmasi iPhone &amp; <code>NOTE-02</code> PRD Writing Challenge/Class) mengikuti BAST Bagian 6.3 dan masa garansi 6 bulan (<strong>5 Desember 2026 s.d. 5 Juni 2027</strong>).</li>
+  <li><strong>Keputusan Akhir:</strong> ☑ <strong>Diterima (<em>Accepted</em>)</strong> · ☐ Diterima dengan Catatan Minor (<em>Accepted with Minor Notes</em>) · ☐ Ditolak / Perlu Perbaikan (<em>Rejected</em>)</li>
+  <li><strong>Ringkasan Catatan &amp; Tindak Lanjut:</strong> Seluruh <strong>86 kasus uji aktif</strong> lulus (<strong>100,0% Pass</strong>, <code>0 Fail</code>, <code>0 Blocked</code>); <strong>9 kasus <code>N/A</code></strong> (8 kasus Solo/Antologi/Lomba dikecualikan per <code>FB-0412-03</code> + <code>UAT-PRJ-18</code> QRIS otomatis menunggu <code>session.json</code> client). Seluruh <strong>7 temuan UAT (<code>FB-UAT-01</code> s.d. <code>07</code>) telah diperbaiki &amp; <code>Closed</code></strong> (<code>14aa449</code> + migrasi <code>0029</code> &amp; <code>04beffe</code>, <strong>0 bug terbuka</strong>), feedback WA s.d. <code>FB-0412-06</code> selesai &amp; live (<code>205df6c</code>, <code>0f24f1f</code> + migrasi <code>0030</code>), dan data uji seed telah dibersihkan pada <strong>5 Desember 2026</strong>. Satu tindak lanjut lanjutan (<code>NOTE-01</code> PRD Writing Challenge/Class) tercantum pada BAST Bagian 6.3 dan masa garansi 6 bulan (<strong>5 Desember 2026 s.d. 5 Juni 2027</strong>).</li>
 </ul>
 
 <table class="signoff-table">

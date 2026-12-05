@@ -54,8 +54,8 @@ Pada hari ini, **Sabtu**, tanggal **5**, bulan **Desember**, tahun **2026**, ber
 | **Acuan Dokumen UAT** | `RM-UAT-v1.0` — Eksekusi & Re-UAT Produksi: **4 Desember 2026** *(Pemutakhiran cakupan: 5 Desember 2026)* |
 | **Pelaksana Uji E2E (Tester)** | **Beyond Studio Tester** *(Tim QA Beyond Studio — pihak Client tidak ikut mengeksekusi pengujian E2E UAT)* |
 | **Rekapitulasi Kasus Uji (95 Kasus)** | **Pass: 86 · Fail: 0 · Blocked: 0 · N/A: 9** *(100% Pass pada 86 kasus aktif; 8 kasus Solo/Antologi/Lomba menjadi `N/A` sesuai `FB-0412-03` + 1 kasus `N/A` QRIS otomatis opsional)* |
-| **Keputusan Akhir UAT** | ☐ **Diterima (Accepted)** · ☑ **Diterima dengan Catatan Minor (Accepted with Minor Notes)** |
-| **Catatan Persetujuan** | Seluruh 7 temuan UAT (`FB-UAT-02`–`07` pada `14aa449` + migrasi `0029` & temuan minor `FB-UAT-01`/`UAT-HME-05` pada `04beffe`) telah diperbaiki & lulus re-UAT (**0 bug terbuka**), seluruh feedback WA s.d. `FB-0412-06` selesai (`0f24f1f` + migrasi `0030`), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 2 butir tindak lanjut pasca-rilis tercatat pada **Bagian 6.3**. |
+| **Keputusan Akhir UAT** | ☑ **Diterima (Accepted)** · ☐ **Diterima dengan Catatan Minor (Accepted with Minor Notes)** |
+| **Catatan Persetujuan** | Seluruh 7 temuan UAT (`FB-UAT-02`–`07` pada `14aa449` + migrasi `0029` & temuan minor `FB-UAT-01`/`UAT-HME-05` pada `04beffe`) telah diperbaiki & lulus re-UAT (**0 bug terbuka**), seluruh feedback WA s.d. `FB-0412-06` selesai (`0f24f1f` + migrasi `0030`), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 1 butir tindak lanjut pasca-rilis tercatat pada **Bagian 6.3**. |
 
 4. Dengan ditandatanganinya Berita Acara Serah Terima ini, **PIHAK PERTAMA** menyerahkan seluruh hasil pekerjaan sebagaimana tercantum pada **Bagian 4** dan **Bagian 5** kepada **PIHAK KEDUA**, dan **PIHAK KEDUA** menerima hasil pekerjaan tersebut dalam kondisi baik dan berfungsi sesuai ruang lingkup MVP yang disepakati.
 
@@ -78,9 +78,9 @@ Pada hari ini, **Sabtu**, tanggal **5**, bulan **Desember**, tahun **2026**, ber
 
 | No | Layanan / Aset | Ruang Lingkup Akses & Pengelolaan | Status Serah Terima | Keterangan / PIC |
 | :---: | --- | --- | --- | --- |
-| **1** | **Repositori GitHub** | Hak akses Admin / Owner repositori `ranahmenulis/ranah-menulis` | ☐ Diserahkan · ☐ Tetap Bersama | Akun GitHub `ranahmenulis` / Client |
-| **2** | **Hosting Vercel & Domain** | Akses proyek Vercel `ranahmenulis/ranah-menulis`, domain `www.ranahmenulis.com`, & seluruh env produksi (termasuk `GOOGLE_*`, `NEXT_PUBLIC_SITE_URL`) | ☐ Diserahkan · ☐ Tetap Bersama | Tim Vercel `ranahmenulis` / Client |
-| **3** | **Supabase (Database, Auth, Storage)** | Hak akses Owner / Admin pada proyek `hejuhznagqeayrmautqh` & penetapan Super Admin awal | ☐ Diserahkan · ☐ Tetap Bersama | Akun Supabase Client |
+| **1** | **Repositori GitHub** | Hak akses Admin / Owner repositori `ranahmenulis/ranah-menulis` | ☐ Diserahkan · ☑ Tetap Bersama | Akun GitHub `ranahmenulis` / Client *(akses bersama pasca-BAST)* |
+| **2** | **Hosting Vercel & Domain** | Akses proyek Vercel `ranahmenulis/ranah-menulis`, domain `www.ranahmenulis.com`, & seluruh env produksi (termasuk `GOOGLE_*`, `NEXT_PUBLIC_SITE_URL`) | ☐ Diserahkan · ☑ Tetap Bersama | Tim Vercel `ranahmenulis` / Client *(akses bersama pasca-BAST)* |
+| **3** | **Supabase (Database, Auth, Storage)** | Hak akses Owner / Admin pada proyek `hejuhznagqeayrmautqh` & penetapan Super Admin awal | ☐ Diserahkan · ☑ Tetap Bersama | Akun Supabase Client *(akses bersama pasca-BAST)* |
 | **4** | **VPS & Gateway QRIS (`ranah-pay`)** | Instans PaymentGT (`/home/ubuntu/ranah-pay`, Caddy `ranah-pay.43-156-115-161.sslip.io`) & env `PAYMENTGT_*` | ☐ Diserahkan · ☑ Menunggu Client | Membutuhkan `session.json` Shopee client untuk aktivasi |
 | **5** | **Google Cloud Console (OAuth)** | Konfigurasi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, & redirect URI `https://www.ranahmenulis.com/api/auth/google/callback` | ☐ Diserahkan · ☑ Sudah Aktif / Tetap Bersama | Env Vercel & Authorized Redirect URIs Console sudah aktif (`FB-0412-01`) |
 | **6** | **Layanan Email (Resend / SMTP)** | Verifikasi domain `ranahmenulis.com` di Resend, pengisian `RESEND_API_KEY` di Vercel, & Custom SMTP di Supabase Dashboard | ☐ Diserahkan · ☑ Sudah Aktif / Tetap Bersama | Domain Verified di Resend, Custom SMTP Supabase aktif (*Delivered* untuk verifikasi & reset sandi), & `RESEND_API_KEY` aktif di Vercel (pengirim default `noreply@ranahmenulis.com`) |
@@ -104,11 +104,8 @@ Sesuai dokumen keputusan client (`catatan-keputusan-client.md`), `MVP Scope`, `R
 
 | No | Item | Kondisi Saat Serah Terima | Langkah Aktivasi oleh Client / Tim |
 | :---: | --- | --- | --- |
-| **1** | **Sinkronisasi rilis & pembersihan pasca-UAT** | Branch `main` s.d. commit **`04beffe`**, migrasi **`0001`–`0030`** di Supabase produksi, & deploy Vercel `www.ranahmenulis.com` sudah aktif; seluruh temuan UAT `Closed` & data uji seed telah dibersihkan | Rilis & pembersihan database produksi sudah selesai; siap dipakai pengguna nyata |
-| **2** | **Login Google Langsung (`FB-0312-18`, `FB-0412-01`)** | Sudah aktif di Vercel (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXT_PUBLIC_SITE_URL`), URI callback sudah terdaftar di Google Cloud Console, & origin apex/alias otomatis dikanonisasi | Sudah siap digunakan di `https://www.ranahmenulis.com/masuk` dan `/daftar` |
-| **3** | **Gateway QRIS Mandiri (`ranah-pay`)** | Tanpa `PAYMENTGT_*`, layar `/bayar` menampilkan QR contoh berlabel dan pembayaran diverifikasi manual oleh Organizer | Client menyiapkan `session.json` Shopee lewat `tokensession.exe`, aktifkan kontainer VPS, uji nominal Rp1.000, dan isi `PAYMENTGT_*` di Vercel |
-| **4** | **Email Transaksional Mandiri (Resend)** | Domain `ranahmenulis.com` sudah *Verified* di Resend (aktif sejak 2 Desember 2026), Custom SMTP Supabase Auth aktif (*Delivered* untuk verifikasi & reset sandi), dan `RESEND_API_KEY` sudah terpasang di Vercel (`Production` & `Preview`; pengirim default `RanahMenulis <noreply@ranahmenulis.com>`) | Sudah aktif untuk email Auth produksi (verifikasi pendaftaran & reset sandi); `RESEND_FROM_EMAIL` opsional bila ingin mengubah alamat pengirim default |
-| **5** | **Naskah Final Terms of Service & Butir `[usulan]`** | `/syarat-ketentuan` memuat draf awal; beberapa batas (mis. batas dokumen akun gratis, `FILE_MAX_BYTES` 10 MB) masih bersifat sementara | Client menyerahkan naskah hukum final Terms of Service dan mengonfirmasi angka batas produk yang diinginkan |
+| **1** | **Gateway QRIS Mandiri (`ranah-pay`)** | Tanpa `PAYMENTGT_*`, layar `/bayar` menampilkan QR contoh berlabel dan pembayaran diverifikasi manual oleh Organizer | Client menyiapkan `session.json` Shopee lewat `tokensession.exe`, aktifkan kontainer VPS, uji nominal Rp1.000, dan isi `PAYMENTGT_*` di Vercel |
+| **2** | **Naskah Final Terms of Service & Butir `[usulan]`** | `/syarat-ketentuan` memuat draf awal; beberapa batas (mis. batas dokumen akun gratis, `FILE_MAX_BYTES` 10 MB) masih bersifat sementara | Client menyerahkan naskah hukum final Terms of Service dan mengonfirmasi angka batas produk yang diinginkan |
 
 ### 6.3 Daftar Tindak Lanjut Pasca-UAT & Garansi (*Open Follow-Ups*)
 
@@ -116,8 +113,7 @@ Sesuai dokumen keputusan client (`catatan-keputusan-client.md`), `MVP Scope`, `R
 
 | ID Catatan | Referensi UAT / Modul | Deskripsi Tindak Lanjut | Penanggung Jawab | Target Selesai |
 | :---: | --- | --- | --- | --- |
-| `NOTE-01` | `FB-0412-02` (Mobile UI) | Rombak layout mobile non-`fixed` (`h-dvh`) sudah live (`205df6c`) dan lolos Playwright `390×844`; menunggu konfirmasi uji fisik Chrome iPhone 26 | Client & Beyond Studio | Konfirmasi pasca-rilis |
-| `NOTE-02` | `FB-0412-03` (Projects PRD) | Penggantian Solo, Antologi, & Lomba menjadi **Writing Challenge** dan **Writing Class** sesuai 2 PRD di Google Drive (ditindaklanjuti terpisah / kuota revisi besar) | Beyond Studio & Client | Sesuai jadwal kerja lanjutan |
+| `NOTE-01` | `FB-0412-03` (Projects PRD) | Penggantian Solo, Antologi, & Lomba menjadi **Writing Challenge** dan **Writing Class** sesuai 2 PRD di Google Drive (ditindaklanjuti terpisah / kuota revisi besar) | Beyond Studio & Client | Sesuai jadwal kerja lanjutan |
 
 ---
 
