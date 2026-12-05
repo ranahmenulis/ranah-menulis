@@ -372,9 +372,9 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
     <tr>
       <td>6</td>
       <td>Layanan Email (Resend / SMTP)</td>
-      <td>Pengisian <code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code>, &amp; Custom SMTP di Supabase Dashboard</td>
-      <td>☐ Diserahkan<br>☑ Menunggu Client</td>
-      <td>Menunggu verifikasi DNS domain di Resend</td>
+      <td>Verifikasi domain <code>ranahmenulis.com</code> di Resend, pengisian <code>RESEND_API_KEY</code> di Vercel, &amp; Custom SMTP di Supabase Dashboard</td>
+      <td>☐ Diserahkan<br>☑ Sudah Aktif / Tetap Bersama</td>
+      <td>Domain Verified di Resend, Custom SMTP Supabase aktif (<em>Delivered</em> untuk verifikasi &amp; reset sandi), &amp; <code>RESEND_API_KEY</code> aktif di Vercel (pengirim default <code>noreply@ranahmenulis.com</code>)</td>
     </tr>
     <tr>
       <td>7</td>
@@ -429,8 +429,8 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
     <tr>
       <td>4</td>
       <td>Email Transaksional Mandiri (Resend)</td>
-      <td>Memakai email bawaan Supabase (kuota terbatas)</td>
-      <td>Verifikasi domain pada Resend, lalu isi <code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code>, dan Custom SMTP di Supabase Dashboard</td>
+      <td>Domain <code>ranahmenulis.com</code> sudah <em>Verified</em> di Resend (aktif sejak 2 Desember 2026), Custom SMTP Supabase Auth aktif (<em>Delivered</em> untuk verifikasi &amp; reset sandi), dan <code>RESEND_API_KEY</code> sudah terpasang di Vercel (<code>Production</code> &amp; <code>Preview</code>; pengirim default <code>RanahMenulis &lt;noreply@ranahmenulis.com&gt;</code>)</td>
+      <td>Sudah aktif untuk email Auth produksi (verifikasi pendaftaran &amp; reset sandi); <code>RESEND_FROM_EMAIL</code> opsional bila ingin mengubah alamat pengirim default</td>
     </tr>
     <tr>
       <td>5</td>
