@@ -187,7 +187,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 <tr><td><strong>Referensi BAST</strong></td><td><code>001/BAST/RM/XII/2026</code> (<code>RM-BAST-v1.0</code> — Serah Terima <strong>5 Desember 2026</strong>)</td></tr>
 <tr><td><strong>Tanggal Eksekusi &amp; Sinkronisasi</strong></td><td>Eksekusi &amp; Re-UAT Produksi: <strong>4 Desember 2026</strong> · Pemutakhiran Cakupan &amp; BAST: <strong>5 Desember 2026</strong></td></tr>
 <tr><td><strong>Target Lingkungan Uji</strong></td><td>Produksi: <a href="https://www.ranahmenulis.com" target="_blank" rel="noopener">https://www.ranahmenulis.com</a> (cermin Vercel: <a href="https://ranah-menulis.vercel.app" target="_blank" rel="noopener">https://ranah-menulis.vercel.app</a>)</td></tr>
-<tr><td><strong>Versi Aplikasi &amp; DB Teruji</strong></td><td>Branch <code>main</code> s.d. commit <code>0f24f1f</code> (<code>14aa449</code> re-UAT + <code>205df6c</code> WA fix + <code>0f24f1f</code> <code>FB-0412-05/06</code>) · Migrasi Supabase <code>0001</code>–<code>0030</code></td></tr>
+<tr><td><strong>Versi Aplikasi &amp; DB Teruji</strong></td><td>Branch <code>main</code> s.d. commit <code>04beffe</code> (<code>14aa449</code> re-UAT + <code>205df6c</code> WA fix + <code>0f24f1f</code> <code>FB-0412-05/06</code> + <code>04beffe</code> <code>FB-UAT-01</code>) · Migrasi Supabase <code>0001</code>–<code>0030</code></td></tr>
 <tr><td><strong>Acuan Dokumen &amp; Feedback</strong></td><td>Keputusan Client, PRD v0.2, MVP Scope, BAST <code>RM-BAST-v1.0</code>, serta Feedback s.d. <code>FB-0412-06</code> &amp; <code>RM-26</code></td></tr>
 <tr><td><strong>Penyusun / Pengembang</strong></td><td>Aditya Imam Zuhdi — Beyond Studio (<code>081927070239</code>)</td></tr>
 <tr><td><strong>Pelaksana Uji E2E (Tester)</strong></td><td><strong>Beyond Studio Tester</strong> <em>(Tim QA Beyond Studio — pihak Client tidak ikut mengeksekusi tes E2E UAT)</em></td></tr>
@@ -200,7 +200,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 <table class="info-table">
 <thead><tr><th>Item Infrastruktur</th><th>Kondisi Terverifikasi (5 Desember 2026)</th><th>Catatan / Referensi BAST</th></tr></thead>
 <tbody>
-<tr><td><strong>Deploy Aplikasi Produksi</strong></td><td><span class="badge badge-pass">Aktif</span> <code>https://www.ranahmenulis.com</code> (commit <code>0f24f1f</code>)</td><td>Mencakup seluruh perbaikan UAT (<code>14aa449</code>) &amp; feedback WA s.d. <code>FB-0412-06</code></td></tr>
+<tr><td><strong>Deploy Aplikasi Produksi</strong></td><td><span class="badge badge-pass">Aktif</span> <code>https://www.ranahmenulis.com</code> (commit <code>04beffe</code>)</td><td>Mencakup seluruh perbaikan UAT (<code>14aa449</code>, <code>04beffe</code>) &amp; feedback WA s.d. <code>FB-0412-06</code></td></tr>
 <tr><td><strong>Basis Data &amp; RLS Supabase</strong></td><td><span class="badge badge-pass">Aktif</span> Migrasi <code>0001</code>–<code>0030_community_drafts_owner_only.sql</code> (<code>hejuhznagqeayrmautqh</code>)</td><td>Termasuk <code>0027</code> edit 10 mnt, <code>0028</code> kode lingkar, <code>0029</code> blokir akun tertangguh, <code>0030</code> isolasi draf</td></tr>
 <tr><td><strong>Login Google Langsung (OAuth)</strong></td><td><span class="badge badge-pass">Aktif</span> <code>GOOGLE_CLIENT_ID</code>/<code>SECRET</code>, <code>NEXT_PUBLIC_SITE_URL</code>, URI callback terdaftar</td><td>Origin apex &amp; alias otomatis dikanonisasi (<code>FB-0412-01</code>)</td></tr>
 <tr><td><strong>Gateway QRIS Mandiri (<code>ranah-pay</code>)</strong></td><td><span class="badge badge-na">Menunggu Client</span> Instans <code>/home/ubuntu/ranah-pay</code> siap; menunggu <code>session.json</code> Shopee client</td><td>Tanpa <code>PAYMENTGT_*</code>, <code>/bayar</code> menampilkan QR contoh berlabel &amp; konfirmasi via Organizer (<code>UAT-PRJ-18</code> = <code>N/A</code>)</td></tr>
@@ -221,14 +221,14 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
       <li>Panel <strong>Administrator</strong> &amp; <strong>Super Admin</strong> serta pengujian keamanan negatif, responsif ponsel (<code>390 px</code>), tema terang/gelap, dan dwibahasa <code>ID</code>/<code>EN</code>.</li>
     </ol>
   </li>
-  <li><strong>Di Luar Cakupan (Out-of-Scope):</strong> Event Umum (<code>/event</code>, <em>Segera hadir</em>), Marketplace (Fase 2), Fitur AI (tidak dibangun), pembayaran Ringgit (<code>MYR</code>) &amp; refund otomatis (Fase 2), serta modul <strong>Solo, Antologi, dan Lomba</strong> (<code>UAT-PRJ-07</code>, <code>08</code>, <code>10</code>–<code>14</code>, <code>UAT-SEC-05</code> — diganti menjadi Writing Challenge &amp; Writing Class sesuai <code>FB-0412-03</code> / BAST <code>NOTE-03</code>).</li>
+  <li><strong>Di Luar Cakupan (Out-of-Scope):</strong> Event Umum (<code>/event</code>, <em>Segera hadir</em>), Marketplace (Fase 2), Fitur AI (tidak dibangun), pembayaran Ringgit (<code>MYR</code>) &amp; refund otomatis (Fase 2), serta modul <strong>Solo, Antologi, dan Lomba</strong> (<code>UAT-PRJ-07</code>, <code>08</code>, <code>10</code>–<code>14</code>, <code>UAT-SEC-05</code> — diganti menjadi Writing Challenge &amp; Writing Class sesuai <code>FB-0412-03</code> / BAST <code>NOTE-02</code>).</li>
 </ul>
 
 <h3>2.2 Kriteria Kelulusan (<em>Acceptance Criteria</em>)</h3>
 <ol>
   <li>Seluruh skenario Blocker / Kritis berstatus <strong>Pass</strong> — <strong>Terpenuhi (86/86 kasus aktif Pass, 100%)</strong>.</li>
-  <li>Tidak ada cacat <strong>Blocker</strong> atau <strong>Major</strong> berstatus <em>Open</em> — <strong>Terpenuhi (0 Open Blocker/Major; 6 Fail teratasi di <code>14aa449</code> + <code>0029</code>)</strong>.</li>
-  <li>Temuan <strong>Minor</strong> terbuka dicatat di Defect Log &amp; BAST — <strong>Terpenuhi (<code>BUG-01</code> / <code>NOTE-01</code>)</strong>.</li>
+  <li>Tidak ada cacat terbuka (<em>Open</em>) tersisa — <strong>Terpenuhi (0 Open; seluruh 7 temuan <code>BUG-01..07</code> berstatus <code>Closed</code> di <code>14aa449</code> + <code>04beffe</code> + <code>0029</code>)</strong>.</li>
+  <li>Tindak lanjut pasca-rilis tercatat di BAST — <strong>Terpenuhi (<code>NOTE-01</code> konfirmasi fisik Chrome iPhone &amp; <code>NOTE-02</code> PRD Writing Challenge/Class)</strong>.</li>
 </ol>
 
 <h2>3. Lingkungan, Akun Uji &amp; Pembersihan Data Pasca-UAT</h2>
@@ -444,9 +444,9 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
       <td>Sudah masuk di /beranda</td>
       <td>1. Klik ikon Cari penulis di bilah atas (atau Ctrl+K di luar Studio).<br>2. Ketik nama atau @username penulis terdaftar (mis. nuraisyah atau akun uji lain).<br>3. Klik hasil pencarian.</td>
       <td>Hanya tombol Cari penulis yang aktif (pencarian umum non-aktif sudah dihapus). Hasil menampilkan penulis cocok dan mengarah ke /penulis/[handle].</td>
-      <td>Cari penulis menemukan hasil cocok untuk &quot;Seed Organizer&quot; dan menavigasi ke https://www.ranahmenulis.com/penulis/seed_organizer. Catatan temuan Minor (BUG-01): pencarian dengan underscore (mis. &quot;seed_organizer&quot;) tidak cocok karena karakter &quot;_&quot; dihapus di searchAuthors.</td>
-      <td><span class="badge badge-pass">Pass</span><span class="meta-sub">Beyond Studio Tester<br>2026-12-04</span></td>
-      <td><a class="evidence-link" href="https://drive.google.com/file/d/1YTdBCEcEvjiRikw6_PWt1FN-Eb3a5ymF/view?usp=drivesdk" target="_blank" rel="noopener">Bukti Drive</a><br>BUG-01: searchAuthors menghapus '_' pada kueri.</td>
+      <td>Re-UAT pasca-perbaikan 04beffe (5 Des 2026): pencarian nama tampilan ('Seed Organizer') maupun username mengandung underscore ('seed_organizer') keduanya menemukan @seed_organizer dan menavigasi ke /penulis/seed_organizer; karakter '%' tidak membocorkan daftar pengguna.</td>
+      <td><span class="badge badge-pass">Pass</span><span class="meta-sub">Beyond Studio Tester<br>2026-12-05</span></td>
+      <td><a class="evidence-link" href="https://drive.google.com/file/d/1YTdBCEcEvjiRikw6_PWt1FN-Eb3a5ymF/view?usp=drivesdk" target="_blank" rel="noopener">Bukti Drive</a><br>Re-UAT 04beffe: pencarian 'seed_organizer' kini Pass.</td>
     </tr>
 <tr>
       <td><code>UAT-HME-06</code></td>
@@ -1267,8 +1267,8 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
     <td>Minor (Rendah)</td>
     <td>Pencarian penulis dengan username mengandung <code>_</code> (mis. <code>seed_organizer</code>) menampilkan <em>&quot;Tidak ada penulis yang cocok.&quot;</em> karena <code>searchAuthors()</code> di <code>src/features/community/storage/remote/author-lookup.ts</code> menghapus karakter <code>_</code> (<code>clean.replace(/[\\%_,()*]/g, &quot;&quot;)</code>). Pencarian nama tampilan tetap berfungsi.</td>
     <td><a class="evidence-link" href="https://drive.google.com/file/d/1YTdBCEcEvjiRikw6_PWt1FN-Eb3a5ymF/view?usp=drivesdk" target="_blank" rel="noopener">Drive</a></td>
-    <td><span class="badge badge-open">Open (Minor · BAST NOTE-01)</span></td>
-    <td>Dicatat pada BAST <code>001/BAST/RM/XII/2026</code> Bag. 6.3 (<code>NOTE-01</code>); masuk kuota perbaikan kecil masa garansi.</td>
+    <td><span class="badge badge-closed">Closed (Re-UAT Pass)</span></td>
+    <td>Commit <code>04beffe</code>: <code>searchAuthors()</code> kini hanya menghapus delimiter PostgREST (<code>,()<em>&quot;</code>) dan melakukan </em>escape* wildcard <code>ILIKE</code> (<code>\\%_</code>); tes <code>author-lookup.test.ts</code> (<code>5/5</code>) &amp; Re-UAT produksi 5 Des 2026 (<code>seed_organizer</code>) <code>Pass</code>.</td>
   </tr>
 <tr>
     <td><code>BUG-02</code></td>
@@ -1347,15 +1347,15 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
     <td><code>FB-0412-02</code></td>
     <td>Navigasi Ponsel (<code>UAT-SEC-07</code>)</td>
     <td>Bilah navigasi bawah di Chrome iOS 26 mengambang di tengah layar.</td>
-    <td>Rombak struktural <code>max-md:h-dvh</code> non-<code>fixed</code> + inner scroll <code>[data-app-scroll]</code> (<code>205df6c</code>). Lolos Playwright <code>390×844</code>; menunggu konfirmasi uji fisik iPhone Chrome 26 (<code>BAST NOTE-02</code>).</td>
-    <td><span class="badge badge-closed">Closed (Menunggu Konfirmasi Fisik · NOTE-02)</span></td>
+    <td>Rombak struktural <code>max-md:h-dvh</code> non-<code>fixed</code> + inner scroll <code>[data-app-scroll]</code> (<code>205df6c</code>). Lolos Playwright <code>390×844</code>; menunggu konfirmasi uji fisik iPhone Chrome 26 (<code>BAST NOTE-01</code>).</td>
+    <td><span class="badge badge-closed">Closed (Menunggu Konfirmasi Fisik · NOTE-01)</span></td>
   </tr>
 <tr>
     <td><code>FB-0412-03</code></td>
     <td>Ranah Projects (<code>UAT-PRJ-07..08, 10..14</code>, <code>UAT-SEC-05</code>)</td>
     <td>Permintaan penghapusan modul Solo, Antologi, dan Lomba menjadi Writing Challenge &amp; Writing Class (2 PRD Drive).</td>
-    <td>8 kasus terkait dikecualikan dari UAT (<code>N/A</code> Out-of-Scope); pengembangan pengganti tercatat pada <code>BAST NOTE-03</code>.</td>
-    <td><span class="badge badge-na">Out-of-Scope (N/A · NOTE-03)</span></td>
+    <td>8 kasus terkait dikecualikan dari UAT (<code>N/A</code> Out-of-Scope); pengembangan pengganti tercatat pada <code>BAST NOTE-02</code>.</td>
+    <td><span class="badge badge-na">Out-of-Scope (N/A · NOTE-02)</span></td>
   </tr>
 <tr>
     <td><code>FB-0412-04</code></td>
@@ -1385,7 +1385,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 <p>Mengacu pada eksekusi pengujian E2E di lingkungan produksi (<code>https://www.ranahmenulis.com</code>) oleh <strong>Beyond Studio Tester</strong> (<em>Tim QA Beyond Studio — client tidak ikut mengeksekusi pengujian E2E UAT</em>) dan <strong>Berita Acara Serah Terima Pekerjaan Nomor <code>001/BAST/RM/XII/2026</code> (<code>RM-BAST-v1.0</code>)</strong>, para pihak menyatakan hasil akhir UAT sebagai berikut:</p>
 <ul>
   <li><strong>Keputusan Akhir:</strong> ☐ Diterima (<em>Accepted</em>) · ☑ <strong>Diterima dengan Catatan Minor (<em>Accepted with Minor Notes</em>)</strong> · ☐ Ditolak / Perlu Perbaikan (<em>Rejected</em>)</li>
-  <li><strong>Ringkasan Catatan &amp; Tindak Lanjut:</strong> Seluruh <strong>86 kasus uji aktif</strong> lulus (<strong>100,0% Pass</strong>, <code>0 Fail</code>, <code>0 Blocked</code>); <strong>9 kasus <code>N/A</code></strong> (8 kasus Solo/Antologi/Lomba dikecualikan per <code>FB-0412-03</code> + <code>UAT-PRJ-18</code> QRIS otomatis menunggu <code>session.json</code> client). Seluruh 6 temuan <code>Fail</code> selesai diperbaiki (<code>14aa449</code> + migrasi <code>0029</code>), feedback WA s.d. <code>FB-0412-06</code> selesai &amp; live (<code>205df6c</code>, <code>0f24f1f</code> + migrasi <code>0030</code>), dan data uji seed telah dibersihkan pada <strong>5 Desember 2026</strong>. Sisa catatan minor/lanjutan (<code>NOTE-01</code> s.d. <code>NOTE-03</code>) mengikuti BAST Bagian 6.3 dan masa garansi 6 bulan (<strong>5 Desember 2026 s.d. 5 Juni 2027</strong>).</li>
+  <li><strong>Ringkasan Catatan &amp; Tindak Lanjut:</strong> Seluruh <strong>86 kasus uji aktif</strong> lulus (<strong>100,0% Pass</strong>, <code>0 Fail</code>, <code>0 Blocked</code>); <strong>9 kasus <code>N/A</code></strong> (8 kasus Solo/Antologi/Lomba dikecualikan per <code>FB-0412-03</code> + <code>UAT-PRJ-18</code> QRIS otomatis menunggu <code>session.json</code> client). Seluruh <strong>7 temuan UAT (<code>FB-UAT-01</code> s.d. <code>07</code>) telah diperbaiki &amp; <code>Closed</code></strong> (<code>14aa449</code> + migrasi <code>0029</code> &amp; <code>04beffe</code>, <strong>0 bug terbuka</strong>), feedback WA s.d. <code>FB-0412-06</code> selesai &amp; live (<code>205df6c</code>, <code>0f24f1f</code> + migrasi <code>0030</code>), dan data uji seed telah dibersihkan pada <strong>5 Desember 2026</strong>. Dua tindak lanjut pasca-rilis (<code>NOTE-01</code> konfirmasi iPhone &amp; <code>NOTE-02</code> PRD Writing Challenge/Class) mengikuti BAST Bagian 6.3 dan masa garansi 6 bulan (<strong>5 Desember 2026 s.d. 5 Juni 2027</strong>).</li>
 </ul>
 
 <table class="signoff-table">

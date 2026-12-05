@@ -244,7 +244,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
     <tr><td>Pelaksana Uji E2E (Tester)</td><td><strong>Beyond Studio Tester</strong> <em>(Tim QA Beyond Studio — Client tidak ikut mengeksekusi pengujian E2E UAT)</em></td></tr>
     <tr><td>Rekapitulasi Kasus Uji (95 Kasus)</td><td><strong>Pass: 86 &nbsp;·&nbsp; Fail: 0 &nbsp;·&nbsp; Blocked: 0 &nbsp;·&nbsp; N/A: 9</strong> <em>(100% Pass pada 86 kasus aktif; 8 kasus Solo/Antologi/Lomba menjadi N/A per FB-0412-03 + 1 N/A QRIS otomatis)</em></td></tr>
     <tr><td>Keputusan Akhir UAT</td><td>☐ <strong>Diterima (Accepted)</strong> &nbsp;&nbsp; ☑ <strong>Diterima dengan Catatan Minor (Accepted with Minor Notes)</strong></td></tr>
-    <tr><td>Catatan Persetujuan</td><td>Seluruh 6 temuan <code>Fail</code> non-Solo/Antologi/Lomba telah diperbaiki &amp; lulus re-UAT (<code>14aa449</code> + migrasi <code>0029</code>), seluruh feedback WA s.d. <code>FB-0412-06</code> selesai (<code>0f24f1f</code> + migrasi <code>0030</code>), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 3 catatan terbuka tercantum pada <strong>Bagian 6.3</strong>.</td></tr>
+    <tr><td>Catatan Persetujuan</td><td>Seluruh 7 temuan UAT (<code>FB-UAT-02</code>–<code>07</code> pada <code>14aa449</code> + migrasi <code>0029</code> &amp; temuan minor <code>FB-UAT-01</code> pada <code>04beffe</code>) telah diperbaiki &amp; lulus re-UAT (<strong>0 bug terbuka</strong>), seluruh feedback WA s.d. <code>FB-0412-06</code> selesai (<code>0f24f1f</code> + migrasi <code>0030</code>), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 2 butir tindak lanjut pasca-rilis tercantum pada <strong>Bagian 6.3</strong>.</td></tr>
   </tbody>
 </table>
 
@@ -283,7 +283,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
       <td>2</td>
       <td>Kode Sumber (<em>Source Code</em>)</td>
       <td>
-        Repositori Git branch <code>main</code> (commit kode aplikasi <code>0f24f1f</code>), meliputi:
+        Repositori Git branch <code>main</code> (commit kode aplikasi <code>04beffe</code>), meliputi:
         <ul>
           <li>Kode aplikasi <code>src/</code> dengan aturan kualitas (<code>ESLint</code>, <code>Prettier</code>, <code>TypeScript</code>).</li>
           <li>Skrip bantu: <code>scripts/seed-test-accounts.mjs</code> &amp; <code>scripts/auth-email-check.mjs</code>.</li>
@@ -411,7 +411,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
     <tr>
       <td>1</td>
       <td>Sinkronisasi rilis &amp; pembersihan pasca-UAT</td>
-      <td>Branch <code>main</code> s.d. commit <code>0f24f1f</code>, migrasi <code>0001</code>–<code>0030</code> di Supabase produksi, &amp; deploy Vercel <code>www.ranahmenulis.com</code> sudah aktif; data uji seed telah dibersihkan</td>
+      <td>Branch <code>main</code> s.d. commit <code>04beffe</code>, migrasi <code>0001</code>–<code>0030</code> di Supabase produksi, &amp; deploy Vercel <code>www.ranahmenulis.com</code> sudah aktif; seluruh temuan UAT <code>Closed</code> &amp; data uji seed telah dibersihkan</td>
       <td>Rilis &amp; pembersihan database produksi sudah selesai; siap dipakai pengguna nyata</td>
     </tr>
     <tr>
@@ -441,7 +441,8 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
   </tbody>
 </table>
 
-<h3>6.3 Daftar Catatan Minor &amp; Tindak Lanjut Pasca-UAT (<em>Open Items</em>)</h3>
+<h3>6.3 Daftar Tindak Lanjut Pasca-UAT &amp; Garansi (<em>Open Follow-Ups</em>)</h3>
+<p style="font-size:8.5pt;color:#53657A;margin-top:2px;"><em>Catatan: seluruh 7 temuan UAT (<code>FB-UAT-01</code> s.d. <code>FB-UAT-07</code>) telah diperbaiki dan berstatus <code>Closed</code> pada <code>14aa449</code> + <code>04beffe</code> (0 bug terbuka).</em></p>
 <table class="minor-table">
   <thead>
     <tr>
@@ -455,20 +456,13 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
   <tbody>
     <tr>
       <td><code>NOTE-01</code></td>
-      <td><code>UAT-HME-05</code> (<code>FB-UAT-01</code>)</td>
-      <td>Pencarian penulis di <code>/beranda</code> menghapus karakter <code>_</code> pada username (keparahan Rendah; dapat diperbaiki dalam kuota perbaikan kecil masa garansi)</td>
-      <td>Beyond Studio</td>
-      <td>Dalam masa garansi</td>
-    </tr>
-    <tr>
-      <td><code>NOTE-02</code></td>
       <td><code>FB-0412-02</code> (Mobile UI)</td>
       <td>Rombak layout mobile non-<code>fixed</code> (<code>h-dvh</code>) sudah live (<code>205df6c</code>) dan lolos Playwright <code>390×844</code>; menunggu konfirmasi uji fisik Chrome iPhone 26</td>
       <td>Client &amp; Beyond Studio</td>
       <td>Konfirmasi pasca-rilis</td>
     </tr>
     <tr>
-      <td><code>NOTE-03</code></td>
+      <td><code>NOTE-02</code></td>
       <td><code>FB-0412-03</code> (Projects PRD)</td>
       <td>Penggantian Solo, Antologi, &amp; Lomba menjadi <strong>Writing Challenge</strong> dan <strong>Writing Class</strong> sesuai 2 PRD di Google Drive (ditindaklanjuti terpisah / kuota revisi besar)</td>
       <td>Beyond Studio &amp; Client</td>
