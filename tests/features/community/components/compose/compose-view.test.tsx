@@ -29,7 +29,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const overLimitText = "a".repeat(800);
+const overLimitText = "a".repeat(1050);
 
 const draft = (over: Partial<StoredPost> = {}): StoredPost => ({
   id: "draf-1",
@@ -110,7 +110,7 @@ describe("ComposeView, the simple form", () => {
     expect(stored.groupId).toBeUndefined();
   });
 
-  it("shows the 1500-character limit alert and blocks Terbitkan while allowing Simpan sebagai draf", async () => {
+  it("shows the 2000-character limit alert and blocks Terbitkan while allowing Simpan sebagai draf", async () => {
     await holder.store.putPost(
       draft({
         title: "",
@@ -123,7 +123,7 @@ describe("ComposeView, the simple form", () => {
     renderCompose("draf-1");
 
     await screen.findByRole("alert");
-    expect(screen.getByRole("alert").textContent).toContain("Lebih 101 karakter dari batas 1.500");
+    expect(screen.getByRole("alert").textContent).toContain("Lebih 101 karakter dari batas 2.000");
     expect(publish().disabled).toBe(true);
     const save = screen.getByRole("button", { name: "Simpan sebagai draf" }) as HTMLButtonElement;
     expect(save.disabled).toBe(false);

@@ -73,7 +73,7 @@ export function createSupabasePostStore(
       const row = check(
         await client.from("community_posts").select("*").eq("id", id).maybeSingle(),
       ) as PostRow | null;
-      if (!row) return null;
+      if (!row || (row.status === "draft" && row.author_id !== uid)) return null;
       await syncAuthors(client, [row.author_id]);
       return postFromRow(row, uid);
     },

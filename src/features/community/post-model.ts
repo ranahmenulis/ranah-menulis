@@ -12,7 +12,7 @@ import type { Author, Comment, Post, PostBlock } from "./types";
 export const MAX_POST_WORDS = 500;
 
 /** Maximum character count for a published community post body. */
-export const MAX_POST_CHARS = 1500;
+export const MAX_POST_CHARS = 2000;
 
 /** Published posts can be edited by their author within 10 minutes of publishing (FB-0312-20). */
 export const POST_EDIT_WINDOW_MS = 10 * 60 * 1000;

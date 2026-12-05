@@ -227,7 +227,9 @@ export function useCommunity(
     status,
     now,
     posts,
-    drafts: stored.filter((s) => s.status === "draft").sort((a, b) => b.updatedAt - a.updatedAt),
+    drafts: stored
+      .filter((s) => s.status === "draft" && (s.authorId ?? ME_ID) === ME_ID)
+      .sort((a, b) => b.updatedAt - a.updatedAt),
     comments,
     marks,
     reload: () => {

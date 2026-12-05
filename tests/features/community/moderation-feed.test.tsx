@@ -1,8 +1,10 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ME_ID } from "@/features/community/fixtures/authors";
 import { useCommunity } from "@/features/community/hooks/use-community";
 import { moderation } from "@/features/community/moderation/report-store";
 import { createMemoryPostStore } from "@/features/community/storage/memory-store";
+import type { StoredPost } from "@/features/community/storage/post-store";
 
 beforeEach(() => {
   localStorage.clear();
@@ -47,5 +49,33 @@ describe("content a moderator took down", () => {
       ]),
     );
     expect(result.current.comments.some((c) => c.id === "c-hujan-3")).toBe(false);
+  });
+
+  it("excludes drafts authored by other users even if present in the store (FB-0412-05)", async () => {
+    const store = createMemoryPostStore();
+    const baseDraft: StoredPost = {
+      id: "draft-own",
+      authorId: ME_ID,
+      status: "draft",
+      title: "",
+      kind: "prolog",
+      genre: null,
+      blocks: [{ type: "paragraph", text: "milik sendiri" }],
+      sourceTitle: null,
+      sourceDocId: null,
+      visibility: null,
+      updatedAt: 2,
+    };
+    await store.putPost(baseDraft);
+    await store.putPost({
+      ...baseDraft,
+      id: "draft-other",
+      authorId: "other-writer-id",
+      updatedAt: 3,
+    });
+
+    const { result } = renderHook(() => useCommunity(store));
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(result.current.drafts.map((d) => d.id)).toEqual(["draft-own"]);
   });
 });

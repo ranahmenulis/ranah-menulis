@@ -54,6 +54,13 @@ describe("RLS: Community", () => {
     const bSees = await b.client.from("community_posts").select("id").in("id", [draftId, pubId]);
     expect(bSees.data?.map((r) => r.id)).toEqual([pubId]);
 
+    // Administrators can moderate published posts, but must never see another writer's drafts (FB-0412-05).
+    const modSees = await mod.client
+      .from("community_posts")
+      .select("id")
+      .in("id", [draftId, pubId]);
+    expect(modSees.data?.map((r) => r.id)).toEqual([pubId]);
+
     const anonSees = await anonClient()
       .from("community_posts")
       .select("id")

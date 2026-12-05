@@ -33,14 +33,14 @@ describe("publishing rules", () => {
     expect(missingHint(initialCompose)).toBe("Untuk menerbitkan, lengkapi teks.");
   });
 
-  it("allows publishing up to 1500 characters and blocks publishing above 1500 characters while allowing drafts", () => {
-    const exact = run([{ type: "direct", blocks: [chars(1500)] }], complete);
+  it("allows publishing up to 2000 characters and blocks publishing above 2000 characters while allowing drafts", () => {
+    const exact = run([{ type: "direct", blocks: [chars(2000)] }], complete);
     expect(canPublish(exact)).toBe(true);
 
-    const over = run([{ type: "direct", blocks: [chars(1501)] }], complete);
+    const over = run([{ type: "direct", blocks: [chars(2001)] }], complete);
     expect(canPublish(over)).toBe(false);
     expect(canSaveDraft(over)).toBe(true);
-    expect(publicBlocks(over)[0].text).toHaveLength(1501);
+    expect(publicBlocks(over)[0].text).toHaveLength(2001);
   });
 
   it("lets a draft be saved with only a title or only some text", () => {
