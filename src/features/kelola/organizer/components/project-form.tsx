@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/states";
 import { format, useLocale, useT } from "@/lib/i18n/provider";
+import { isVisibleProjectCategory, showsLegacyProjects } from "@/features/projects/legacy-flag";
 import { categoryLabel } from "@/features/projects/project-model";
 import { projectCategories } from "@/features/projects/stored-projects";
 import type { ProjectCategory, ProjectFixture } from "@/features/projects/types";
@@ -66,7 +67,7 @@ export function ProjectForm({
   const t = useT().kelolaOrganizer.form;
   const locale = useLocale();
   const [input, setInput] = useState<ProjectInput>(() =>
-    fixture ? inputOf(fixture) : emptyInput(),
+    fixture ? inputOf(fixture) : emptyInput(showsLegacyProjects() ? "antologi" : "kelas"),
   );
   const [problems, setProblems] = useState<InputProblems>({});
   const errors = localizeProblems(problems, locale);
@@ -124,11 +125,13 @@ export function ProjectForm({
             value={input.category}
             onChange={(e) => pickCategory(e.target.value as ProjectCategory)}
           >
-            {projectCategories.map((c) => (
-              <option key={c} value={c}>
-                {categoryLabel(c, locale)}
-              </option>
-            ))}
+            {projectCategories
+              .filter((c) => isVisibleProjectCategory(c))
+              .map((c) => (
+                <option key={c} value={c}>
+                  {categoryLabel(c, locale)}
+                </option>
+              ))}
           </Select>
         </Field>
       )}

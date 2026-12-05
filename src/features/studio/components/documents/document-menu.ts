@@ -1,5 +1,6 @@
 import type { MenuEntry } from "@/components/ui/menu";
 import type { useToast } from "@/components/ui/toast";
+import { showsLegacyProjects } from "@/features/projects/legacy-flag";
 import type { DocumentList } from "../../hooks/use-document-list";
 import type { DocumentSummary } from "../../storage/document-store";
 import type { DocumentCopy } from "./document-text";
@@ -44,13 +45,17 @@ export function documentMenu({
       disabled: archiveBusy,
       onSelect: () => onArchiveAction("duplicate", doc.id),
     },
-    {
-      id: "send",
-      label: m.send,
-      // Nothing to send while the document has no text, like Bagikan in the editor.
-      disabled: doc.wordCount === 0,
-      onSelect: () => onPending({ kind: "sendToProject", doc }),
-    },
+    ...(showsLegacyProjects()
+      ? [
+          {
+            id: "send",
+            label: m.send,
+            // Nothing to send while the document has no text, like Bagikan in the editor.
+            disabled: doc.wordCount === 0,
+            onSelect: () => onPending({ kind: "sendToProject", doc }),
+          },
+        ]
+      : []),
     { id: "export", label: m.export, hint: m.soon, disabled: true, onSelect: () => {} },
     {
       id: "archive",
