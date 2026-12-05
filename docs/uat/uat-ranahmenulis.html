@@ -190,7 +190,8 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 <tr><td><strong>Versi Aplikasi &amp; DB Teruji</strong></td><td>Branch <code>main</code> s.d. commit <code>0f24f1f</code> (<code>14aa449</code> re-UAT + <code>205df6c</code> WA fix + <code>0f24f1f</code> <code>FB-0412-05/06</code>) · Migrasi Supabase <code>0001</code>–<code>0030</code></td></tr>
 <tr><td><strong>Acuan Dokumen &amp; Feedback</strong></td><td>Keputusan Client, PRD v0.2, MVP Scope, BAST <code>RM-BAST-v1.0</code>, serta Feedback s.d. <code>FB-0412-06</code> &amp; <code>RM-26</code></td></tr>
 <tr><td><strong>Penyusun / Pengembang</strong></td><td>Aditya Imam Zuhdi — Beyond Studio (<code>081927070239</code>)</td></tr>
-<tr><td><strong>Penguji &amp; Perwakilan Client</strong></td><td><strong>Beyond Studio Tester</strong> (Tim QA / Tester) · Client: <strong>Feysal Wafiy</strong> (<code>+971 54 218 7975</code>) &amp; <strong>Agile Fahmi</strong> (<code>+62 898-1543-434</code>)</td></tr>
+<tr><td><strong>Pelaksana Uji E2E (Tester)</strong></td><td><strong>Beyond Studio Tester</strong> <em>(Tim QA Beyond Studio — pihak Client tidak ikut mengeksekusi tes E2E UAT)</em></td></tr>
+<tr><td><strong>Pihak Penerima (Client)</strong></td><td><strong>Feysal Wafiy</strong> (<code>+971 54 218 7975</code>) &amp; <strong>Agile Fahmi</strong> (<code>+62 898-1543-434</code>) — RanahMenulis <em>(Peninjau laporan &amp; persetujuan BAST)</em></td></tr>
 <tr><td><strong>Folder Bukti &amp; Tracker</strong></td><td>Drive Bukti: <a href="https://drive.google.com/drive/folders/1ahn3gph8Iv83IGq6cmoAUJs6TvqHJxR2" target="_blank" rel="noopener">Folder Screenshot UAT</a> · Sheets: <a href="https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit" target="_blank" rel="noopener">Monitoring Feedback &amp; UAT</a></td></tr>
 </tbody>
 </table>
@@ -1381,7 +1382,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 
 <hr />
 <h2 class="page-break">6. Berita Acara &amp; Lembar Persetujuan (<em>UAT Sign-Off</em>)</h2>
-<p>Mengacu pada eksekusi pengujian produksi (<code>https://www.ranahmenulis.com</code>) dan <strong>Berita Acara Serah Terima Pekerjaan Nomor <code>001/BAST/RM/XII/2026</code> (<code>RM-BAST-v1.0</code>)</strong>, para pihak menyatakan hasil akhir UAT sebagai berikut:</p>
+<p>Mengacu pada eksekusi pengujian E2E di lingkungan produksi (<code>https://www.ranahmenulis.com</code>) oleh <strong>Beyond Studio Tester</strong> (<em>Tim QA Beyond Studio — client tidak ikut mengeksekusi pengujian E2E UAT</em>) dan <strong>Berita Acara Serah Terima Pekerjaan Nomor <code>001/BAST/RM/XII/2026</code> (<code>RM-BAST-v1.0</code>)</strong>, para pihak menyatakan hasil akhir UAT sebagai berikut:</p>
 <ul>
   <li><strong>Keputusan Akhir:</strong> ☐ Diterima (<em>Accepted</em>) · ☑ <strong>Diterima dengan Catatan Minor (<em>Accepted with Minor Notes</em>)</strong> · ☐ Ditolak / Perlu Perbaikan (<em>Rejected</em>)</li>
   <li><strong>Ringkasan Catatan &amp; Tindak Lanjut:</strong> Seluruh <strong>86 kasus uji aktif</strong> lulus (<strong>100,0% Pass</strong>, <code>0 Fail</code>, <code>0 Blocked</code>); <strong>9 kasus <code>N/A</code></strong> (8 kasus Solo/Antologi/Lomba dikecualikan per <code>FB-0412-03</code> + <code>UAT-PRJ-18</code> QRIS otomatis menunggu <code>session.json</code> client). Seluruh 6 temuan <code>Fail</code> selesai diperbaiki (<code>14aa449</code> + migrasi <code>0029</code>), feedback WA s.d. <code>FB-0412-06</code> selesai &amp; live (<code>205df6c</code>, <code>0f24f1f</code> + migrasi <code>0030</code>), dan data uji seed telah dibersihkan pada <strong>5 Desember 2026</strong>. Sisa catatan minor/lanjutan (<code>NOTE-01</code> s.d. <code>NOTE-03</code>) mengikuti BAST Bagian 6.3 dan masa garansi 6 bulan (<strong>5 Desember 2026 s.d. 5 Juni 2027</strong>).</li>
@@ -1390,9 +1391,9 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 <table class="signoff-table">
 <thead><tr><th>Peran</th><th>Nama Lengkap</th><th>Jabatan / Pihak</th><th>Tanda Tangan / Persetujuan</th><th>Tanggal</th></tr></thead>
 <tbody>
-<tr><td>Perwakilan Client / Product Owner (1)</td><td><strong>Feysal Wafiy</strong></td><td>Founder / Product Owner — RanahMenulis<br><code>+971 54 218 7975</code></td><td><em>(Menunggu TTD BAST)</em></td><td>5 Desember 2026</td></tr>
-<tr><td>Perwakilan Client (2)</td><td><strong>Agile Fahmi</strong></td><td>Perwakilan RanahMenulis<br><code>+62 898-1543-434</code></td><td><em>(Menunggu TTD BAST)</em></td><td>5 Desember 2026</td></tr>
-<tr><td>Penguji / QA</td><td><strong>Beyond Studio Tester</strong></td><td>Tim QA / Tester — Beyond Studio</td><td>Terverifikasi (Re-UAT Produksi)</td><td>2026-12-04</td></tr>
+<tr><td>Perwakilan Client / Product Owner (1) <em>(Penerima)</em></td><td><strong>Feysal Wafiy</strong></td><td>Founder / Product Owner — RanahMenulis<br><code>+971 54 218 7975</code> <em>(Non-Tester E2E)</em></td><td><em>(Menunggu TTD Penerimaan BAST)</em></td><td>5 Desember 2026</td></tr>
+<tr><td>Perwakilan Client (2) <em>(Penerima)</em></td><td><strong>Agile Fahmi</strong></td><td>Perwakilan RanahMenulis<br><code>+62 898-1543-434</code> <em>(Non-Tester E2E)</em></td><td><em>(Menunggu TTD Penerimaan BAST)</em></td><td>5 Desember 2026</td></tr>
+<tr><td>Penguji / Pelaksana Uji E2E (Tester Tunggal)</td><td><strong>Beyond Studio Tester</strong></td><td>Tim QA / Tester — Beyond Studio</td><td>Terverifikasi (Re-UAT Produksi)</td><td>2026-12-04</td></tr>
 <tr><td>Perwakilan Tim Pengembang (Pihak Pertama)</td><td><strong>Aditya Imam Zuhdi</strong></td><td>Founder / Lead Developer — Beyond Studio<br><code>081927070239</code></td><td>Diserahkan via BAST <code>001/BAST/RM/XII/2026</code></td><td>5 Desember 2026</td></tr>
 </tbody>
 </table>

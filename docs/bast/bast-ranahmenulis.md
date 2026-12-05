@@ -46,12 +46,13 @@ Pada hari ini, **Sabtu**, tanggal **5**, bulan **Desember**, tahun **2026**, ber
 ## 3. Pernyataan Penyelesaian, Hasil UAT & Serah Terima
 
 1. **PIHAK PERTAMA** telah melaksanakan pengembangan aplikasi web **RanahMenulis (MVP)** sejak tanggal **13 November 2026**, meliputi sistem web, basis data, kode sumber, serta dokumentasi pengujian dan teknis sesuai kesepakatan ruang lingkup proyek.
-2. **PIHAK KEDUA** (beserta tim penguji) telah melaksanakan pengujian penerimaan pengguna (*User Acceptance Testing*) berdasarkan dokumen **`RM-UAT-v1.0`** ([`uat-ranahmenulis.md`](../uat/uat-ranahmenulis.md)) yang mencakup **95 kasus uji** pada **8 bagian pengujian** (`UAT-ACC`, `UAT-HME`, `UAT-STD`, `UAT-COM`, `UAT-GRP`, `UAT-PRJ`, `UAT-ADM`, dan `UAT-SEC`).
+2. **Tim QA Beyond Studio (`Beyond Studio Tester`)** telah melaksanakan pengujian penerimaan pengguna *end-to-end* (*User Acceptance Testing* / UAT) di lingkungan produksi berdasarkan dokumen **`RM-UAT-v1.0`** ([`uat-ranahmenulis.md`](../uat/uat-ranahmenulis.md)) yang mencakup **95 kasus uji** pada **8 bagian pengujian** (`UAT-ACC`, `UAT-HME`, `UAT-STD`, `UAT-COM`, `UAT-GRP`, `UAT-PRJ`, `UAT-ADM`, dan `UAT-SEC`). Pihak **PIHAK KEDUA** tidak terlibat langsung dalam eksekusi pengujian E2E tersebut; laporan lengkap beserta bukti tangkapan layar diserahkan untuk ditinjau dan diterima oleh **PIHAK KEDUA**.
 3. Berdasarkan hasil pelaksanaan UAT di produksi serta pemutakhiran ruang lingkup pasca-UAT (pengecualian modul **Solo**, **Antologi**, dan **Lomba** sesuai `FB-0412-03`), para pihak menyatakan status penerimaan pekerjaan sebagai berikut:
 
 | Parameter Penerimaan UAT | Hasil |
 | --- | --- |
 | **Acuan Dokumen UAT** | `RM-UAT-v1.0` — Eksekusi & Re-UAT Produksi: **4 Desember 2026** *(Pemutakhiran cakupan: 5 Desember 2026)* |
+| **Pelaksana Uji E2E (Tester)** | **Beyond Studio Tester** *(Tim QA Beyond Studio — pihak Client tidak ikut mengeksekusi pengujian E2E UAT)* |
 | **Rekapitulasi Kasus Uji (95 Kasus)** | **Pass: 86 · Fail: 0 · Blocked: 0 · N/A: 9** *(100% Pass pada 86 kasus aktif; 8 kasus Solo/Antologi/Lomba menjadi `N/A` sesuai `FB-0412-03` + 1 kasus `N/A` QRIS otomatis opsional)* |
 | **Keputusan Akhir UAT** | ☐ **Diterima (Accepted)** · ☑ **Diterima dengan Catatan Minor (Accepted with Minor Notes)** |
 | **Catatan Persetujuan** | Seluruh 6 temuan `Fail` non-Solo/Antologi/Lomba telah diperbaiki & lulus re-UAT (`14aa449` + migrasi `0029`), seluruh feedback WA s.d. `FB-0412-06` selesai (`0f24f1f` + migrasi `0030`), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 3 butir catatan minor/lanjutan tercatat pada **Bagian 6.3**. |
@@ -138,4 +139,4 @@ Demikian Berita Acara Serah Terima (BAST) ini dibuat dengan sebenar-benarnya dal
 | **PIHAK PERTAMA**<br>*(Yang Menyerahkan)* | Aditya Imam Zuhdi | Founder / Lead Developer — Beyond Studio (`081927070239`) | | 5 Desember 2026 |
 | **PIHAK KEDUA (1)**<br>*(Yang Menerima)* | Feysal Wafiy | Founder / Product Owner — RanahMenulis (`+971 54 218 7975`) | | 5 Desember 2026 |
 | **PIHAK KEDUA (2)**<br>*(Yang Menerima)* | Agile Fahmi | Perwakilan RanahMenulis (`+62 898-1543-434`) | | 5 Desember 2026 |
-| **Saksi / QA** *(Opsional)* | | Tim QA / Saksi | | 5 Desember 2026 |
+| **Pelaksana QA / Uji E2E** *(Opsional)* | Beyond Studio Tester | Tim QA — Beyond Studio *(Pelaksana UAT E2E)* | | 4 Desember 2026 |

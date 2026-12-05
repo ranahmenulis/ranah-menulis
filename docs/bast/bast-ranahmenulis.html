@@ -231,7 +231,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
 <h2>3. Pernyataan Penyelesaian, Hasil UAT &amp; Serah Terima</h2>
 <ol>
   <li><strong>PIHAK PERTAMA</strong> telah menyelesaikan pengembangan aplikasi web <strong>RanahMenulis (MVP)</strong> sejak tanggal <strong>13 November 2026</strong> beserta basis data, kode sumber, serta dokumentasi pengujian dan teknis sesuai kesepakatan ruang lingkup proyek.</li>
-  <li><strong>PIHAK KEDUA</strong> (beserta tim penguji) telah melaksanakan pengujian penerimaan pengguna (<em>User Acceptance Testing</em>) berdasarkan dokumen <code>RM-UAT-v1.0</code> (<code>docs/uat/uat-ranahmenulis.md</code>) yang mencakup <strong>95 kasus uji</strong> pada <strong>8 bagian pengujian</strong> (<code>UAT-ACC</code>, <code>UAT-HME</code>, <code>UAT-STD</code>, <code>UAT-COM</code>, <code>UAT-GRP</code>, <code>UAT-PRJ</code>, <code>UAT-ADM</code>, dan <code>UAT-SEC</code>).</li>
+  <li><strong>Tim QA Beyond Studio (<code>Beyond Studio Tester</code>)</strong> telah melaksanakan pengujian penerimaan pengguna <em>end-to-end</em> (<em>User Acceptance Testing</em> / UAT) di lingkungan produksi berdasarkan dokumen <code>RM-UAT-v1.0</code> (<code>docs/uat/uat-ranahmenulis.md</code>) yang mencakup <strong>95 kasus uji</strong> pada <strong>8 bagian pengujian</strong> (<code>UAT-ACC</code>, <code>UAT-HME</code>, <code>UAT-STD</code>, <code>UAT-COM</code>, <code>UAT-GRP</code>, <code>UAT-PRJ</code>, <code>UAT-ADM</code>, dan <code>UAT-SEC</code>). <strong>PIHAK KEDUA</strong> tidak terlibat langsung dalam eksekusi pengujian E2E tersebut; laporan dan bukti pengujian diserahkan untuk ditinjau serta disetujui oleh <strong>PIHAK KEDUA</strong>.</li>
   <li>Rekapitulasi dan keputusan hasil UAT yang menjadi dasar serah terima (termasuk pemutakhiran pengecualian modul <strong>Solo</strong>, <strong>Antologi</strong>, dan <strong>Lomba</strong> sesuai <code>FB-0412-03</code>):</li>
 </ol>
 
@@ -241,6 +241,7 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
   </thead>
   <tbody>
     <tr><td>Acuan Dokumen UAT</td><td><code>RM-UAT-v1.0</code> — Eksekusi &amp; Re-UAT Produksi: <strong>4 Desember 2026</strong> <em>(Pemutakhiran cakupan: 5 Desember 2026)</em></td></tr>
+    <tr><td>Pelaksana Uji E2E (Tester)</td><td><strong>Beyond Studio Tester</strong> <em>(Tim QA Beyond Studio — Client tidak ikut mengeksekusi pengujian E2E UAT)</em></td></tr>
     <tr><td>Rekapitulasi Kasus Uji (95 Kasus)</td><td><strong>Pass: 86 &nbsp;·&nbsp; Fail: 0 &nbsp;·&nbsp; Blocked: 0 &nbsp;·&nbsp; N/A: 9</strong> <em>(100% Pass pada 86 kasus aktif; 8 kasus Solo/Antologi/Lomba menjadi N/A per FB-0412-03 + 1 N/A QRIS otomatis)</em></td></tr>
     <tr><td>Keputusan Akhir UAT</td><td>☐ <strong>Diterima (Accepted)</strong> &nbsp;&nbsp; ☑ <strong>Diterima dengan Catatan Minor (Accepted with Minor Notes)</strong></td></tr>
     <tr><td>Catatan Persetujuan</td><td>Seluruh 6 temuan <code>Fail</code> non-Solo/Antologi/Lomba telah diperbaiki &amp; lulus re-UAT (<code>14aa449</code> + migrasi <code>0029</code>), seluruh feedback WA s.d. <code>FB-0412-06</code> selesai (<code>0f24f1f</code> + migrasi <code>0030</code>), seluruh data uji akun seed telah dibersihkan (5 Desember 2026), dan 3 catatan terbuka tercantum pada <strong>Bagian 6.3</strong>.</td></tr>
@@ -524,11 +525,11 @@ tbody tr:nth-child(even) { background: #F8FAFC; }
       <td>5 Desember 2026</td>
     </tr>
     <tr>
-      <td>Saksi / QA<br><span style="font-weight:400;color:#53657A;">(Opsional)</span></td>
+      <td>Pelaksana QA / Uji E2E<br><span style="font-weight:400;color:#53657A;">(Opsional)</span></td>
+      <td><strong>Beyond Studio Tester</strong></td>
+      <td>Tim QA — Beyond Studio<br><em>(Pelaksana UAT E2E)</em></td>
       <td></td>
-      <td>Tim QA / Saksi</td>
-      <td></td>
-      <td>5 Desember 2026</td>
+      <td>4 Desember 2026</td>
     </tr>
   </tbody>
 </table>

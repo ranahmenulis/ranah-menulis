@@ -12,7 +12,7 @@
 | **Versi Aplikasi & DB Teruji** | Branch `main` s.d. commit **`0f24f1f`** (`14aa449` re-UAT + `205df6c` WA fix + `0f24f1f` `FB-0412-05/06`) · Migrasi Supabase **`0001`–`0030`** |
 | **Acuan Dokumen & Feedback** | Keputusan Client, PRD v0.2, MVP Scope, BAST `RM-BAST-v1.0`, serta Feedback s.d. **`FB-0412-06`** & `RM-26` |
 | **Penyusun / Pengembang** | Aditya Imam Zuhdi — Beyond Studio (`081927070239`) |
-| **Penguji & Perwakilan Client** | **Beyond Studio Tester** (Tim QA / Tester) · Perwakilan Client: **Feysal Wafiy** (`+971 54 218 7975`) & **Agile Fahmi** (`+62 898-1543-434`) |
+| **Penguji & Perwakilan Client** | **Pelaksana Uji E2E (Tester):** **Beyond Studio Tester** *(Tim QA Beyond Studio — Client tidak ikut mengeksekusi tes E2E)* · **Pihak Penerima (Client):** **Feysal Wafiy** (`+971 54 218 7975`) & **Agile Fahmi** (`+62 898-1543-434`) |
 | **Folder Bukti & Tracker** | Drive Bukti: [Folder Screenshot UAT](https://drive.google.com/drive/folders/1ahn3gph8Iv83IGq6cmoAUJs6TvqHJxR2) · Sheets: [Monitoring Feedback & UAT](https://docs.google.com/spreadsheets/d/1HbOAggJXsmMyHOGbz1LFMl5zT9XZcBpy-ohNSuoTOzQ/edit) |
 
 ### Status Sinkronisasi Lingkungan Produksi Saat Serah Terima
@@ -58,7 +58,7 @@
 
 ### 3.1 Daftar Akun Uji
 
-1. **Akun Penulis Baru (Pribadi / Tester):** didaftarkan saat menguji `UAT-ACC-03` menggunakan alamat uji & akun Google uji untuk `UAT-ACC-09`.
+1. **Akun Penulis Baru (Pribadi / Tester):** didaftarkan oleh **Beyond Studio Tester** saat menguji `UAT-ACC-03` memakai email & akun Google uji internal Beyond Studio untuk `UAT-ACC-09` *(pihak client tidak ikut mengeksekusi tes E2E)*.
 2. **Akun Peran Contoh (`seed-*@seed.ranahmenulis.test`):** 7 akun contoh domain fiktif (tidak mengirim email); kata sandi diserahkan terpisah melalui jalur aman.
 
 | Peran | Email | Kegunaan Utama dalam UAT | Catatan |
@@ -276,7 +276,7 @@
 
 ## 6. Berita Acara & Lembar Persetujuan (*UAT Sign-Off*)
 
-Dengan mengacu pada pelaksanaan pengujian di lingkungan produksi (<https://www.ranahmenulis.com>) serta **Berita Acara Serah Terima Pekerjaan Nomor `001/BAST/RM/XII/2026` (`RM-BAST-v1.0`)**, para pihak menyatakan hasil akhir pengujian **User Acceptance Testing (UAT)** adalah sebagai berikut:
+Dengan mengacu pada eksekusi pengujian E2E di lingkungan produksi (<https://www.ranahmenulis.com>) oleh **Beyond Studio Tester** *(Tim QA Beyond Studio — pihak client tidak ikut mengeksekusi pengujian E2E UAT)* serta **Berita Acara Serah Terima Pekerjaan Nomor `001/BAST/RM/XII/2026` (`RM-BAST-v1.0`)**, para pihak menyatakan hasil akhir pengujian **User Acceptance Testing (UAT)** adalah sebagai berikut:
 
 - **Keputusan Akhir:** ☐ **Diterima (Accepted)** · ☑ **Diterima dengan Catatan Minor (Accepted with Minor Notes)** · ☐ **Ditolak / Perlu Perbaikan (Rejected)**
 - **Ringkasan Catatan & Tindak Lanjut:**
@@ -284,7 +284,7 @@ Dengan mengacu pada pelaksanaan pengujian di lingkungan produksi (<https://www.r
 
 | Peran | Nama Lengkap | Jabatan / Pihak | Tanda Tangan / Persetujuan | Tanggal |
 | --- | --- | --- | --- | --- |
-| **Perwakilan Client / Product Owner (1)** | **Feysal Wafiy** | Founder / Product Owner — RanahMenulis (`+971 54 218 7975`) | *(Menunggu TTD BAST)* | 5 Desember 2026 |
-| **Perwakilan Client (2)** | **Agile Fahmi** | Perwakilan RanahMenulis (`+62 898-1543-434`) | *(Menunggu TTD BAST)* | 5 Desember 2026 |
-| **Penguji / QA** | **Beyond Studio Tester** | Tim QA / Tester — Beyond Studio | Terverifikasi (Re-UAT Produksi) | 2026-12-04 |
+| **Perwakilan Client / Product Owner (1)** *(Penerima)* | **Feysal Wafiy** | Founder / Product Owner — RanahMenulis (`+971 54 218 7975`) *(Non-Tester E2E)* | *(Menunggu TTD Penerimaan BAST)* | 5 Desember 2026 |
+| **Perwakilan Client (2)** *(Penerima)* | **Agile Fahmi** | Perwakilan RanahMenulis (`+62 898-1543-434`) *(Non-Tester E2E)* | *(Menunggu TTD Penerimaan BAST)* | 5 Desember 2026 |
+| **Penguji / Pelaksana Uji E2E (Tester Tunggal)** | **Beyond Studio Tester** | Tim QA / Tester — Beyond Studio | Terverifikasi (Re-UAT Produksi) | 2026-12-04 |
 | **Perwakilan Tim Pengembang (Pihak Pertama)** | **Aditya Imam Zuhdi** | Founder / Lead Developer — Beyond Studio (`081927070239`) | Diserahkan via BAST `001/BAST/RM/XII/2026` | 5 Desember 2026 |
