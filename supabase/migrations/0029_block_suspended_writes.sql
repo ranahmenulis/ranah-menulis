@@ -408,3 +408,4 @@ create policy community_images_update_own on storage.objects
     and not public.is_suspended()
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
+

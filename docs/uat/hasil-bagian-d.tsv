@@ -1,0 +1,15 @@
+UAT-COM-01	Pass	Header 'Community'; tab hanya Ruang Kata & Lingkar Menulis; FAB 'Tulis postingan' hanya di Ruang Kata (hilang di Lingkar & untuk tamu); Muat lebih banyak 12->24 ubin.	docs/uat/screenshots/UAT-COM-01.png
+UAT-COM-02	Pass	Tanpa pilihan genre/pratinjau; 1.800/1.500 karakter -> Terbitkan nonaktif, Simpan draf tetap aktif; <=1.500 + gambar + alt text -> 'Postingan terbit'.	docs/uat/screenshots/UAT-COM-02.png
+UAT-COM-03	Pass	Re-UAT pasca-perbaikan 14aa449: edit dalam 10 menit tersimpan dan label 'Diedit' kini tampil di halaman detail /postingan/[id] maupun kartu feed /jelajahi; batas >10 menit tetap terkunci.	docs/uat/screenshots/UAT-COM-03.png
+UAT-COM-04	Pass	Hapus tulisan (dengan konfirmasi) -> hilang dari /jelajahi dan profil.	docs/uat/screenshots/UAT-COM-04.png
+UAT-COM-05	Pass	Kartu feed penulis lain: Ikuti, Apresiasi, Komentar, Bagikan, Simpan, Lainnya, waktu ('3 jam').	docs/uat/screenshots/UAT-COM-05.png
+UAT-COM-06	Pass	Re-UAT pasca-perbaikan 14aa449: dengan 1 baris ap: di DB (user B), angka apresiasi konsisten '1' setelah reload di halaman postingan Akun B (pressed=true), /tersimpan ('1'), dan tampilan Akun A ('1'); setelah dilepas turun menjadi '0' dan bertahan pasca-reload.	docs/uat/screenshots/UAT-COM-06.png
+UAT-COM-07	Pass	Balasan tanpa auto-@username (kolom kosong); viewport 390 px: input lebar penuh, Batal/Kirim di baris bawah rapi.	docs/uat/screenshots/UAT-COM-07.png
+UAT-COM-08	Pass	Komentar tanpa balasan hilang penuh; komentar berbalasan jadi 'Komentar ini sudah dihapus penulisnya.' dengan balasan utuh, bertahan setelah reload.	docs/uat/screenshots/UAT-COM-08.png
+UAT-COM-09	Pass	Dialog Laporkan tulisan (4 alasan) -> laporan 'spam' tersimpan di community_reports (antrean untuk UAT-ADM-04).	docs/uat/screenshots/UAT-COM-09.png
+UAT-COM-10	Pass	/event menampilkan 'Segera hadir' dengan tombol kembali ke Ruang Kata.	docs/uat/screenshots/UAT-COM-10.png
+UAT-COM-11	Pass	Profil publik (nuraisyah, agil): nama, handle, jumlah karya/pengikut/mengikuti, tab Karya/Tentang/Proyek. Catatan: nuraisyah menampilkan 268 pengikut/133 mengikuti dengan 0 karya (persona contoh).	docs/uat/screenshots/UAT-COM-11.png
+UAT-COM-12	Pass	Profil privat: 'Profil ini privat', isi tersembunyi; Ikuti -> 'Diminta' stabil setelah reload; A klik Terima -> B jadi pengikut & melihat karya. Catatan: akun seed tidak punya foto profil, jadi 'foto tetap tampil' hanya terlihat sebagai inisial.	docs/uat/screenshots/UAT-COM-12.png
+UAT-COM-13	Pass	Profil sendiri: klik Pengikut membuka modal (Pengikut/Mengikuti, Seed Editor, 'Ikuti balik'); profil orang lain: angka tidak dapat diklik.	docs/uat/screenshots/UAT-COM-13.png
+UAT-COM-14	Pass	/tersimpan menampilkan postingan tersimpan; setelah dilepas: 'Belum ada tulisan yang kamu simpan.'	docs/uat/screenshots/UAT-COM-14.png
+UAT-COM-15	Pass	Notifikasi apresiasi, komentar, minta follow/mulai mengikuti dengan aktor benar; tautan ke postingan; 'Tandai semua dibaca' bertahan setelah reload.	docs/uat/screenshots/UAT-COM-15.png

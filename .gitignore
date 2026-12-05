@@ -45,6 +45,7 @@ next-env.d.ts
 /ranah-menulis/
 /.agents/
 /.claude/
+/.vscode/
 .npm-install.log
 !.env.example
 /supabase/.temp/
@@ -56,3 +57,6 @@ next-env.d.ts
 /docs/referensi/**/*.jpeg
 /docs/referensi/**/*.webp
 /docs/referensi/**/*.gif
+
+# screenshot UAT lokal
+/docs/uat/screenshots/
